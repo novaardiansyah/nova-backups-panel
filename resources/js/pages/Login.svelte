@@ -266,11 +266,13 @@
       </Button>
     {/if}
 
-    <div class="flex justify-center">
-      <span class="text-xs font-medium uppercase tracking-wide text-faint">or</span>
-    </div>
+    {#if false}
+      <div class="flex justify-center">
+        <span class="text-xs font-medium uppercase tracking-wide text-faint">or</span>
+      </div>
 
-    <GoogleButton onclick={handleGoogle} />
+      <GoogleButton onclick={handleGoogle} />
+    {/if}
 
     <p class="border-t border-line pt-4 text-center text-sm text-muted">
       Don't have an account?
