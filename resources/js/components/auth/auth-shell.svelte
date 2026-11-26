@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { Link } from "@inertiajs/svelte";
+  import SeoHead from "@/components/SeoHead.svelte";
   import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card/index.js";
   import LocaleToggle from "./locale-toggle.svelte";
   import ThemeToggle from "./theme-toggle.svelte";
@@ -13,6 +14,8 @@
 
   let { title, description, children }: Props = $props();
 </script>
+
+<SeoHead title={`${title} - Nova Backups`} {description} noindex={true} />
 
 <div class="relative flex min-h-screen items-center justify-center overflow-hidden bg-page px-4 pt-16 pb-10 text-ink sm:py-10">
   <div class="pointer-events-none absolute inset-0" aria-hidden="true">

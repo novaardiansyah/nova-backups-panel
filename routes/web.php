@@ -6,6 +6,7 @@ use App\Http\Controllers\BackupProfileController;
 use App\Http\Controllers\BackupRunController;
 use App\Http\Controllers\ClientAreaController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\StorageAccountController;
 use App\Models\Faq;
 use Illuminate\Support\Facades\Route;
@@ -73,3 +74,5 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 });
 Route::get('/terms-of-service', [AuthController::class, 'showTerms'])->name('terms.service');
 Route::get('/privacy-policy', [AuthController::class, 'showPrivacy'])->name('privacy.policy');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');

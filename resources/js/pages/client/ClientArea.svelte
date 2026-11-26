@@ -1,5 +1,6 @@
 <script lang="ts">
   import { router } from "@inertiajs/svelte";
+  import SeoHead from "@/components/SeoHead.svelte";
   import ThemeToggle from "@/components/auth/theme-toggle.svelte";
   import { Toast } from "@/components/ui/toast/index.js";
   import { getClientTranslations } from "@/lib/i18n.js";
@@ -164,9 +165,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>Client Area - Nova Backups</title>
-</svelte:head>
+<SeoHead title="Client Area - Nova Backups" noindex={true} />
 
 <div class="min-h-screen bg-page text-ink">
   <section class="mx-auto w-full max-w-7xl px-5 py-10 sm:px-6 lg:px-8 lg:py-14">

@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { Link } from "@inertiajs/svelte";
   import Footer from "@/components/Footer.svelte";
+  import SeoHead from "@/components/SeoHead.svelte";
   import LocaleToggle from "@/components/auth/locale-toggle.svelte";
   import ThemeToggle from "@/components/auth/theme-toggle.svelte";
   import { landingContent, type LandingFaqItem } from "@/lib/landing.js";
@@ -82,12 +83,44 @@
   function toggleResolution() {
     isFullResolution = !isFullResolution;
   }
+  const pageTitle = $derived(`Nova Backups Panel - ${content.hero.titleLead} ${content.hero.titleAccent}`);
+  const structuredData = $derived.by(() => {
+    const schemas: Record<string, unknown>[] = [
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: "Nova Backups",
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Linux, Docker, Windows",
+        description: content.hero.description,
+      },
+    ];
+
+    if (faqs.length > 0) {
+      schemas.push({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((item) => ({
+          "@type": "Question",
+          name: item.question[lang],
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer[lang],
+          },
+        })),
+      });
+    }
+
+    return schemas;
+  });
 </script>
 
-<svelte:head>
-  <title>Nova Backups Panel - {content.hero.titleLead} {content.hero.titleAccent}</title>
-  <meta name="description" content={content.hero.description} />
-</svelte:head>
+<SeoHead
+  title={pageTitle}
+  description={content.hero.description}
+  locale={lang}
+  jsonLd={structuredData}
+/>
 
 <svelte:window
   onkeydown={(e) => {

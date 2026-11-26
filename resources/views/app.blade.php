@@ -8,6 +8,34 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta inertia name="robots" content="index, follow">
+        <meta
+            inertia
+            name="description"
+            content="Nova Backups - Automated encrypted server backups to Google Drive with Golang agents and centralized Laravel control plane."
+        >
+        <link inertia rel="canonical" href="{{ url()->current() }}">
+
+        <meta property="og:site_name" content="Nova Backups">
+        <meta inertia property="og:type" content="website">
+        <meta inertia property="og:locale" content="{{ $userLocale === 'id' ? 'id_ID' : 'en_US' }}">
+        <meta inertia property="og:url" content="{{ url()->current() }}">
+        <meta inertia property="og:title" content="Nova Backups Panel">
+        <meta
+            inertia
+            property="og:description"
+            content="Nova Backups - Automated encrypted server backups to Google Drive with Golang agents and centralized Laravel control plane."
+        >
+        <meta inertia property="og:image" content="{{ asset('demo/client-area-backup-schedules.webp') }}">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta inertia name="twitter:title" content="Nova Backups Panel">
+        <meta
+            inertia
+            name="twitter:description"
+            content="Nova Backups - Automated encrypted server backups to Google Drive with Golang agents and centralized Laravel control plane."
+        >
+        <meta inertia name="twitter:image" content="{{ asset('demo/client-area-backup-schedules.webp') }}">
         <script>
             (function () {
                 var theme = @json($userTheme);
