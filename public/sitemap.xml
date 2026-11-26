@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-        <loc>http://localhost:12874/</loc>
+        <loc>https://nova-backups.novaardiansyah.id/</loc>
         <lastmod>2026-11-26</lastmod>
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
     </url>
     <url>
-        <loc>http://localhost:12874/privacy-policy</loc>
+        <loc>https://nova-backups.novaardiansyah.id/privacy-policy</loc>
         <lastmod>2026-11-26</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.4</priority>
     </url>
     <url>
-        <loc>http://localhost:12874/terms-of-service</loc>
+        <loc>https://nova-backups.novaardiansyah.id/terms-of-service</loc>
         <lastmod>2026-11-26</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.4</priority>
