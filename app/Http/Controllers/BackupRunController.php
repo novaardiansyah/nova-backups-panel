@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\AgentTask;
-use App\Models\AuditLog;
 use App\Models\BackupProfile;
 use App\Models\BackupRun;
 use App\Models\BackupRunAttempt;
@@ -39,7 +38,7 @@ class BackupRunController extends Controller
       return back()->withErrors(['run' => 'Only failed backup runs can be retried.']);
     }
 
-    DB::transaction(function () use ($backupRun, $user, $request): void {
+    DB::transaction(function () use ($backupRun): void {
       $nextAttempt = ($backupRun->attempts()->max('attempt_number') ?? 0) + 1;
 
       $backupRun->update([
@@ -64,14 +63,6 @@ class BackupRunController extends Controller
         'max_attempts' => 3,
       ]);
 
-      AuditLog::create([
-        'user_id' => $user->id,
-        'action' => 'backup_run.retried',
-        'subject_type' => 'BackupRun',
-        'subject_id' => $backupRun->id,
-        'ip_address' => $request->ip(),
-        'metadata' => ['attempt_number' => $nextAttempt],
-      ]);
     });
 
     return back()->with('status', 'Backup run retry queued.');

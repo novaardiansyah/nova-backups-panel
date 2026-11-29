@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\BackupProfiles\Pages;
 
 use App\Filament\Resources\BackupProfiles\BackupProfileResource;
-use App\Models\AuditLog;
 use App\Models\BackupProfile;
 use App\Services\BackupProfileSyncService;
 use Filament\Resources\Pages\CreateRecord;
@@ -29,15 +28,6 @@ class CreateBackupProfile extends CreateRecord
       ]);
 
       app(BackupProfileSyncService::class)->sync($profile, $data, 1, null);
-
-      AuditLog::create([
-        'user_id' => auth()->id(),
-        'action' => 'backup_profile.created',
-        'subject_type' => 'BackupProfile',
-        'subject_id' => $profile->id,
-        'ip_address' => request()->ip(),
-        'metadata' => ['name' => $profile->name],
-      ]);
 
       return $profile;
     });

@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Agents\Tables;
 
 use App\Models\Agent;
 use App\Models\AgentCredential;
-use App\Models\AuditLog;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -73,14 +72,6 @@ class AgentsTable
                 'expires_at' => now()->addYear(),
               ]);
 
-              AuditLog::create([
-                'user_id' => auth()->id(),
-                'action' => 'agent.token_rotated',
-                'subject_type' => 'Agent',
-                'subject_id' => $record->id,
-                'ip_address' => request()->ip(),
-              ]);
-
               Notification::make()
                 ->title("New API token for {$record->name}")
                 ->body("Copy this token now — it will not be shown again:\n{$plainToken}")
@@ -101,14 +92,6 @@ class AgentsTable
               }
             })
             ->after(function (Agent $record): void {
-              AuditLog::create([
-                'user_id' => auth()->id(),
-                'action' => 'agent.deleted',
-                'subject_type' => 'Agent',
-                'subject_id' => $record->id,
-                'ip_address' => request()->ip(),
-                'metadata' => ['name' => $record->name],
-              ]);
             }),
         ]),
       ]);

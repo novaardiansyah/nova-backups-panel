@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\BackupProfiles\Pages;
 
 use App\Filament\Resources\BackupProfiles\BackupProfileResource;
-use App\Models\AuditLog;
 use App\Models\BackupProfile;
 use App\Models\BackupProfileVersion;
 use App\Services\BackupProfileSyncService;
@@ -72,15 +71,6 @@ class EditBackupProfile extends EditRecord
       $nextVersion = ($latest->version ?? 0) + 1;
 
       app(BackupProfileSyncService::class)->sync($profile, $data, $nextVersion, $latest?->password_ciphertext);
-
-      AuditLog::create([
-        'user_id' => auth()->id(),
-        'action' => 'backup_profile.updated',
-        'subject_type' => 'BackupProfile',
-        'subject_id' => $profile->id,
-        'ip_address' => request()->ip(),
-        'metadata' => ['name' => $profile->name, 'version' => $nextVersion],
-      ]);
 
       return $profile;
     });

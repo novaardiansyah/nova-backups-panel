@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Jobs\PublishOutboxMessagesJob;
 use App\Models\AgentTask;
-use App\Models\AuditLog;
 use App\Models\BackupProfile;
 use App\Models\BackupProfileVersion;
 use App\Models\BackupRun;
@@ -74,14 +73,6 @@ class BackupRunOrchestrator
       ]);
 
       if ($userId !== null) {
-        AuditLog::create([
-          'user_id' => $userId,
-          'action' => 'backup_run.dispatched',
-          'subject_type' => 'BackupRun',
-          'subject_id' => $run->id,
-          'ip_address' => $ipAddress,
-          'metadata' => ['profile_name' => $profile->name, 'trigger_type' => $triggerType],
-        ]);
       }
 
       return $run;

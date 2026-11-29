@@ -5,7 +5,6 @@ namespace App\Filament\Resources\Agents\Pages;
 use App\Filament\Resources\Agents\AgentResource;
 use App\Models\Agent;
 use App\Models\AgentCredential;
-use App\Models\AuditLog;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 
@@ -34,15 +33,6 @@ class CreateAgent extends CreateRecord
       'agent_id' => $agent->id,
       'token_hash' => hash('sha256', $plainToken),
       'expires_at' => now()->addYear(),
-    ]);
-
-    AuditLog::create([
-      'user_id' => auth()->id(),
-      'action' => 'agent.created',
-      'subject_type' => 'Agent',
-      'subject_id' => $agent->id,
-      'ip_address' => request()->ip(),
-      'metadata' => ['name' => $agent->name, 'hostname' => $agent->hostname],
     ]);
 
     Notification::make()

@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Agent;
 use App\Models\AgentCredential;
-use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,15 +36,6 @@ class AgentController extends Controller
       'expires_at' => now()->addYear(),
     ]);
 
-    AuditLog::create([
-      'user_id' => $user->id,
-      'action' => 'agent.created',
-      'subject_type' => 'Agent',
-      'subject_id' => $agent->id,
-      'ip_address' => $request->ip(),
-      'metadata' => ['name' => $agent->name, 'hostname' => $agent->hostname],
-    ]);
-
     return back()
       ->with('status', "Agent {$agent->name} created.")
       ->with('agent_token', $plainToken);
@@ -66,15 +56,6 @@ class AgentController extends Controller
     $agent->update([
       'name' => trim($validated['name']),
       'hostname' => trim($validated['hostname']),
-    ]);
-
-    AuditLog::create([
-      'user_id' => $user->id,
-      'action' => 'agent.updated',
-      'subject_type' => 'Agent',
-      'subject_id' => $agent->id,
-      'ip_address' => $request->ip(),
-      'metadata' => ['name' => $agent->name],
     ]);
 
     return back()->with('status', "Agent {$agent->name} updated.");
@@ -99,14 +80,6 @@ class AgentController extends Controller
       'expires_at' => now()->addYear(),
     ]);
 
-    AuditLog::create([
-      'user_id' => $user->id,
-      'action' => 'agent.token_rotated',
-      'subject_type' => 'Agent',
-      'subject_id' => $agent->id,
-      'ip_address' => $request->ip(),
-    ]);
-
     return back()
       ->with('status', "New API token generated for {$agent->name}.")
       ->with('agent_token', $plainToken);
@@ -126,15 +99,6 @@ class AgentController extends Controller
     $name = $agent->name;
     $id = $agent->id;
     $agent->delete();
-
-    AuditLog::create([
-      'user_id' => $user->id,
-      'action' => 'agent.deleted',
-      'subject_type' => 'Agent',
-      'subject_id' => $id,
-      'ip_address' => $request->ip(),
-      'metadata' => ['name' => $name],
-    ]);
 
     return back()->with('status', "Agent {$name} deleted.");
   }
