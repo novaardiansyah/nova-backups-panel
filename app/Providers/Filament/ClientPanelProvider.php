@@ -34,6 +34,13 @@ class ClientPanelProvider extends PanelProvider
       ->brandLogo(asset('logo.png'))
       ->favicon(asset('favicon.ico'))
       ->sidebarCollapsibleOnDesktop()
+      ->topbar(false)
+      ->navigationGroups([
+        'Infrastructure',
+        'Backups',
+        'Logs',
+        'Settings',
+      ])
       ->colors([
         'primary' => Color::Amber,
       ])
@@ -51,6 +58,7 @@ class ClientPanelProvider extends PanelProvider
         NavigationItem::make('Back to Home')
           ->url('/')
           ->icon(Heroicon::OutlinedHome)
+          ->group('Settings')
           ->sort(99),
       ])
       ->middleware([

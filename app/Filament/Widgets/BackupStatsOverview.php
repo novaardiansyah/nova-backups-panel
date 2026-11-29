@@ -17,7 +17,7 @@ class BackupStatsOverview extends StatsOverviewWidget
     $totalAgents = Agent::query()->count();
     $activeProfiles = BackupProfile::query()->where('is_active', true)->count();
     $storageAccounts = StorageAccount::query()->count();
-    $recentRuns = BackupRun::query()->where('created_at', '>=', now()->subDays(7))->count();
+    $recentRuns = BackupRun::query()->where('started_at', '>=', now()->subDays(7))->count();
     $failedRuns = BackupRun::query()->where('status', 'failed')->count();
 
     return [
