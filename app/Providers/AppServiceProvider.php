@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\ActivityLog;
 use App\Models\Agent;
 use App\Models\AgentTask;
+use App\Models\AuditLog;
 use App\Models\BackupArtifact;
 use App\Models\BackupExclusion;
 use App\Models\BackupProfile;
@@ -18,9 +20,16 @@ use App\Models\StorageAccount;
 use App\Models\User;
 use App\Models\UserPreference;
 use App\Observers\ActivityObserver;
+use App\Policies\ActivityLogPolicy;
+use App\Policies\AgentPolicy;
+use App\Policies\AuditLogPolicy;
+use App\Policies\BackupProfilePolicy;
+use App\Policies\BackupRunPolicy;
+use App\Policies\StorageAccountPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -40,7 +49,21 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->registerPoliciesAndGates();
         $this->registerActivityObservers();
+    }
+
+    protected function registerPoliciesAndGates(): void
+    {
+        Gate::policy(Agent::class, AgentPolicy::class);
+        Gate::policy(StorageAccount::class, StorageAccountPolicy::class);
+        Gate::policy(BackupProfile::class, BackupProfilePolicy::class);
+        Gate::policy(BackupRun::class, BackupRunPolicy::class);
+        Gate::policy(AuditLog::class, AuditLogPolicy::class);
+        Gate::policy(ActivityLog::class, ActivityLogPolicy::class);
+
+        Gate::define('access-client-area', fn (User $user): bool => $user->hasVerifiedEmail());
+        Gate::define('connect-storage-account', fn (User $user): bool => $user->hasVerifiedEmail());
     }
 
     protected function registerActivityObservers(): void

@@ -12,11 +12,14 @@ use App\Services\BackupRunOrchestrator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class BackupRunController extends Controller
 {
   public function store(Request $request, BackupProfile $backupProfile, BackupRunOrchestrator $orchestrator): RedirectResponse
   {
+    Gate::authorize('update', $backupProfile);
+
     /** @var User $user */
     $user = $request->user();
 
@@ -27,6 +30,8 @@ class BackupRunController extends Controller
 
   public function retry(Request $request, BackupRun $backupRun): RedirectResponse
   {
+    Gate::authorize('update', $backupRun);
+
     /** @var User $user */
     $user = $request->user();
 

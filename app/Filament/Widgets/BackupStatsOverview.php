@@ -13,12 +13,19 @@ class BackupStatsOverview extends StatsOverviewWidget
 {
   protected function getStats(): array
   {
-    $onlineAgents = Agent::query()->where('status', 'online')->count();
-    $totalAgents = Agent::query()->count();
-    $activeProfiles = BackupProfile::query()->where('is_active', true)->count();
-    $storageAccounts = StorageAccount::query()->count();
-    $recentRuns = BackupRun::query()->where('started_at', '>=', now()->subDays(7))->count();
-    $failedRuns = BackupRun::query()->where('status', 'failed')->count();
+    $userId = auth()->id();
+    $onlineAgents = Agent::query()->where('user_id', $userId)->where('status', 'online')->count();
+    $totalAgents = Agent::query()->where('user_id', $userId)->count();
+    $activeProfiles = BackupProfile::query()->where('user_id', $userId)->where('is_active', true)->count();
+    $storageAccounts = StorageAccount::query()->where('user_id', $userId)->count();
+    $recentRuns = BackupRun::query()
+      ->whereHas('backupProfile', fn ($query) => $query->where('user_id', $userId))
+      ->where('started_at', '>=', now()->subDays(7))
+      ->count();
+    $failedRuns = BackupRun::query()
+      ->whereHas('backupProfile', fn ($query) => $query->where('user_id', $userId))
+      ->where('status', 'failed')
+      ->count();
 
     return [
       Stat::make(__('Agents'), (string) $totalAgents)

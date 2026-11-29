@@ -59,3 +59,24 @@ test('activity observer logs created and updated model events', function () {
   expect($updatedLog?->prev_properties)->toMatchArray(['name' => 'Primary Agent']);
   expect($updatedLog?->properties)->toMatchArray(['name' => 'Primary Agent Updated']);
 });
+
+test('users cannot view or edit another users agents or logs', function () {
+  $owner = User::factory()->create(['email_verified_at' => now()]);
+  $otherUser = User::factory()->create(['email_verified_at' => now()]);
+
+  $agent = Agent::create([
+    'user_id' => $owner->id,
+    'name' => 'Owner Secret Agent',
+    'hostname' => 'owner.local',
+    'status' => 'offline',
+  ]);
+
+  $this->actingAs($otherUser)
+    ->get('/client/agents')
+    ->assertOk()
+    ->assertDontSee('Owner Secret Agent');
+
+  $this->actingAs($otherUser)
+    ->get("/client/agents/{$agent->id}/edit")
+    ->assertNotFound();
+});

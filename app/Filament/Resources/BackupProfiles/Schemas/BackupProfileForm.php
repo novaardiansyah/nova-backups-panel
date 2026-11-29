@@ -29,7 +29,7 @@ class BackupProfileForm
               ->maxLength(150),
             Select::make('agent_id')
               ->label(__('Agent'))
-              ->options(fn (): array => Agent::query()->orderBy('name')->pluck('name', 'id')->all())
+              ->options(fn (): array => Agent::query()->where('user_id', auth()->id())->orderBy('name')->pluck('name', 'id')->all())
               ->required()
               ->searchable(),
             Textarea::make('description')
@@ -103,7 +103,7 @@ class BackupProfileForm
               ->schema([
                 Select::make('storage_account_id')
                   ->label(__('Storage Account'))
-                  ->options(fn (): array => StorageAccount::query()->orderBy('name')->pluck('name', 'id')->all())
+                  ->options(fn (): array => StorageAccount::query()->where('user_id', auth()->id())->orderBy('name')->pluck('name', 'id')->all())
                   ->required()
                   ->searchable(),
                 TextInput::make('remote_folder_id')

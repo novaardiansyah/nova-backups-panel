@@ -16,6 +16,7 @@ class CreateAgent extends CreateRecord
   /** @param array<string, mixed> $data */
   protected function mutateFormDataBeforeCreate(array $data): array
   {
+    $data['user_id'] = auth()->id();
     $data['name'] = trim((string) $data['name']);
     $data['hostname'] = trim((string) $data['hostname']);
     $data['status'] = 'offline';

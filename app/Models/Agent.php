@@ -6,10 +6,11 @@ use App\Observers\UidObserver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[ObservedBy([UidObserver::class])]
-#[Fillable(['uid', 'name', 'hostname', 'status', 'agent_version', 'last_seen_at'])]
+#[Fillable(['uid', 'user_id', 'name', 'hostname', 'status', 'agent_version', 'last_seen_at'])]
 class Agent extends Model
 {
   public const ?string UPDATED_AT = null;
@@ -20,6 +21,12 @@ class Agent extends Model
       'last_seen_at' => 'datetime',
       'created_at' => 'datetime',
     ];
+  }
+
+  /** @return BelongsTo<User, $this> */
+  public function user(): BelongsTo
+  {
+    return $this->belongsTo(User::class);
   }
 
   /** @return HasMany<AgentCredential, $this> */

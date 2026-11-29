@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[ObservedBy([UidObserver::class])]
-#[Fillable(['uid', 'name', 'description', 'agent_id', 'is_active'])]
+#[Fillable(['uid', 'user_id', 'name', 'description', 'agent_id', 'is_active'])]
 class BackupProfile extends Model
 {
   public const ?string UPDATED_AT = null;
@@ -21,6 +21,12 @@ class BackupProfile extends Model
       'is_active' => 'boolean',
       'created_at' => 'datetime',
     ];
+  }
+
+  /** @return BelongsTo<User, $this> */
+  public function user(): BelongsTo
+  {
+    return $this->belongsTo(User::class);
   }
 
   /** @return BelongsTo<Agent, $this> */

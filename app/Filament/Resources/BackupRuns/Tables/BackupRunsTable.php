@@ -14,6 +14,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class BackupRunsTable
 {
@@ -62,6 +63,8 @@ class BackupRunsTable
             ->visible(fn (BackupRun $record): bool => $record->status === 'failed')
             ->requiresConfirmation()
             ->action(function (BackupRun $record): void {
+              Gate::authorize('update', $record);
+
               DB::transaction(function () use ($record): void {
                 $nextAttempt = ($record->attempts()->max('attempt_number') ?? 0) + 1;
 

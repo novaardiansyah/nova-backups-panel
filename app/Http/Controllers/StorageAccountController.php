@@ -7,11 +7,14 @@ use App\Models\StorageAccount;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class StorageAccountController extends Controller
 {
   public function update(Request $request, StorageAccount $storageAccount): RedirectResponse
   {
+    Gate::authorize('update', $storageAccount);
+
     /** @var User $user */
     $user = $request->user();
 
@@ -37,6 +40,8 @@ class StorageAccountController extends Controller
 
   public function destroy(Request $request, StorageAccount $storageAccount): RedirectResponse
   {
+    Gate::authorize('delete', $storageAccount);
+
     /** @var User $user */
     $user = $request->user();
 

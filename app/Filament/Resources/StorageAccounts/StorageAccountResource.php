@@ -13,6 +13,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class StorageAccountResource extends Resource
@@ -35,6 +37,12 @@ class StorageAccountResource extends Resource
   public static function getPluralModelLabel(): string
   {
     return __('Storage Accounts');
+  }
+
+  /** @return Builder<Model> */
+  public static function getEloquentQuery(): Builder
+  {
+    return parent::getEloquentQuery()->where('user_id', auth()->id());
   }
 
   public static function canCreate(): bool

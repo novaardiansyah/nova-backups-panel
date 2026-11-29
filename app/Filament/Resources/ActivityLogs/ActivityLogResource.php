@@ -7,11 +7,14 @@ use App\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
 use App\Filament\Resources\ActivityLogs\Schemas\ActivityLogInfolist;
 use App\Filament\Resources\ActivityLogs\Tables\ActivityLogsTable;
 use App\Models\ActivityLog;
+use App\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class ActivityLogResource extends Resource
@@ -39,6 +42,14 @@ class ActivityLogResource extends Resource
   public static function canCreate(): bool
   {
     return false;
+  }
+
+  /** @return Builder<Model> */
+  public static function getEloquentQuery(): Builder
+  {
+    return parent::getEloquentQuery()
+      ->where('causer_type', User::class)
+      ->where('causer_id', auth()->id());
   }
 
   public static function infolist(Schema $schema): Schema

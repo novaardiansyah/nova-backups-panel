@@ -13,6 +13,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class BackupRunResource extends Resource
@@ -33,6 +35,13 @@ class BackupRunResource extends Resource
   public static function getPluralModelLabel(): string
   {
     return __('Backup Runs');
+  }
+
+  /** @return Builder<Model> */
+  public static function getEloquentQuery(): Builder
+  {
+    return parent::getEloquentQuery()
+      ->whereHas('backupProfile', fn (Builder $query): Builder => $query->where('user_id', auth()->id()));
   }
 
   public static function canCreate(): bool
