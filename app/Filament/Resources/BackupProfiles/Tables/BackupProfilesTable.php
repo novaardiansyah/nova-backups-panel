@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\BackupProfiles\Tables;
 
-use App\Models\AuditLog;
 use App\Models\BackupProfile;
 use App\Services\BackupRunOrchestrator;
 use Filament\Actions\Action;
@@ -68,14 +67,6 @@ class BackupProfilesTable
               if ($record->runs()->exists()) {
                 $record->update(['is_active' => false]);
 
-                AuditLog::create([
-                  'user_id' => auth()->id(),
-                  'action' => 'backup_profile.deactivated',
-                  'subject_type' => 'BackupProfile',
-                  'subject_id' => $record->id,
-                  'ip_address' => request()->ip(),
-                ]);
-
                 Notification::make()
                   ->title('Backup profile deactivated')
                   ->body("{$record->name} has run history and was deactivated instead of deleted.")
@@ -86,14 +77,6 @@ class BackupProfilesTable
               }
             })
             ->after(function (BackupProfile $record): void {
-              AuditLog::create([
-                'user_id' => auth()->id(),
-                'action' => 'backup_profile.deleted',
-                'subject_type' => 'BackupProfile',
-                'subject_id' => $record->id,
-                'ip_address' => request()->ip(),
-                'metadata' => ['name' => $record->name],
-              ]);
             }),
         ]),
       ]);

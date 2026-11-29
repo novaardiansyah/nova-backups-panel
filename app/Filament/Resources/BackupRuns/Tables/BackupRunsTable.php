@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\BackupRuns\Tables;
 
 use App\Models\AgentTask;
-use App\Models\AuditLog;
 use App\Models\BackupRun;
 use App\Models\BackupRunAttempt;
 use Filament\Actions\Action;
@@ -90,14 +89,6 @@ class BackupRunsTable
                   'max_attempts' => 3,
                 ]);
 
-                AuditLog::create([
-                  'user_id' => auth()->id(),
-                  'action' => 'backup_run.retried',
-                  'subject_type' => 'BackupRun',
-                  'subject_id' => $record->id,
-                  'ip_address' => request()->ip(),
-                  'metadata' => ['attempt_number' => $nextAttempt],
-                ]);
               });
 
               Notification::make()

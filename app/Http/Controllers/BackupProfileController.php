@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Agent;
-use App\Models\AuditLog;
 use App\Models\BackupExclusion;
 use App\Models\BackupProfile;
 use App\Models\BackupProfileDestination;
@@ -30,7 +29,7 @@ class BackupProfileController extends Controller
 
     $agent = Agent::where('uid', $validated['agent_uid'])->where('user_id', $user->id)->firstOrFail();
 
-    $profile = DB::transaction(function () use ($validated, $agent, $user, $request): BackupProfile {
+    $profile = DB::transaction(function () use ($validated, $agent, $user): BackupProfile {
       $profile = BackupProfile::create([
         'user_id' => $user->id,
         'name' => trim($validated['name']),
@@ -42,15 +41,6 @@ class BackupProfileController extends Controller
       $this->createVersion($profile, 1, $validated, null);
       $this->syncSourcesAndDestinations($profile, $validated);
       $this->syncSchedule($profile, $validated);
-
-      AuditLog::create([
-        'user_id' => $user->id,
-        'action' => 'backup_profile.created',
-        'subject_type' => 'BackupProfile',
-        'subject_id' => $profile->id,
-        'ip_address' => $request->ip(),
-        'metadata' => ['name' => $profile->name],
-      ]);
 
       return $profile;
     });
@@ -68,7 +58,7 @@ class BackupProfileController extends Controller
     $validated = $this->validateProfile($request, false);
     $agent = Agent::where('uid', $validated['agent_uid'])->where('user_id', $user->id)->firstOrFail();
 
-    DB::transaction(function () use ($backupProfile, $validated, $agent, $user, $request): void {
+    DB::transaction(function () use ($backupProfile, $validated, $agent): void {
       $backupProfile->update([
         'name' => trim($validated['name']),
         'description' => $validated['description'] ?? null,
@@ -84,14 +74,6 @@ class BackupProfileController extends Controller
       $this->syncSourcesAndDestinations($backupProfile, $validated);
       $this->syncSchedule($backupProfile, $validated);
 
-      AuditLog::create([
-        'user_id' => $user->id,
-        'action' => 'backup_profile.updated',
-        'subject_type' => 'BackupProfile',
-        'subject_id' => $backupProfile->id,
-        'ip_address' => $request->ip(),
-        'metadata' => ['name' => $backupProfile->name, 'version' => $nextVersion],
-      ]);
     });
 
     return back()->with('status', "Backup profile {$backupProfile->name} updated.");
@@ -107,29 +89,12 @@ class BackupProfileController extends Controller
     if ($backupProfile->runs()->exists()) {
       $backupProfile->update(['is_active' => false]);
 
-      AuditLog::create([
-        'user_id' => $user->id,
-        'action' => 'backup_profile.deactivated',
-        'subject_type' => 'BackupProfile',
-        'subject_id' => $backupProfile->id,
-        'ip_address' => $request->ip(),
-      ]);
-
       return back()->with('status', "Backup profile {$backupProfile->name} has run history and was deactivated.");
     }
 
     $name = $backupProfile->name;
     $id = $backupProfile->id;
     $backupProfile->delete();
-
-    AuditLog::create([
-      'user_id' => $user->id,
-      'action' => 'backup_profile.deleted',
-      'subject_type' => 'BackupProfile',
-      'subject_id' => $id,
-      'ip_address' => $request->ip(),
-      'metadata' => ['name' => $name],
-    ]);
 
     return back()->with('status', "Backup profile {$name} deleted.");
   }

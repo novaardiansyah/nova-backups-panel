@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AuditLog;
 use App\Models\StorageAccount;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -26,15 +25,6 @@ class StorageAccountController extends Controller
       'name' => trim($validated['name']),
     ]);
 
-    AuditLog::create([
-      'user_id' => $user->id,
-      'action' => 'storage_account.updated',
-      'subject_type' => 'StorageAccount',
-      'subject_id' => $storageAccount->id,
-      'ip_address' => $request->ip(),
-      'metadata' => ['name' => $storageAccount->name],
-    ]);
-
     return back()->with('status', "Storage account {$storageAccount->name} updated.");
   }
 
@@ -52,15 +42,6 @@ class StorageAccountController extends Controller
     $name = $storageAccount->name;
     $id = $storageAccount->id;
     $storageAccount->delete();
-
-    AuditLog::create([
-      'user_id' => $user->id,
-      'action' => 'storage_account.deleted',
-      'subject_type' => 'StorageAccount',
-      'subject_id' => $id,
-      'ip_address' => $request->ip(),
-      'metadata' => ['name' => $name],
-    ]);
 
     return back()->with('status', "Storage account {$name} removed.");
   }

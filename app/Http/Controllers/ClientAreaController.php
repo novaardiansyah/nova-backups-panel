@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Agent;
-use App\Models\AuditLog;
 use App\Models\BackupProfile;
 use App\Models\BackupRun;
 use App\Models\StorageAccount;
@@ -142,19 +141,6 @@ class ClientAreaController extends Controller
                         'message' => $ev->message,
                         'createdAt' => $ev->created_at?->toIso8601String(),
                     ])->values()->all(),
-                ]),
-            'auditLogs' => AuditLog::query()
-                ->with('user:id,name,email')
-                ->latest('id')
-                ->limit(30)
-                ->get()
-                ->map(fn (AuditLog $log) => [
-                    'uid' => $log->uid,
-                    'action' => $log->action,
-                    'subjectType' => $log->subject_type,
-                    'userName' => $log->user?->name ?? 'System',
-                    'ipAddress' => $log->ip_address,
-                    'createdAt' => $log->created_at?->toIso8601String(),
                 ]),
         ]);
     }

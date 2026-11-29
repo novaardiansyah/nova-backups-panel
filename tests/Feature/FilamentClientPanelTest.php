@@ -21,7 +21,6 @@ test('verified users can access filament client panel pages', function () {
   $this->actingAs($user)->get('/client/storage-accounts')->assertOk();
   $this->actingAs($user)->get('/client/backup-profiles')->assertOk();
   $this->actingAs($user)->get('/client/backup-runs')->assertOk();
-  $this->actingAs($user)->get('/client/audit-logs')->assertOk();
   $this->actingAs($user)->get('/client/activity-logs')->assertOk();
   $this->actingAs($user)->get('/client/account-settings')->assertOk();
 });

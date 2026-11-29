@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Agents\Pages;
 
 use App\Filament\Resources\Agents\AgentResource;
 use App\Models\Agent;
-use App\Models\AuditLog;
 use Filament\Resources\Pages\EditRecord;
 
 class EditAgent extends EditRecord
@@ -25,13 +24,5 @@ class EditAgent extends EditRecord
     /** @var Agent $agent */
     $agent = $this->record;
 
-    AuditLog::create([
-      'user_id' => auth()->id(),
-      'action' => 'agent.updated',
-      'subject_type' => 'Agent',
-      'subject_id' => $agent->id,
-      'ip_address' => request()->ip(),
-      'metadata' => ['name' => $agent->name],
-    ]);
   }
 }

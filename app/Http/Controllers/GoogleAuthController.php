@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AuditLog;
 use App\Models\OAuthState;
 use App\Models\StorageAccount;
 use App\Models\StorageCredential;
@@ -216,15 +215,6 @@ class GoogleAuthController extends Controller
         'token_expires_at' => now()->addSeconds((int) ($googleUser->expiresIn ?: 3600)),
       ],
     );
-
-    AuditLog::create([
-      'user_id' => $user->id,
-      'action' => 'storage_account.connected',
-      'subject_type' => 'StorageAccount',
-      'subject_id' => $account->id,
-      'ip_address' => $request->ip(),
-      'metadata' => ['provider' => 'google_drive', 'account_email' => $email],
-    ]);
 
     return redirect()->route('filament.client.resources.storage-accounts.index')->with('status', "Google Drive ({$email}) connected successfully.");
   }
