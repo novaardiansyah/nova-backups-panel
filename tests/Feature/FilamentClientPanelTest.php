@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\ActivityLog;
+use App\Models\Agent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -20,5 +22,40 @@ test('verified users can access filament client panel pages', function () {
   $this->actingAs($user)->get('/client/backup-profiles')->assertOk();
   $this->actingAs($user)->get('/client/backup-runs')->assertOk();
   $this->actingAs($user)->get('/client/audit-logs')->assertOk();
+  $this->actingAs($user)->get('/client/activity-logs')->assertOk();
   $this->actingAs($user)->get('/client/account-settings')->assertOk();
+});
+
+test('activity observer logs created and updated model events', function () {
+  $user = User::factory()->create([
+    'email_verified_at' => now(),
+  ]);
+
+  $this->actingAs($user);
+
+  $agent = Agent::create([
+    'name' => 'Primary Agent',
+    'hostname' => 'srv-01.local',
+    'status' => 'offline',
+  ]);
+
+  $agent->update(['name' => 'Primary Agent Updated']);
+
+  $createdLog = ActivityLog::query()
+    ->where('subject_type', Agent::class)
+    ->where('subject_id', $agent->id)
+    ->where('event', 'Created')
+    ->first();
+
+  $updatedLog = ActivityLog::query()
+    ->where('subject_type', Agent::class)
+    ->where('subject_id', $agent->id)
+    ->where('event', 'Updated')
+    ->first();
+
+  expect($createdLog)->not->toBeNull();
+  expect($createdLog?->causer_id)->toBe($user->id);
+  expect($updatedLog)->not->toBeNull();
+  expect($updatedLog?->prev_properties)->toMatchArray(['name' => 'Primary Agent']);
+  expect($updatedLog?->properties)->toMatchArray(['name' => 'Primary Agent Updated']);
 });

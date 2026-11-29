@@ -9,12 +9,15 @@ use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class AuditLogResource extends Resource
 {
   protected static ?string $model = AuditLog::class;
 
   protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
+
+  protected static string|UnitEnum|null $navigationGroup = 'Logs';
 
   protected static ?int $navigationSort = 5;
 
