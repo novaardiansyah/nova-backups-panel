@@ -12,6 +12,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 
 class BackupProfileForm
@@ -130,10 +131,25 @@ class BackupProfileForm
                 'weekly' => __('Weekly'),
                 'custom' => __('Custom Cron'),
               ])
+              ->native(false)
+              ->live()
+              ->afterStateUpdated(function (?string $state, Set $set): void {
+                $preset = match ($state) {
+                  'hourly' => '0 * * * *',
+                  'daily' => '0 2 * * *',
+                  'weekly' => '0 2 * * 0',
+                  default => null,
+                };
+                if ($preset !== null) {
+                  $set('cron_expression', $preset);
+                }
+              })
               ->default('daily'),
             TextInput::make('cron_expression')
               ->label(__('Cron Expression'))
               ->default('0 2 * * *')
+              ->disabled(fn (Get $get): bool => $get('schedule_type') !== 'custom')
+              ->dehydrated()
               ->maxLength(100),
             TextInput::make('timezone')
               ->label(__('Timezone'))

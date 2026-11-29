@@ -18,44 +18,39 @@ class AgentController extends Controller
 
     $validated = $request->validate([
       'name' => ['required', 'string', 'max:150'],
-      'hostname' => ['required', 'string', 'max:255'],
+      'hostname' => ['nullable', 'string', 'max:255'],
     ]);
+
+    $hostname = trim((string) ($validated['hostname'] ?? ''));
 
     $agent = Agent::create([
       'user_id' => $user->id,
       'name' => trim($validated['name']),
-      'hostname' => trim($validated['hostname']),
+      'hostname' => $hostname !== '' ? $hostname : '-',
       'status' => 'offline',
     ]);
 
-    $plainToken = 'nba_'.bin2hex(random_bytes(32));
-
-    AgentCredential::create([
-      'agent_id' => $agent->id,
-      'token_hash' => hash('sha256', $plainToken),
-      'expires_at' => now()->addYear(),
-    ]);
+    $apiKey = AgentCredential::issueForAgent($agent, (int) $user->id);
 
     return back()
       ->with('status', "Agent {$agent->name} created.")
-      ->with('agent_token', $plainToken);
+      ->with('agent_token', $apiKey);
   }
 
   public function update(Request $request, Agent $agent): RedirectResponse
   {
     Gate::authorize('update', $agent);
 
-    /** @var User $user */
-    $user = $request->user();
-
     $validated = $request->validate([
       'name' => ['required', 'string', 'max:150'],
-      'hostname' => ['required', 'string', 'max:255'],
+      'hostname' => ['nullable', 'string', 'max:255'],
     ]);
+
+    $hostname = trim((string) ($validated['hostname'] ?? ''));
 
     $agent->update([
       'name' => trim($validated['name']),
-      'hostname' => trim($validated['hostname']),
+      'hostname' => $hostname !== '' ? $hostname : '-',
     ]);
 
     return back()->with('status', "Agent {$agent->name} updated.");
@@ -68,36 +63,22 @@ class AgentController extends Controller
     /** @var User $user */
     $user = $request->user();
 
-    AgentCredential::where('agent_id', $agent->id)
-      ->whereNull('revoked_at')
-      ->update(['revoked_at' => now()]);
-
-    $plainToken = 'nba_'.bin2hex(random_bytes(32));
-
-    AgentCredential::create([
-      'agent_id' => $agent->id,
-      'token_hash' => hash('sha256', $plainToken),
-      'expires_at' => now()->addYear(),
-    ]);
+    $apiKey = AgentCredential::issueForAgent($agent, (int) $user->id);
 
     return back()
-      ->with('status', "New API token generated for {$agent->name}.")
-      ->with('agent_token', $plainToken);
+      ->with('status', "New API Key generated for {$agent->name}.")
+      ->with('agent_token', $apiKey);
   }
 
   public function destroy(Request $request, Agent $agent): RedirectResponse
   {
     Gate::authorize('delete', $agent);
 
-    /** @var User $user */
-    $user = $request->user();
-
     if ($agent->backupProfiles()->exists() || $agent->backupRuns()->exists()) {
       return back()->withErrors(['agent' => 'Cannot delete an agent that is linked to backup profiles or runs.']);
     }
 
     $name = $agent->name;
-    $id = $agent->id;
     $agent->delete();
 
     return back()->with('status', "Agent {$name} deleted.");
