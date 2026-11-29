@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\AuditLogs;
 
+use App\Enums\NavigationGroup;
 use App\Filament\Resources\AuditLogs\Pages\ListAuditLogs;
 use App\Filament\Resources\AuditLogs\Tables\AuditLogsTable;
 use App\Models\AuditLog;
@@ -17,9 +18,19 @@ class AuditLogResource extends Resource
 
   protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-  protected static string|UnitEnum|null $navigationGroup = 'Logs';
+  protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Logs;
 
   protected static ?int $navigationSort = 5;
+
+  public static function getModelLabel(): string
+  {
+    return __('Audit Log');
+  }
+
+  public static function getPluralModelLabel(): string
+  {
+    return __('Audit Logs');
+  }
 
   public static function canCreate(): bool
   {

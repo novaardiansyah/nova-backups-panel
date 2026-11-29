@@ -15,14 +15,14 @@ class ActivityLogInfolist
   {
     return $schema
       ->components([
-        Section::make('General information')
+        Section::make(__('General information'))
           ->columns(3)
           ->schema([
             TextEntry::make('causer.name')
-              ->label('Causer')
-              ->placeholder('System'),
+              ->label(__('Causer'))
+              ->placeholder(__('System')),
             TextEntry::make('subject_type')
-              ->label('Subject')
+              ->label(__('Subject'))
               ->formatStateUsing(function (?string $state, ActivityLog $record): string {
                 if (! $state) {
                   return '-';
@@ -31,36 +31,38 @@ class ActivityLogInfolist
                 return Str::of($state)->afterLast('\\')->headline() . ' # ' . $record->subject_id;
               }),
             TextEntry::make('created_at')
+              ->label(__('Created At'))
               ->dateTime()
               ->sinceTooltip(),
             TextEntry::make('log_name')
-              ->label('Group')
+              ->label(__('Group'))
               ->badge()
               ->color(fn (?string $state): string => ActivityLog::getLognameColor($state)),
             TextEntry::make('event')
-              ->label('Event')
+              ->label(__('Event'))
               ->badge()
               ->color(fn (?string $state): string => ActivityLog::getEventColor($state)),
             TextEntry::make('description')
+              ->label(__('Description'))
               ->columnSpanFull(),
           ]),
-        Section::make('Client information')
+        Section::make(__('Client information'))
           ->columns(2)
           ->visible(fn (ActivityLog $record): bool => (bool) $record->ip_address)
           ->schema([
             TextEntry::make('ip_address')
-              ->label('IP Address'),
+              ->label(__('IP Address')),
             TextEntry::make('user_agent')
-              ->label('User Agent'),
+              ->label(__('User Agent')),
           ]),
-        Section::make('Properties')
+        Section::make(__('Properties'))
           ->visible(fn (ActivityLog $record): bool => (bool) ($record->properties || $record->prev_properties))
           ->schema([
             KeyValueEntry::make('properties_str')
-              ->label('Properties')
+              ->label(__('Properties'))
               ->hidden(fn (mixed $state): bool => ! $state),
             KeyValueEntry::make('prev_properties_str')
-              ->label('Previous properties')
+              ->label(__('Previous properties'))
               ->hidden(fn (mixed $state): bool => ! $state),
           ]),
       ]);

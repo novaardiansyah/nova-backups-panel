@@ -22,21 +22,23 @@ class BackupProfilesTable
     return $table
       ->columns([
         TextColumn::make('name')
+          ->label(__('Name'))
           ->searchable()
           ->sortable(),
         TextColumn::make('agent.name')
-          ->label('Agent')
+          ->label(__('Agent'))
           ->searchable(),
         IconColumn::make('is_active')
-          ->label('Active')
+          ->label(__('Active'))
           ->boolean(),
         TextColumn::make('sources_count')
           ->counts('sources')
-          ->label('Sources'),
+          ->label(__('Sources')),
         TextColumn::make('destinations_count')
           ->counts('destinations')
-          ->label('Destinations'),
+          ->label(__('Destinations')),
         TextColumn::make('created_at')
+          ->label(__('Created At'))
           ->dateTime()
           ->since(),
       ])
@@ -44,7 +46,7 @@ class BackupProfilesTable
       ->recordActions([
         ActionGroup::make([
           Action::make('runNow')
-            ->label('Run Now')
+            ->label(__('Run Now'))
             ->icon(Heroicon::OutlinedPlay)
             ->color('success')
             ->requiresConfirmation()
@@ -53,7 +55,7 @@ class BackupProfilesTable
               app(BackupRunOrchestrator::class)->dispatch($record, 'manual', is_numeric($userId) ? (int) $userId : null, request()->ip());
 
               Notification::make()
-                ->title("Backup run queued for {$record->name}")
+                ->title(__('Backup run queued for :name', ['name' => $record->name]))
                 ->success()
                 ->send();
             }),

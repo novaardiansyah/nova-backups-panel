@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\BackupRuns;
 
+use App\Enums\NavigationGroup;
 use App\Filament\Resources\BackupRuns\Pages\ListBackupRuns;
 use App\Filament\Resources\BackupRuns\Pages\ViewBackupRun;
 use App\Filament\Resources\BackupRuns\Schemas\BackupRunInfolist;
@@ -20,9 +21,19 @@ class BackupRunResource extends Resource
 
   protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPlayCircle;
 
-  protected static string|UnitEnum|null $navigationGroup = 'Backups';
+  protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Backups;
 
   protected static ?int $navigationSort = 4;
+
+  public static function getModelLabel(): string
+  {
+    return __('Backup Run');
+  }
+
+  public static function getPluralModelLabel(): string
+  {
+    return __('Backup Runs');
+  }
 
   public static function canCreate(): bool
   {

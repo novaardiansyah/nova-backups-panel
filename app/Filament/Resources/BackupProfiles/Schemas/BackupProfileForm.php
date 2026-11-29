@@ -20,42 +20,45 @@ class BackupProfileForm
   {
     return $schema
       ->components([
-        Section::make('Profile Details')
+        Section::make(__('Profile Details'))
           ->columns(2)
           ->schema([
             TextInput::make('name')
+              ->label(__('Name'))
               ->required()
               ->maxLength(150),
             Select::make('agent_id')
-              ->label('Agent')
+              ->label(__('Agent'))
               ->options(fn (): array => Agent::query()->orderBy('name')->pluck('name', 'id')->all())
               ->required()
               ->searchable(),
             Textarea::make('description')
+              ->label(__('Description'))
               ->columnSpanFull()
               ->rows(2),
             Toggle::make('is_active')
-              ->label('Active')
+              ->label(__('Active'))
               ->default(true),
           ]),
-        Section::make('Encryption & Archive')
+        Section::make(__('Encryption & Archive'))
           ->columns(2)
           ->schema([
             Toggle::make('encrypt_archive')
-              ->label('Encrypt RAR Archive')
+              ->label(__('Encrypt RAR Archive'))
               ->default(true)
               ->live(),
             Toggle::make('encrypt_file_names')
-              ->label('Encrypt File Names')
+              ->label(__('Encrypt File Names'))
               ->default(true),
             TextInput::make('rar_password')
-              ->label('RAR Encryption Password')
+              ->label(__('RAR Encryption Password'))
               ->password()
               ->revealable()
               ->minLength(4)
               ->required(fn (string $operation, Get $get): bool => $operation === 'create' && (bool) $get('encrypt_archive'))
-              ->helperText('Leave blank when editing to keep existing password.'),
+              ->helperText(__('Leave blank when editing to keep existing password.')),
             Select::make('compression_level')
+              ->label(__('Compression Level'))
               ->options([
                 0 => '0 - Store (no compression)',
                 1 => '1 - Fastest',
@@ -67,10 +70,10 @@ class BackupProfileForm
               ->default(5)
               ->required(),
             Toggle::make('keep_local_default')
-              ->label('Keep local archive copy after upload')
+              ->label(__('Keep local archive copy after upload'))
               ->default(false),
           ]),
-        Section::make('Backup Sources')
+        Section::make(__('Backup Sources'))
           ->schema([
             Repeater::make('sources')
               ->minItems(1)
@@ -78,58 +81,62 @@ class BackupProfileForm
               ->columns(2)
               ->schema([
                 TextInput::make('name')
+                  ->label(__('Name'))
                   ->required()
                   ->maxLength(150),
                 TextInput::make('path')
+                  ->label(__('Path'))
                   ->required()
                   ->maxLength(1000)
                   ->placeholder('/var/www/app'),
                 TagsInput::make('exclusions')
-                  ->label('Glob Exclusions')
+                  ->label(__('Glob Exclusions'))
                   ->placeholder('Add glob pattern (e.g. *.log, node_modules)')
                   ->columnSpanFull(),
               ]),
           ]),
-        Section::make('Destinations')
+        Section::make(__('Destinations'))
           ->schema([
             Repeater::make('destinations')
               ->defaultItems(0)
               ->columns(3)
               ->schema([
                 Select::make('storage_account_id')
-                  ->label('Storage Account')
+                  ->label(__('Storage Account'))
                   ->options(fn (): array => StorageAccount::query()->orderBy('name')->pluck('name', 'id')->all())
                   ->required()
                   ->searchable(),
                 TextInput::make('remote_folder_id')
-                  ->label('Google Drive Folder ID')
+                  ->label(__('Google Drive Folder ID'))
                   ->required()
                   ->maxLength(255),
                 Toggle::make('is_required')
-                  ->label('Required')
+                  ->label(__('Required'))
                   ->default(true),
               ]),
           ]),
-        Section::make('Schedule')
+        Section::make(__('Schedule'))
           ->columns(2)
           ->schema([
             Toggle::make('schedule_enabled')
-              ->label('Enable Automatic Schedule')
+              ->label(__('Enable Automatic Schedule'))
               ->default(false)
               ->columnSpanFull(),
             Select::make('schedule_type')
+              ->label(__('Schedule Type'))
               ->options([
-                'hourly' => 'Hourly',
-                'daily' => 'Daily',
-                'weekly' => 'Weekly',
-                'custom' => 'Custom Cron',
+                'hourly' => __('Hourly'),
+                'daily' => __('Daily'),
+                'weekly' => __('Weekly'),
+                'custom' => __('Custom Cron'),
               ])
               ->default('daily'),
             TextInput::make('cron_expression')
-              ->label('Cron Expression')
+              ->label(__('Cron Expression'))
               ->default('0 2 * * *')
               ->maxLength(100),
             TextInput::make('timezone')
+              ->label(__('Timezone'))
               ->default('Asia/Jakarta')
               ->maxLength(100),
           ]),

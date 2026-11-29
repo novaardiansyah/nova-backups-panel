@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Agents;
 
+use App\Enums\NavigationGroup;
 use App\Filament\Resources\Agents\Pages\CreateAgent;
 use App\Filament\Resources\Agents\Pages\EditAgent;
 use App\Filament\Resources\Agents\Pages\ListAgents;
@@ -21,11 +22,21 @@ class AgentResource extends Resource
 
   protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedServerStack;
 
-  protected static string|UnitEnum|null $navigationGroup = 'Infrastructure';
+  protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Infrastructure;
 
   protected static ?int $navigationSort = 1;
 
   protected static ?string $recordTitleAttribute = 'name';
+
+  public static function getModelLabel(): string
+  {
+    return __('Agent');
+  }
+
+  public static function getPluralModelLabel(): string
+  {
+    return __('Agents');
+  }
 
   public static function form(Schema $schema): Schema
   {

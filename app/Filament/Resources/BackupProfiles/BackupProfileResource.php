@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\BackupProfiles;
 
+use App\Enums\NavigationGroup;
 use App\Filament\Resources\BackupProfiles\Pages\CreateBackupProfile;
 use App\Filament\Resources\BackupProfiles\Pages\EditBackupProfile;
 use App\Filament\Resources\BackupProfiles\Pages\ListBackupProfiles;
@@ -21,11 +22,21 @@ class BackupProfileResource extends Resource
 
   protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
-  protected static string|UnitEnum|null $navigationGroup = 'Backups';
+  protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Backups;
 
   protected static ?int $navigationSort = 3;
 
   protected static ?string $recordTitleAttribute = 'name';
+
+  public static function getModelLabel(): string
+  {
+    return __('Backup Profile');
+  }
+
+  public static function getPluralModelLabel(): string
+  {
+    return __('Backup Profiles');
+  }
 
   public static function form(Schema $schema): Schema
   {

@@ -2,8 +2,11 @@
 
 namespace App\Providers\Filament;
 
+use App\Enums\NavigationGroup;
 use App\Filament\Widgets\BackupStatsOverview;
+use App\Http\Middleware\ApplyUserPreferences;
 use App\Http\Middleware\RedirectUnauthenticatedToLogin;
+use App\Models\User;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -13,6 +16,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -20,6 +24,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class ClientPanelProvider extends PanelProvider
@@ -31,16 +36,10 @@ class ClientPanelProvider extends PanelProvider
       ->id('client')
       ->path('client')
       ->brandName('Nova Backups')
-      ->brandLogo(asset('logo.png'))
       ->favicon(asset('favicon.ico'))
       ->sidebarCollapsibleOnDesktop()
       ->topbar(false)
-      ->navigationGroups([
-        'Infrastructure',
-        'Backups',
-        'Logs',
-        'Settings',
-      ])
+      ->navigationGroups(NavigationGroup::class)
       ->colors([
         'primary' => Color::Amber,
       ])
@@ -56,9 +55,10 @@ class ClientPanelProvider extends PanelProvider
       ])
       ->navigationItems([
         NavigationItem::make('Back to Home')
+          ->label(fn (): string => __('Back to Home'))
           ->url('/')
           ->icon(Heroicon::OutlinedHome)
-          ->group('Settings')
+          ->group(NavigationGroup::Settings)
           ->sort(99),
       ])
       ->middleware([
@@ -66,15 +66,36 @@ class ClientPanelProvider extends PanelProvider
         AddQueuedCookiesToResponse::class,
         StartSession::class,
         AuthenticateSession::class,
+        ApplyUserPreferences::class,
         ShareErrorsFromSession::class,
         PreventRequestForgery::class,
         SubstituteBindings::class,
         DisableBladeIconComponents::class,
         DispatchServingFilamentEvent::class,
       ])
+      ->persistentMiddleware([
+        ApplyUserPreferences::class,
+      ])
       ->authMiddleware([
         RedirectUnauthenticatedToLogin::class,
         EnsureEmailIsVerified::class,
-      ]);
+      ])
+      ->renderHook(
+        PanelsRenderHook::HEAD_END,
+        function (): HtmlString {
+          $user = auth()->user();
+          $theme = $user instanceof User ? $user->preferredTheme() : 'system';
+          $themeJson = json_encode($theme, JSON_THROW_ON_ERROR);
+
+          return new HtmlString("<script>
+            (function () {
+              var theme = {$themeJson};
+              try { localStorage.setItem('theme', theme); } catch (e) {}
+              var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+              document.documentElement.classList.toggle('dark', isDark);
+            })();
+          </script>");
+        },
+      );
   }
 }

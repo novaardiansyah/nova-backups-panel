@@ -12,20 +12,22 @@ class AuditLogsTable
     return $table
       ->columns([
         TextColumn::make('action')
+          ->label(__('Action'))
           ->badge()
           ->searchable()
           ->sortable(),
         TextColumn::make('subject_type')
-          ->label('Subject')
+          ->label(__('Subject'))
           ->searchable(),
         TextColumn::make('user.name')
-          ->label('User')
-          ->default('System')
+          ->label(__('User'))
+          ->default(__('System'))
           ->searchable(),
         TextColumn::make('ip_address')
-          ->label('IP Address')
+          ->label(__('IP Address'))
           ->placeholder('-'),
         TextColumn::make('created_at')
+          ->label(__('Created At'))
           ->dateTime()
           ->since()
           ->sortable(),

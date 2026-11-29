@@ -20,21 +20,23 @@ class ActivityLogsTable
           ->label('#')
           ->rowIndex(),
         TextColumn::make('log_name')
-          ->label('Group')
+          ->label(__('Group'))
           ->badge()
           ->color(fn (?string $state): string => ActivityLog::getLognameColor($state))
           ->toggleable(),
         TextColumn::make('event')
+          ->label(__('Event'))
           ->badge()
           ->color(fn (?string $state): string => ActivityLog::getEventColor($state))
           ->toggleable(),
         TextColumn::make('description')
+          ->label(__('Description'))
           ->wrap()
           ->limit(80)
           ->searchable()
           ->toggleable(),
         TextColumn::make('subject_id')
-          ->label('Subject')
+          ->label(__('Subject'))
           ->formatStateUsing(function (mixed $state, ActivityLog $record): string {
             if (! $state) {
               return '-';
@@ -44,10 +46,11 @@ class ActivityLogsTable
           })
           ->toggleable(),
         TextColumn::make('causer.name')
-          ->label('Causer')
-          ->placeholder('System')
+          ->label(__('Causer'))
+          ->placeholder(__('System'))
           ->toggleable(isToggledHiddenByDefault: true),
         TextColumn::make('created_at')
+          ->label(__('Created At'))
           ->dateTime()
           ->sinceTooltip()
           ->sortable()
@@ -58,7 +61,7 @@ class ActivityLogsTable
       ->recordActions([
         ActionGroup::make([
           ViewAction::make()
-            ->modalHeading('View detail activity log')
+            ->modalHeading(__('View detail activity log'))
             ->slideOver()
             ->modalWidth(Width::FiveExtraLarge),
         ]),

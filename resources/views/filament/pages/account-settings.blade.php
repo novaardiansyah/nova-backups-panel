@@ -1,10 +1,10 @@
 <x-filament-panels::page>
-  <form wire:submit="save" class="space-y-6">
+  <form wire:submit="save">
     {{ $this->form }}
 
-    <div class="flex justify-end">
+    <div class="flex justify-end" style="margin-top: 1.5rem;">
       <x-filament::button type="submit">
-        Save Changes
+        {{ __('Save Changes') }}
       </x-filament::button>
     </div>
   </form>
