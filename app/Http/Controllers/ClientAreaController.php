@@ -8,6 +8,7 @@ use App\Models\BackupProfile;
 use App\Models\BackupRun;
 use App\Models\StorageAccount;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -228,6 +229,25 @@ class ClientAreaController extends Controller
                 ? 'Preferensi berhasil disimpan.'
                 : 'Preferences saved successfully.',
         );
+    }
+
+    public function updateTheme(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        if (! $user instanceof User) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+
+        $validated = $request->validate([
+            'theme' => ['required', 'string', 'in:light,dark,system'],
+        ]);
+
+        $user->preference()->updateOrCreate(
+            ['user_id' => $user->id],
+            ['theme' => $validated['theme']],
+        );
+
+        return response()->json(['theme' => $validated['theme']]);
     }
 
     public function completeOnboarding(Request $request): RedirectResponse

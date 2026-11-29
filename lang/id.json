@@ -44,6 +44,7 @@
   "Provider": "Penyedia",
   "Created At": "Dibuat Pada",
   "Connect Google Drive": "Hubungkan Google Drive",
+  "Add Connection": "Tambah Koneksi",
   "Google Account Email": "Email Akun Google",
   "Cannot delete storage account": "Tidak dapat menghapus akun penyimpanan",
   "This storage account is used by backup profiles or runs.": "Akun penyimpanan ini masih digunakan oleh profil atau riwayat cadangan.",
@@ -109,5 +110,15 @@
   "Client information": "Informasi klien",
   "User Agent": "User Agent",
   "Properties": "Properti",
-  "Previous properties": "Properti sebelumnya"
+  "Previous properties": "Properti sebelumnya",
+  ":total total profiles": "Total :total profil",
+  ":rate% success rate": "Tingkat keberhasilan :rate%",
+  "Backup Run Statistics": "Statistik Eksekusi Cadangan",
+  "Start Date": "Tanggal Mulai",
+  "End Date": "Tanggal Selesai",
+  "Completed": "Selesai",
+  "Failed": "Gagal",
+  "Recent Backup Runs": "Eksekusi Cadangan Terbaru",
+  "Upcoming Schedules": "Jadwal Mendatang",
+  "Next Run": "Eksekusi Berikutnya"
 }

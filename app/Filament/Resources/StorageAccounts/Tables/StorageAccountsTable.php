@@ -7,7 +7,9 @@ use App\Models\StorageAccount;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Support\Enums\Width;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -21,9 +23,6 @@ class StorageAccountsTable
           ->label(__('Name'))
           ->searchable()
           ->sortable(),
-        TextColumn::make('provider')
-          ->label(__('Provider'))
-          ->badge(),
         TextColumn::make('account_email')
           ->label(__('Email'))
           ->searchable(),
@@ -39,7 +38,29 @@ class StorageAccountsTable
       ->defaultSort('id', 'desc')
       ->recordActions([
         ActionGroup::make([
-          EditAction::make(),
+          EditAction::make()
+            ->modalWidth(Width::Medium)
+            ->schema([
+              TextInput::make('name')
+                ->label(__('Name'))
+                ->required()
+                ->maxLength(150),
+            ])
+            ->mutateDataUsing(function (array $data): array {
+              $data['name'] = trim((string) ($data['name'] ?? ''));
+
+              return $data;
+            })
+            ->after(function (StorageAccount $record): void {
+              AuditLog::create([
+                'user_id' => auth()->id(),
+                'action' => 'storage_account.updated',
+                'subject_type' => 'StorageAccount',
+                'subject_id' => $record->id,
+                'ip_address' => request()->ip(),
+                'metadata' => ['name' => $record->name],
+              ]);
+            }),
           DeleteAction::make()
             ->before(function (DeleteAction $action, StorageAccount $record): void {
               if ($record->profileDestinations()->exists() || $record->runDestinations()->exists() || $record->uploads()->exists()) {

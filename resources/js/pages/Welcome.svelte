@@ -543,10 +543,6 @@
             </div>
             <div class="ml-3 space-y-2 border-l border-line pl-3">
               <div class="flex items-center justify-between rounded border border-line bg-page px-2.5 py-2 text-muted">
-                <span>S3 Storage</span>
-                <span class="text-accent">Cloud</span>
-              </div>
-              <div class="flex items-center justify-between rounded border border-line bg-page px-2.5 py-2 text-muted">
                 <span>Google Drive</span>
                 <span class="text-accent">Cloud</span>
               </div>

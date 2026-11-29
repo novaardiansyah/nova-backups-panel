@@ -14,7 +14,7 @@ class AuditLogPolicy
 
   public function view(User $user, AuditLog $auditLog): bool
   {
-    return $auditLog->user_id === $user->id;
+    return (int) $auditLog->user_id === (int) $user->id;
   }
 
   public function create(User $user): bool

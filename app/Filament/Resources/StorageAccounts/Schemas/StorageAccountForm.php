@@ -19,10 +19,6 @@ class StorageAccountForm
           ->label(__('Google Account Email'))
           ->disabled()
           ->dehydrated(false),
-        TextInput::make('provider')
-          ->label(__('Provider'))
-          ->disabled()
-          ->dehydrated(false),
       ]);
   }
 }

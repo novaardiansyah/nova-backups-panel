@@ -14,6 +14,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\On;
 use UnitEnum;
 
 /**
@@ -170,6 +171,18 @@ class AccountSettings extends Page
       ->send();
 
     $themeJson = json_encode($theme, JSON_THROW_ON_ERROR);
-    $this->js("localStorage.setItem('theme', {$themeJson}); window.dispatchEvent(new CustomEvent('theme-changed', { detail: {$themeJson} })); window.location.reload();");
+    $this->js("window.__novaSyncingTheme = true; localStorage.setItem('theme', {$themeJson}); window.dispatchEvent(new CustomEvent('theme-changed', { detail: {$themeJson} })); window.__novaSyncingTheme = false; window.location.reload();");
+  }
+
+  #[On('theme-synced')]
+  public function syncThemeFromSwitcher(string $theme): void
+  {
+    if (! in_array($theme, ['light', 'dark', 'system'], true)) {
+      return;
+    }
+
+    if (is_array($this->data)) {
+      $this->data['theme'] = $theme;
+    }
   }
 }

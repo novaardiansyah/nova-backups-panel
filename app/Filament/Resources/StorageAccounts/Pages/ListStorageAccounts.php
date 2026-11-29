@@ -15,7 +15,7 @@ class ListStorageAccounts extends ListRecords
   {
     return [
       Action::make('connectGoogleDrive')
-        ->label(__('Connect Google Drive'))
+        ->label(__('Add Connection'))
         ->icon(Heroicon::OutlinedLink)
         ->url(route('client.storage-accounts.google.redirect')),
     ];
