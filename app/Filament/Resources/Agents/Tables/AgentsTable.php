@@ -13,6 +13,7 @@ use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
 
 class AgentsTable
 {
@@ -58,6 +59,8 @@ class AgentsTable
             ->requiresConfirmation()
             ->modalDescription(__('This revokes all active API tokens for this agent and generates a new one.'))
             ->action(function (Agent $record): void {
+              Gate::authorize('update', $record);
+
               AgentCredential::where('agent_id', $record->id)
                 ->whereNull('revoked_at')
                 ->update(['revoked_at' => now()]);

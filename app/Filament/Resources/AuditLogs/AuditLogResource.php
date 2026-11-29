@@ -10,6 +10,8 @@ use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class AuditLogResource extends Resource
@@ -35,6 +37,13 @@ class AuditLogResource extends Resource
   public static function canCreate(): bool
   {
     return false;
+  }
+
+  /** @return Builder<Model> */
+  public static function getEloquentQuery(): Builder
+  {
+    return parent::getEloquentQuery()
+      ->where('user_id', auth()->id());
   }
 
   public static function table(Table $table): Table

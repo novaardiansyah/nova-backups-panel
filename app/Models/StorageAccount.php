@@ -6,11 +6,12 @@ use App\Observers\UidObserver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[ObservedBy([UidObserver::class])]
-#[Fillable(['uid', 'name', 'provider', 'account_email', 'status'])]
+#[Fillable(['uid', 'user_id', 'name', 'provider', 'account_email', 'status'])]
 class StorageAccount extends Model
 {
   public const ?string UPDATED_AT = null;
@@ -20,6 +21,12 @@ class StorageAccount extends Model
     return [
       'created_at' => 'datetime',
     ];
+  }
+
+  /** @return BelongsTo<User, $this> */
+  public function user(): BelongsTo
+  {
+    return $this->belongsTo(User::class);
   }
 
   /** @return HasOne<StorageCredential, $this> */

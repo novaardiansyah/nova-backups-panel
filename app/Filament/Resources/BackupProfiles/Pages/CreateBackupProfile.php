@@ -21,6 +21,7 @@ class CreateBackupProfile extends CreateRecord
   {
     return DB::transaction(function () use ($data): BackupProfile {
       $profile = BackupProfile::create([
+        'user_id' => auth()->id(),
         'name' => trim((string) $data['name']),
         'description' => $data['description'] ?? null,
         'agent_id' => (int) $data['agent_id'],

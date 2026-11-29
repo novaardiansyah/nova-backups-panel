@@ -16,6 +16,7 @@ class ActivityLogInfolist
     return $schema
       ->components([
         Section::make(__('General information'))
+          ->columnSpanFull()
           ->columns(3)
           ->schema([
             TextEntry::make('causer.name')
@@ -47,6 +48,7 @@ class ActivityLogInfolist
               ->columnSpanFull(),
           ]),
         Section::make(__('Client information'))
+          ->columnSpanFull()
           ->columns(2)
           ->visible(fn (ActivityLog $record): bool => (bool) $record->ip_address)
           ->schema([
@@ -56,6 +58,7 @@ class ActivityLogInfolist
               ->label(__('User Agent')),
           ]),
         Section::make(__('Properties'))
+          ->columnSpanFull()
           ->visible(fn (ActivityLog $record): bool => (bool) ($record->properties || $record->prev_properties))
           ->schema([
             KeyValueEntry::make('properties_str')

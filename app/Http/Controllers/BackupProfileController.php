@@ -16,6 +16,7 @@ use Cron\CronExpression;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Throwable;
 
 class BackupProfileController extends Controller
@@ -27,10 +28,11 @@ class BackupProfileController extends Controller
 
     $validated = $this->validateProfile($request, true);
 
-    $agent = Agent::where('uid', $validated['agent_uid'])->firstOrFail();
+    $agent = Agent::where('uid', $validated['agent_uid'])->where('user_id', $user->id)->firstOrFail();
 
     $profile = DB::transaction(function () use ($validated, $agent, $user, $request): BackupProfile {
       $profile = BackupProfile::create([
+        'user_id' => $user->id,
         'name' => trim($validated['name']),
         'description' => $validated['description'] ?? null,
         'agent_id' => $agent->id,
@@ -58,11 +60,13 @@ class BackupProfileController extends Controller
 
   public function update(Request $request, BackupProfile $backupProfile): RedirectResponse
   {
+    Gate::authorize('update', $backupProfile);
+
     /** @var User $user */
     $user = $request->user();
 
     $validated = $this->validateProfile($request, false);
-    $agent = Agent::where('uid', $validated['agent_uid'])->firstOrFail();
+    $agent = Agent::where('uid', $validated['agent_uid'])->where('user_id', $user->id)->firstOrFail();
 
     DB::transaction(function () use ($backupProfile, $validated, $agent, $user, $request): void {
       $backupProfile->update([
@@ -74,7 +78,7 @@ class BackupProfileController extends Controller
 
       /** @var BackupProfileVersion|null $latest */
       $latest = $backupProfile->versions()->orderByDesc('version')->first();
-      $nextVersion = ($latest?->version ?? 0) + 1;
+      $nextVersion = ($latest->version ?? 0) + 1;
 
       $this->createVersion($backupProfile, $nextVersion, $validated, $latest?->password_ciphertext);
       $this->syncSourcesAndDestinations($backupProfile, $validated);
@@ -95,6 +99,8 @@ class BackupProfileController extends Controller
 
   public function destroy(Request $request, BackupProfile $backupProfile): RedirectResponse
   {
+    Gate::authorize('delete', $backupProfile);
+
     /** @var User $user */
     $user = $request->user();
 

@@ -196,6 +196,7 @@ class GoogleAuthController extends Controller
     }
 
     $account = StorageAccount::firstOrNew([
+      'user_id' => $user->id,
       'provider' => 'google_drive',
       'account_email' => $email,
     ]);

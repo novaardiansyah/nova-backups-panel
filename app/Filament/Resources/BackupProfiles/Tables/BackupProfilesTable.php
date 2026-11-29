@@ -14,6 +14,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
 
 class BackupProfilesTable
 {
@@ -51,6 +52,8 @@ class BackupProfilesTable
             ->color('success')
             ->requiresConfirmation()
             ->action(function (BackupProfile $record): void {
+              Gate::authorize('update', $record);
+
               $userId = auth()->id();
               app(BackupRunOrchestrator::class)->dispatch($record, 'manual', is_numeric($userId) ? (int) $userId : null, request()->ip());
 

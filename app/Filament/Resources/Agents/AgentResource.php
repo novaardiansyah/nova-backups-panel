@@ -14,6 +14,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class AgentResource extends Resource
@@ -36,6 +38,12 @@ class AgentResource extends Resource
   public static function getPluralModelLabel(): string
   {
     return __('Agents');
+  }
+
+  /** @return Builder<Model> */
+  public static function getEloquentQuery(): Builder
+  {
+    return parent::getEloquentQuery()->where('user_id', auth()->id());
   }
 
   public static function form(Schema $schema): Schema

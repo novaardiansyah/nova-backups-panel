@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class AgentController extends Controller
 {
@@ -22,6 +23,7 @@ class AgentController extends Controller
     ]);
 
     $agent = Agent::create([
+      'user_id' => $user->id,
       'name' => trim($validated['name']),
       'hostname' => trim($validated['hostname']),
       'status' => 'offline',
@@ -51,6 +53,8 @@ class AgentController extends Controller
 
   public function update(Request $request, Agent $agent): RedirectResponse
   {
+    Gate::authorize('update', $agent);
+
     /** @var User $user */
     $user = $request->user();
 
@@ -78,6 +82,8 @@ class AgentController extends Controller
 
   public function rotateToken(Request $request, Agent $agent): RedirectResponse
   {
+    Gate::authorize('update', $agent);
+
     /** @var User $user */
     $user = $request->user();
 
@@ -108,6 +114,8 @@ class AgentController extends Controller
 
   public function destroy(Request $request, Agent $agent): RedirectResponse
   {
+    Gate::authorize('delete', $agent);
+
     /** @var User $user */
     $user = $request->user();
 
