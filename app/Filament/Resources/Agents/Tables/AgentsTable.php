@@ -52,29 +52,19 @@ class AgentsTable
         ActionGroup::make([
           EditAction::make(),
           Action::make('rotateToken')
-            ->label(__('Rotate Token'))
+            ->label(__('Rotate API Key'))
             ->icon(Heroicon::OutlinedKey)
             ->color('warning')
             ->requiresConfirmation()
-            ->modalDescription(__('This revokes all active API tokens for this agent and generates a new one.'))
+            ->modalDescription(__('This revokes all active API Keys for this agent and generates a new one.'))
             ->action(function (Agent $record): void {
               Gate::authorize('update', $record);
 
-              AgentCredential::where('agent_id', $record->id)
-                ->whereNull('revoked_at')
-                ->update(['revoked_at' => now()]);
-
-              $plainToken = 'nba_' . bin2hex(random_bytes(32));
-
-              AgentCredential::create([
-                'agent_id' => $record->id,
-                'token_hash' => hash('sha256', $plainToken),
-                'expires_at' => now()->addYear(),
-              ]);
+              $apiKey = AgentCredential::issueForAgent($record, (int) $record->user_id);
 
               Notification::make()
-                ->title("New API token for {$record->name}")
-                ->body("Copy this token now — it will not be shown again:\n{$plainToken}")
+                ->title(__('New API Key for :name', ['name' => $record->name]))
+                ->body(__('Set this in your agent .env file (shown only once):') . "\nAPI_KEY={$apiKey}")
                 ->success()
                 ->persistent()
                 ->send();

@@ -82,11 +82,18 @@ class BackupProfileSyncService
     }
 
     $enabled = (bool) ($data['schedule_enabled'] ?? false);
-    $cronExpr = trim((string) ($data['cron_expression'] ?? '0 2 * * *'));
+    $scheduleType = (string) ($data['schedule_type'] ?? 'daily');
+    $defaultCron = match ($scheduleType) {
+      'hourly' => '0 * * * *',
+      'weekly' => '0 2 * * 0',
+      default => '0 2 * * *',
+    };
+    $rawCron = trim((string) ($data['cron_expression'] ?? ''));
+    $cronExpr = $scheduleType === 'custom' && $rawCron !== '' ? $rawCron : ($rawCron !== '' && $scheduleType === 'daily' ? $rawCron : $defaultCron);
     $timezone = trim((string) ($data['timezone'] ?? 'Asia/Jakarta'));
 
     $nextRunAt = null;
-    if ($enabled && $cronExpr !== '') {
+    if ($enabled) {
       try {
         $cron = new CronExpression($cronExpr);
         $nextRunAt = $cron->getNextRunDate('now', 0, false, $timezone ?: 'UTC');
@@ -98,8 +105,8 @@ class BackupProfileSyncService
     BackupSchedule::updateOrCreate(
       ['backup_profile_id' => $profile->id],
       [
-        'schedule_type' => (string) ($data['schedule_type'] ?? 'daily'),
-        'cron_expression' => $cronExpr !== '' ? $cronExpr : '0 2 * * *',
+        'schedule_type' => $scheduleType,
+        'cron_expression' => $cronExpr,
         'timezone' => $timezone !== '' ? $timezone : 'Asia/Jakarta',
         'next_run_at' => $nextRunAt,
         'is_enabled' => $enabled,

@@ -15,9 +15,11 @@ class CreateAgent extends CreateRecord
   /** @param array<string, mixed> $data */
   protected function mutateFormDataBeforeCreate(array $data): array
   {
+    $hostname = trim((string) ($data['hostname'] ?? ''));
+
     $data['user_id'] = auth()->id();
     $data['name'] = trim((string) $data['name']);
-    $data['hostname'] = trim((string) $data['hostname']);
+    $data['hostname'] = $hostname !== '' ? $hostname : '-';
     $data['status'] = 'offline';
 
     return $data;
@@ -27,17 +29,11 @@ class CreateAgent extends CreateRecord
   {
     /** @var Agent $agent */
     $agent = $this->record;
-    $plainToken = 'nba_' . bin2hex(random_bytes(32));
-
-    AgentCredential::create([
-      'agent_id' => $agent->id,
-      'token_hash' => hash('sha256', $plainToken),
-      'expires_at' => now()->addYear(),
-    ]);
+    $apiKey = AgentCredential::issueForAgent($agent, (int) $agent->user_id);
 
     Notification::make()
-      ->title("Agent {$agent->name} created")
-      ->body("Copy this API token now — it will not be shown again:\n{$plainToken}")
+      ->title(__('Agent :name created', ['name' => $agent->name]))
+      ->body(__('Set this in your agent .env file (shown only once):') . "\nAPI_KEY={$apiKey}")
       ->success()
       ->persistent()
       ->send();

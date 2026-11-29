@@ -60,7 +60,7 @@ class PlanningV2EndToEndTest extends TestCase
 
     $plainToken = session('agent_token');
     $this->assertIsString($plainToken);
-    $this->assertStringStartsWith('nba_', $plainToken);
+    $this->assertMatchesRegularExpression('/^NB\d{6}' . $user->id . '-[0-9a-f]{32}$/', $plainToken);
 
     $agent = Agent::where('hostname', 'prod-01.local')->firstOrFail();
     $this->assertTrue(
