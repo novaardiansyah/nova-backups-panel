@@ -14,7 +14,7 @@ class BackupProfilePolicy
 
   public function view(User $user, BackupProfile $backupProfile): bool
   {
-    return $backupProfile->user_id === $user->id;
+    return (int) $backupProfile->user_id === (int) $user->id;
   }
 
   public function create(User $user): bool
@@ -24,11 +24,11 @@ class BackupProfilePolicy
 
   public function update(User $user, BackupProfile $backupProfile): bool
   {
-    return $backupProfile->user_id === $user->id;
+    return (int) $backupProfile->user_id === (int) $user->id;
   }
 
   public function delete(User $user, BackupProfile $backupProfile): bool
   {
-    return $backupProfile->user_id === $user->id;
+    return (int) $backupProfile->user_id === (int) $user->id;
   }
 }

@@ -119,14 +119,14 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       titleLead: "Automate every backup.",
       titleAccent: "Control it from one panel.",
       description:
-        "Configure file and database backup schedules, storage targets, and cloud providers in one calm workspace, ready for your Backup Agent to execute and upload directly to S3 Storage or Google Drive.",
+        "Configure file and database backup schedules, storage targets, and Google Drive connections in one calm workspace, ready for your Backup Agent to execute and upload directly to Google Drive.",
       primaryCta: "Get started",
       primaryAuthCta: "Open Client Area",
       secondaryCta: "Sign in to panel",
-      platforms: "Files & MySQL Backups · Amazon S3 & Google Drive · Agent-Executed Schedules",
+      platforms: "Files & MySQL Backups · Google Drive · Agent-Executed Schedules",
       stats: [
         { value: "Files & DB", label: "Supported Backup Targets" },
-        { value: "S3 & Drive", label: "Cloud Upload Destinations" },
+        { value: "Google Drive", label: "Cloud Upload Destination" },
         { value: "UUID v7", label: "Public URL Identifiers" },
         { value: "EN & ID", label: "Bilingual & Theme Modes" },
       ],
@@ -177,14 +177,14 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
           ],
         },
         {
-          title: "Storage Providers",
-          label: "S3 Storage, Google Drive & custom templates",
+          title: "Storage Accounts",
+          label: "Google Drive OAuth connections",
           image: "/demo/client-area-backup-storage-providers.webp",
-          alt: "Nova Backups Panel Storage Providers view",
+          alt: "Nova Backups Panel Google Drive Storage Accounts view",
           description:
-            "Define reusable storage provider templates for Amazon S3, S3-compatible buckets, or Google Drive with structured default configuration keys.",
+            "Connect Google Drive accounts via OAuth and manage target folder destinations with encrypted credential storage.",
           bullets: [
-            "Reusable templates for S3 & Google Drive",
+            "Dedicated Google Drive OAuth integration",
             "Dynamic key-value configuration rows",
             "Consistent context-menu actions across tabs",
           ],
@@ -210,20 +210,20 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       description:
         "Separate scheduling and credential management from the worker runtime so servers stay predictable and easy to audit.",
       quote:
-        "Define your backup rules once, and let the agent archive, prune, and upload to S3 Storage or Google Drive automatically.",
+        "Define your backup rules once, and let the agent archive, prune, and upload to Google Drive automatically.",
       quoteSource: "Control Plane Architecture",
       steps: [
         {
           number: "01",
-          title: "Register Storage Providers",
+          title: "Connect Google Drive",
           description:
-            "Define provider templates such as Amazon S3, S3-compatible object storage, or Google Drive along with their required credential keys.",
+            "Link your Google Drive accounts via OAuth with encrypted token storage ready for backup uploads.",
         },
         {
           number: "02",
           title: "Configure Storage Destinations",
           description:
-            "Bind providers into active storage targets with bucket names, endpoints, or folder keys ready for your agent to authenticate against.",
+            "Bind your Google Drive accounts into active backup destinations with target folder IDs ready for your agent.",
         },
         {
           number: "03",
@@ -233,9 +233,9 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
         },
         {
           number: "04",
-          title: "Agent Executes & Uploads to Cloud",
+          title: "Agent Executes & Uploads to Google Drive",
           description:
-            "Your companion Backup Agent reads the configured schedules, creates compressed archives, prunes old runs, and syncs to S3 or Google Drive.",
+            "Your companion Backup Agent reads the configured schedules, creates compressed archives, prunes old runs, and syncs to Google Drive.",
         },
       ],
     },
@@ -248,9 +248,9 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       patternDescription:
         "Configure dynamic filename patterns, interval units from minutes to months, include/exclude rules, and max backup counts per schedule.",
       patternFootnote: "Files & MySQL · Retention Pruning",
-      cloudTitle: "Cloud Sync Pipeline",
+      cloudTitle: "Google Drive Sync Pipeline",
       cloudDescription:
-        "Route archives to local retention paths, Amazon S3 buckets, or Google Drive folders.",
+        "Route encrypted archives to local retention paths and Google Drive folders.",
       logsTitle: "Execution Logs & Status Badges",
       logsDescription:
         "Inspect backup runs with consistent status and type badges, file sizes, schedule associations, and safe delete confirmations.",
@@ -273,7 +273,7 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
         { label: "Web Control Plane", detail: "Laravel 13 + Inertia.js v3 + Svelte 5 UI" },
         { label: "Schedule & Storage Registry", detail: "UUID v7 identifiers + structured JSON keys" },
         { label: "Backup Agent Runner", detail: "Executes file & database dumps on schedule" },
-        { label: "Cloud & Local Targets", detail: "Amazon S3, Google Drive & local retention" },
+        { label: "Cloud & Local Targets", detail: "Google Drive & local retention" },
       ],
     },
     security: {
@@ -314,7 +314,7 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       eyebrow: "Get Started",
       title: "Ready to organize your backup schedules?",
       description:
-        "Set up your storage providers, configure destinations for S3 Storage or Google Drive, and keep every backup run visible.",
+        "Connect your Google Drive accounts, configure folder destinations, and keep every backup run visible.",
       primaryCta: "Create an account",
       primaryAuthCta: "Go to Client Area",
       secondaryCta: "Sign in",
@@ -347,14 +347,14 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       titleLead: "Otomatiskan setiap backup.",
       titleAccent: "Kelola dari satu panel.",
       description:
-        "Atur jadwal backup file dan database, destinasi penyimpanan, serta cloud provider dalam satu workspace yang rapi, siap dijalankan oleh Backup Agent dan diunggah langsung ke S3 Storage atau Google Drive.",
+        "Atur jadwal backup file dan database, destinasi penyimpanan, serta koneksi Google Drive dalam satu workspace yang rapi, siap dijalankan oleh Backup Agent dan diunggah langsung ke Google Drive.",
       primaryCta: "Mulai sekarang",
       primaryAuthCta: "Buka Client Area",
       secondaryCta: "Masuk ke panel",
-      platforms: "Backup File & MySQL · Amazon S3 & Google Drive · Dieksekusi Agent",
+      platforms: "Backup File & MySQL · Google Drive · Dieksekusi Agent",
       stats: [
         { value: "File & DB", label: "Target Backup Didukung" },
-        { value: "S3 & Drive", label: "Destinasi Upload Cloud" },
+        { value: "Google Drive", label: "Destinasi Upload Cloud" },
         { value: "UUID v7", label: "Identifier URL Publik" },
         { value: "EN & ID", label: "Mode Bahasa & Tema" },
       ],
@@ -405,14 +405,14 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
           ],
         },
         {
-          title: "Storage Provider",
-          label: "S3 Storage, Google Drive & template kustom",
+          title: "Akun Penyimpanan",
+          label: "Koneksi OAuth Google Drive",
           image: "/demo/client-area-backup-storage-providers.webp",
-          alt: "Tampilan Storage Providers Nova Backups Panel",
+          alt: "Tampilan Akun Penyimpanan Google Drive Nova Backups Panel",
           description:
-            "Buat template provider penyimpanan yang dapat digunakan ulang untuk Amazon S3, storage kompatibel S3, atau Google Drive dengan key konfigurasi terstruktur.",
+            "Hubungkan akun Google Drive melalui OAuth dan kelola folder tujuan penyimpanan dengan kredensial terenkripsi.",
           bullets: [
-            "Template ulang pakai untuk S3 & Google Drive",
+            "Integrasi OAuth khusus Google Drive",
             "Baris konfigurasi key-value dinamis",
             "Menu aksi kontekstual konsisten di tiap tab",
           ],
@@ -438,20 +438,20 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       description:
         "Pisahkan penjadwalan dan manajemen kredensial dari runtime worker agar server tetap terprediksi dan mudah diaudit.",
       quote:
-        "Atur aturan backup sekali, dan biarkan agent mengarsipkan, memangkas retensi, serta mengunggah ke S3 Storage atau Google Drive secara otomatis.",
+        "Atur aturan backup sekali, dan biarkan agent mengarsipkan, memangkas retensi, serta mengunggah ke Google Drive secara otomatis.",
       quoteSource: "Arsitektur Control Plane",
       steps: [
         {
           number: "01",
-          title: "Daftarkan Storage Provider",
+          title: "Hubungkan Google Drive",
           description:
-            "Buat template provider seperti Amazon S3, object storage kompatibel S3, atau Google Drive beserta key kredensial yang dibutuhkan.",
+            "Tautkan akun Google Drive Anda melalui OAuth dengan penyimpanan token terenkripsi untuk unggahan backup.",
         },
         {
           number: "02",
           title: "Konfigurasi Destinasi Penyimpanan",
           description:
-            "Hubungkan provider menjadi target penyimpanan aktif dengan nama bucket, endpoint, atau folder key untuk autentikasi agent.",
+            "Hubungkan akun Google Drive menjadi target penyimpanan aktif dengan ID folder tujuan untuk agent.",
         },
         {
           number: "03",
@@ -461,9 +461,9 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
         },
         {
           number: "04",
-          title: "Agent Menjalankan & Mengunggah ke Cloud",
+          title: "Agent Menjalankan & Mengunggah ke Google Drive",
           description:
-            "Backup Agent membaca jadwal yang tersimpan, membuat arsip terkompresi, memangkas arsip lama, dan menyinkronkan ke S3 atau Google Drive.",
+            "Backup Agent membaca jadwal yang tersimpan, membuat arsip terkompresi, memangkas arsip lama, dan menyinkronkan ke Google Drive.",
         },
       ],
     },
@@ -476,9 +476,9 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       patternDescription:
         "Atur pola nama file dinamis, satuan interval dari menit hingga bulan, aturan include/exclude, dan jumlah maksimum arsip per jadwal.",
       patternFootnote: "File & MySQL · Pemangkasan Retensi",
-      cloudTitle: "Alur Sinkronisasi Cloud",
+      cloudTitle: "Alur Sinkronisasi Google Drive",
       cloudDescription:
-        "Arahkan arsip ke path retensi lokal, bucket Amazon S3, atau folder Google Drive.",
+        "Arahkan arsip terenkripsi ke path retensi lokal dan folder Google Drive.",
       logsTitle: "Log Eksekusi & Badge Status",
       logsDescription:
         "Periksa riwayat backup dengan badge status dan tipe yang konsisten, ukuran file, relasi jadwal, dan konfirmasi hapus yang aman.",
@@ -501,7 +501,7 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
         { label: "Web Control Plane", detail: "Laravel 13 + Inertia.js v3 + UI Svelte 5" },
         { label: "Registri Jadwal & Storage", detail: "Identifier UUID v7 + key JSON terstruktur" },
         { label: "Backup Agent Runner", detail: "Menjalankan dump file & database sesuai jadwal" },
-        { label: "Target Cloud & Lokal", detail: "Amazon S3, Google Drive & retensi lokal" },
+        { label: "Target Cloud & Lokal", detail: "Google Drive & retensi lokal" },
       ],
     },
     security: {
@@ -542,7 +542,7 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       eyebrow: "Mulai",
       title: "Siap merapikan jadwal backup Anda?",
       description:
-        "Siapkan storage provider, atur destinasi untuk S3 Storage atau Google Drive, dan pantau setiap eksekusi backup.",
+        "Hubungkan akun Google Drive Anda, atur folder tujuan, dan pantau setiap eksekusi backup.",
       primaryCta: "Buat akun",
       primaryAuthCta: "Buka Client Area",
       secondaryCta: "Masuk",

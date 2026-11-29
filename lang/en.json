@@ -44,6 +44,7 @@
   "Provider": "Provider",
   "Created At": "Created At",
   "Connect Google Drive": "Connect Google Drive",
+  "Add Connection": "Add Connection",
   "Google Account Email": "Google Account Email",
   "Cannot delete storage account": "Cannot delete storage account",
   "This storage account is used by backup profiles or runs.": "This storage account is used by backup profiles or runs.",
@@ -109,5 +110,15 @@
   "Client information": "Client information",
   "User Agent": "User Agent",
   "Properties": "Properties",
-  "Previous properties": "Previous properties"
+  "Previous properties": "Previous properties",
+  ":total total profiles": ":total total profiles",
+  ":rate% success rate": ":rate% success rate",
+  "Backup Run Statistics": "Backup Run Statistics",
+  "Start Date": "Start Date",
+  "End Date": "End Date",
+  "Completed": "Completed",
+  "Failed": "Failed",
+  "Recent Backup Runs": "Recent Backup Runs",
+  "Upcoming Schedules": "Upcoming Schedules",
+  "Next Run": "Next Run"
 }

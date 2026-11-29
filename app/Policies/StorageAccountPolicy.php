@@ -14,7 +14,7 @@ class StorageAccountPolicy
 
   public function view(User $user, StorageAccount $storageAccount): bool
   {
-    return $storageAccount->user_id === $user->id;
+    return (int) $storageAccount->user_id === (int) $user->id;
   }
 
   public function create(User $user): bool
@@ -24,11 +24,11 @@ class StorageAccountPolicy
 
   public function update(User $user, StorageAccount $storageAccount): bool
   {
-    return $storageAccount->user_id === $user->id;
+    return (int) $storageAccount->user_id === (int) $user->id;
   }
 
   public function delete(User $user, StorageAccount $storageAccount): bool
   {
-    return $storageAccount->user_id === $user->id;
+    return (int) $storageAccount->user_id === (int) $user->id;
   }
 }

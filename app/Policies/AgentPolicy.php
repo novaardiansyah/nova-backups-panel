@@ -14,7 +14,7 @@ class AgentPolicy
 
   public function view(User $user, Agent $agent): bool
   {
-    return $agent->user_id === $user->id;
+    return (int) $agent->user_id === (int) $user->id;
   }
 
   public function create(User $user): bool
@@ -24,11 +24,11 @@ class AgentPolicy
 
   public function update(User $user, Agent $agent): bool
   {
-    return $agent->user_id === $user->id;
+    return (int) $agent->user_id === (int) $user->id;
   }
 
   public function delete(User $user, Agent $agent): bool
   {
-    return $agent->user_id === $user->id;
+    return (int) $agent->user_id === (int) $user->id;
   }
 }

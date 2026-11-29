@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\StorageAccounts;
 
 use App\Enums\NavigationGroup;
-use App\Filament\Resources\StorageAccounts\Pages\EditStorageAccount;
 use App\Filament\Resources\StorageAccounts\Pages\ListStorageAccounts;
 use App\Filament\Resources\StorageAccounts\Schemas\StorageAccountForm;
 use App\Filament\Resources\StorageAccounts\Tables\StorageAccountsTable;
@@ -64,7 +63,6 @@ class StorageAccountResource extends Resource
   {
     return [
       'index' => ListStorageAccounts::route('/'),
-      'edit' => EditStorageAccount::route('/{record}/edit'),
     ];
   }
 }
