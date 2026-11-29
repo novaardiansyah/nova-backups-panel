@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Filament\Resources\BackupProfiles;
+
+use App\Filament\Resources\BackupProfiles\Pages\CreateBackupProfile;
+use App\Filament\Resources\BackupProfiles\Pages\EditBackupProfile;
+use App\Filament\Resources\BackupProfiles\Pages\ListBackupProfiles;
+use App\Filament\Resources\BackupProfiles\Schemas\BackupProfileForm;
+use App\Filament\Resources\BackupProfiles\Tables\BackupProfilesTable;
+use App\Models\BackupProfile;
+use BackedEnum;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Table;
+
+class BackupProfileResource extends Resource
+{
+  protected static ?string $model = BackupProfile::class;
+
+  protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
+
+  protected static ?int $navigationSort = 3;
+
+  protected static ?string $recordTitleAttribute = 'name';
+
+  public static function form(Schema $schema): Schema
+  {
+    return BackupProfileForm::configure($schema);
+  }
+
+  public static function table(Table $table): Table
+  {
+    return BackupProfilesTable::configure($table);
+  }
+
+  public static function getPages(): array
+  {
+    return [
+      'index' => ListBackupProfiles::route('/'),
+      'create' => CreateBackupProfile::route('/create'),
+      'edit' => EditBackupProfile::route('/{record}/edit'),
+    ];
+  }
+}

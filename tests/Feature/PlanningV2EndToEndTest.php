@@ -41,7 +41,7 @@ class PlanningV2EndToEndTest extends TestCase
     Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
 
     $callback = $this->get('/google/callback?state='.$oauthState->state.'&code=auth-code');
-    $callback->assertRedirect(route('client.area'));
+    $callback->assertRedirect(route('filament.client.pages.dashboard'));
 
     $this->assertAuthenticated();
     $user = User::where('email', 'google-user@example.com')->firstOrFail();

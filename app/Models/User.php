@@ -8,6 +8,8 @@ use App\Jobs\SendResetPasswordOtpEmail;
 use App\Models\Concerns\HasUid;
 use App\Support\OtpRateLimiter;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -19,9 +21,14 @@ use Illuminate\Support\Facades\Cache;
 
 #[Fillable(['uid', 'name', 'email', 'google_id', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     use HasFactory, HasUid, Notifiable;
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return true;
+    }
 
     protected function casts(): array
     {

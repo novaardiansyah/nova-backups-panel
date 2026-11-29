@@ -43,7 +43,7 @@ class AuthFlowTest extends TestCase
             'otp' => $otp,
         ]);
 
-        $verifyResponse->assertRedirect(route('client.area'));
+        $verifyResponse->assertRedirect(route('filament.client.pages.dashboard'));
         $verifyResponse->assertSessionHas('show_onboarding', true);
         $this->assertAuthenticatedAs($user);
         $this->assertNotNull($user->fresh()->email_verified_at);
@@ -55,12 +55,12 @@ class AuthFlowTest extends TestCase
             'name' => 'nova',
             'email' => 'nova@example.com',
             'password' => null,
-            'email_verified_at' => now(),
         ]);
+        $user->forceFill(['email_verified_at' => now()])->save();
 
         $this->actingAs($user)
             ->withSession(['show_onboarding' => true])
-            ->get(route('client.area'))
+            ->get(route('filament.client.pages.dashboard'))
             ->assertOk();
 
         $onboardingResponse = $this->actingAs($user)->post(route('onboarding.store'), [
@@ -69,7 +69,7 @@ class AuthFlowTest extends TestCase
             'password_confirmation' => 'secret123',
         ]);
 
-        $onboardingResponse->assertRedirect(route('client.area'));
+        $onboardingResponse->assertRedirect(route('filament.client.pages.dashboard'));
         $onboardingResponse->assertSessionHas('onboarding_completed', true);
         $onboardingResponse->assertSessionMissing('show_onboarding');
 
@@ -81,7 +81,7 @@ class AuthFlowTest extends TestCase
             ->withSession(['show_onboarding' => true])
             ->post(route('onboarding.skip'));
 
-        $skipResponse->assertRedirect(route('client.area'));
+        $skipResponse->assertRedirect(route('filament.client.pages.dashboard'));
         $skipResponse->assertSessionMissing('show_onboarding');
 
         $profileResponse = $this->actingAs($freshUser)->put(route('client.profile.update'), [
@@ -162,7 +162,7 @@ class AuthFlowTest extends TestCase
             'remember' => true,
         ]);
 
-        $loginResponse->assertRedirect(route('client.area'));
+        $loginResponse->assertRedirect(route('filament.client.pages.dashboard'));
         $this->assertAuthenticatedAs($user);
         $this->assertNotNull($user->fresh()->email_verified_at);
     }
@@ -200,7 +200,7 @@ class AuthFlowTest extends TestCase
             'email' => $user->email,
             'otp' => $otp,
         ]);
-        $validResponse->assertRedirect(route('client.area'));
+        $validResponse->assertRedirect(route('filament.client.pages.dashboard'));
         $this->assertAuthenticatedAs($user);
     }
 }
