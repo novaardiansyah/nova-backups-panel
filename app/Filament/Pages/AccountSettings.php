@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\NavigationGroup;
 use App\Models\User;
 use BackedEnum;
 use Filament\Forms\Components\Select;
@@ -22,13 +23,19 @@ class AccountSettings extends Page
 {
   protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
-  protected static string|UnitEnum|null $navigationGroup = 'Settings';
+  protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Settings;
 
   protected static ?int $navigationSort = 6;
 
-  protected static ?string $navigationLabel = 'Account & Preferences';
+  public static function getNavigationLabel(): string
+  {
+    return __('General Setting');
+  }
 
-  protected static ?string $title = 'Account & Preferences';
+  public function getTitle(): string
+  {
+    return __('General Setting');
+  }
 
   protected string $view = 'filament.pages.account-settings';
 
@@ -56,52 +63,63 @@ class AccountSettings extends Page
     return $schema
       ->statePath('data')
       ->components([
-        Section::make('Profile')
+        Section::make(__('Profile'))
           ->columns(2)
           ->schema([
             TextInput::make('name')
+              ->label(__('Name'))
               ->required()
               ->maxLength(255),
             TextInput::make('email')
+              ->label(__('Email'))
               ->default($user->email)
               ->disabled()
               ->dehydrated(false),
           ]),
-        Section::make('Password')
+        Section::make(__('Password'))
           ->columns(3)
           ->schema([
             TextInput::make('current_password')
+              ->label(__('Current Password'))
               ->password()
               ->revealable()
               ->visible($user->hasPassword())
               ->requiredWith('password'),
             TextInput::make('password')
-              ->label('New Password')
+              ->label(__('New Password'))
               ->password()
               ->revealable()
               ->minLength(8)
               ->confirmed(),
             TextInput::make('password_confirmation')
-              ->label('Confirm Password')
+              ->label(__('Confirm Password'))
               ->password()
               ->revealable()
               ->requiredWith('password'),
           ]),
-        Section::make('Preferences')
+        Section::make(__('Preferences'))
           ->columns(2)
           ->schema([
             Select::make('theme')
+              ->label(__('Theme'))
               ->options([
-                'system' => 'System',
-                'light' => 'Light',
-                'dark' => 'Dark',
+                'system' => __('System'),
+                'light' => __('Light'),
+                'dark' => __('Dark'),
               ])
+              ->native(false)
+              ->searchable()
+              ->preload()
               ->required(),
             Select::make('locale')
+              ->label(__('Locale'))
               ->options([
                 'en' => 'English',
                 'id' => 'Bahasa Indonesia',
               ])
+              ->native(false)
+              ->searchable()
+              ->preload()
               ->required(),
           ]),
       ]);
@@ -127,15 +145,18 @@ class AccountSettings extends Page
     $user->name = trim((string) $data['name']);
     $user->save();
 
+    $theme = (string) $data['theme'];
+    $locale = (string) $data['locale'];
+
     $user->preference()->updateOrCreate(
       ['user_id' => $user->id],
       [
-        'theme' => (string) $data['theme'],
-        'locale' => (string) $data['locale'],
+        'theme' => $theme,
+        'locale' => $locale,
       ],
     );
 
-    app()->setLocale((string) $data['locale']);
+    app()->setLocale($locale);
 
     $this->form->fill([
       'name' => $user->name,
@@ -144,8 +165,11 @@ class AccountSettings extends Page
     ]);
 
     Notification::make()
-      ->title('Account & preferences saved')
+      ->title('Account saved')
       ->success()
       ->send();
+
+    $themeJson = json_encode($theme, JSON_THROW_ON_ERROR);
+    $this->js("localStorage.setItem('theme', {$themeJson}); window.dispatchEvent(new CustomEvent('theme-changed', { detail: {$themeJson} })); window.location.reload();");
   }
 }

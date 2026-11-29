@@ -22,16 +22,17 @@ class BackupRunsTable
     return $table
       ->columns([
         TextColumn::make('backupProfile.name')
-          ->label('Profile')
+          ->label(__('Backup Profile'))
           ->searchable()
           ->sortable(),
         TextColumn::make('agent.name')
-          ->label('Agent')
+          ->label(__('Agent'))
           ->searchable(),
         TextColumn::make('trigger_type')
-          ->label('Trigger')
+          ->label(__('Trigger'))
           ->badge(),
         TextColumn::make('status')
+          ->label(__('Status'))
           ->badge()
           ->color(fn (string $state): string => match ($state) {
             'completed' => 'success',
@@ -40,10 +41,12 @@ class BackupRunsTable
             default => 'warning',
           }),
         TextColumn::make('started_at')
+          ->label(__('Started At'))
           ->dateTime()
           ->since()
           ->placeholder('-'),
         TextColumn::make('completed_at')
+          ->label(__('Completed At'))
           ->dateTime()
           ->since()
           ->placeholder('-'),
@@ -53,7 +56,7 @@ class BackupRunsTable
         ActionGroup::make([
           ViewAction::make(),
           Action::make('retry')
-            ->label('Retry')
+            ->label(__('Retry'))
             ->icon(Heroicon::OutlinedArrowPath)
             ->color('warning')
             ->visible(fn (BackupRun $record): bool => $record->status === 'failed')

@@ -12,9 +12,11 @@ class AgentForm
     return $schema
       ->components([
         TextInput::make('name')
+          ->label(__('Name'))
           ->required()
           ->maxLength(150),
         TextInput::make('hostname')
+          ->label(__('Hostname'))
           ->required()
           ->maxLength(255),
       ]);

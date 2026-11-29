@@ -21,11 +21,14 @@ class AgentsTable
     return $table
       ->columns([
         TextColumn::make('name')
+          ->label(__('Name'))
           ->searchable()
           ->sortable(),
         TextColumn::make('hostname')
+          ->label(__('Hostname'))
           ->searchable(),
         TextColumn::make('status')
+          ->label(__('Status'))
           ->badge()
           ->color(fn (string $state): string => match ($state) {
             'online' => 'success',
@@ -33,26 +36,27 @@ class AgentsTable
             default => 'warning',
           }),
         TextColumn::make('agent_version')
-          ->label('Version')
+          ->label(__('Version'))
           ->placeholder('-'),
         TextColumn::make('backup_profiles_count')
           ->counts('backupProfiles')
-          ->label('Profiles'),
+          ->label(__('Profiles')),
         TextColumn::make('last_seen_at')
+          ->label(__('Last Seen'))
           ->dateTime()
           ->since()
-          ->placeholder('Never'),
+          ->placeholder(__('Never')),
       ])
       ->defaultSort('id', 'desc')
       ->recordActions([
         ActionGroup::make([
           EditAction::make(),
           Action::make('rotateToken')
-            ->label('Rotate Token')
+            ->label(__('Rotate Token'))
             ->icon(Heroicon::OutlinedKey)
             ->color('warning')
             ->requiresConfirmation()
-            ->modalDescription('This revokes all active API tokens for this agent and generates a new one.')
+            ->modalDescription(__('This revokes all active API tokens for this agent and generates a new one.'))
             ->action(function (Agent $record): void {
               AgentCredential::where('agent_id', $record->id)
                 ->whereNull('revoked_at')
@@ -85,8 +89,8 @@ class AgentsTable
             ->before(function (DeleteAction $action, Agent $record): void {
               if ($record->backupProfiles()->exists() || $record->backupRuns()->exists()) {
                 Notification::make()
-                  ->title('Cannot delete agent')
-                  ->body('This agent is linked to backup profiles or runs.')
+                  ->title(__('Cannot delete agent'))
+                  ->body(__('This agent is linked to backup profiles or runs.'))
                   ->danger()
                   ->send();
 

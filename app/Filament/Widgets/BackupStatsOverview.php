@@ -21,15 +21,15 @@ class BackupStatsOverview extends StatsOverviewWidget
     $failedRuns = BackupRun::query()->where('status', 'failed')->count();
 
     return [
-      Stat::make('Agents', (string) $totalAgents)
-        ->description("{$onlineAgents} online")
+      Stat::make(__('Agents'), (string) $totalAgents)
+        ->description(__(':count online', ['count' => $onlineAgents]))
         ->color($onlineAgents > 0 ? 'success' : 'gray'),
-      Stat::make('Active Backup Profiles', (string) $activeProfiles)
-        ->description('Configured backup schedules'),
-      Stat::make('Storage Accounts', (string) $storageAccounts)
-        ->description('Connected Google Drive targets'),
-      Stat::make('Runs (7 days)', (string) $recentRuns)
-        ->description($failedRuns > 0 ? "{$failedRuns} failed total" : 'All systems nominal')
+      Stat::make(__('Active Backup Profiles'), (string) $activeProfiles)
+        ->description(__('Configured backup schedules')),
+      Stat::make(__('Storage Accounts'), (string) $storageAccounts)
+        ->description(__('Connected Google Drive targets')),
+      Stat::make(__('Runs (7 days)'), (string) $recentRuns)
+        ->description($failedRuns > 0 ? __(':count failed total', ['count' => $failedRuns]) : __('All systems nominal'))
         ->color($failedRuns > 0 ? 'danger' : 'success'),
     ];
   }

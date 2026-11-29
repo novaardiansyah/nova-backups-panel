@@ -18,17 +18,21 @@ class StorageAccountsTable
     return $table
       ->columns([
         TextColumn::make('name')
+          ->label(__('Name'))
           ->searchable()
           ->sortable(),
         TextColumn::make('provider')
+          ->label(__('Provider'))
           ->badge(),
         TextColumn::make('account_email')
-          ->label('Email')
+          ->label(__('Email'))
           ->searchable(),
         TextColumn::make('status')
+          ->label(__('Status'))
           ->badge()
           ->color(fn (string $state): string => $state === 'connected' ? 'success' : 'warning'),
         TextColumn::make('created_at')
+          ->label(__('Created At'))
           ->dateTime()
           ->sortable(),
       ])
@@ -40,8 +44,8 @@ class StorageAccountsTable
             ->before(function (DeleteAction $action, StorageAccount $record): void {
               if ($record->profileDestinations()->exists() || $record->runDestinations()->exists() || $record->uploads()->exists()) {
                 Notification::make()
-                  ->title('Cannot delete storage account')
-                  ->body('This storage account is used by backup profiles or runs.')
+                  ->title(__('Cannot delete storage account'))
+                  ->body(__('This storage account is used by backup profiles or runs.'))
                   ->danger()
                   ->send();
 

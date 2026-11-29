@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\StorageAccounts;
 
+use App\Enums\NavigationGroup;
 use App\Filament\Resources\StorageAccounts\Pages\EditStorageAccount;
 use App\Filament\Resources\StorageAccounts\Pages\ListStorageAccounts;
 use App\Filament\Resources\StorageAccounts\Schemas\StorageAccountForm;
@@ -20,11 +21,21 @@ class StorageAccountResource extends Resource
 
   protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCloud;
 
-  protected static string|UnitEnum|null $navigationGroup = 'Infrastructure';
+  protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Infrastructure;
 
   protected static ?int $navigationSort = 2;
 
   protected static ?string $recordTitleAttribute = 'name';
+
+  public static function getModelLabel(): string
+  {
+    return __('Storage Account');
+  }
+
+  public static function getPluralModelLabel(): string
+  {
+    return __('Storage Accounts');
+  }
 
   public static function canCreate(): bool
   {

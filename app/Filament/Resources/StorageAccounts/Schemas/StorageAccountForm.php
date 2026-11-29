@@ -12,13 +12,15 @@ class StorageAccountForm
     return $schema
       ->components([
         TextInput::make('name')
+          ->label(__('Name'))
           ->required()
           ->maxLength(150),
         TextInput::make('account_email')
-          ->label('Google Account Email')
+          ->label(__('Google Account Email'))
           ->disabled()
           ->dehydrated(false),
         TextInput::make('provider')
+          ->label(__('Provider'))
           ->disabled()
           ->dehydrated(false),
       ]);

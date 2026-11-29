@@ -13,14 +13,15 @@ class BackupRunInfolist
   {
     return $schema
       ->components([
-        Section::make('Run Overview')
+        Section::make(__('Run Overview'))
           ->columns(3)
           ->schema([
             TextEntry::make('backupProfile.name')
-              ->label('Backup Profile'),
+              ->label(__('Backup Profile')),
             TextEntry::make('agent.name')
-              ->label('Agent'),
+              ->label(__('Agent')),
             TextEntry::make('status')
+              ->label(__('Status'))
               ->badge()
               ->color(fn (string $state): string => match ($state) {
                 'completed' => 'success',
@@ -29,30 +30,35 @@ class BackupRunInfolist
                 default => 'warning',
               }),
             TextEntry::make('trigger_type')
-              ->label('Trigger')
+              ->label(__('Trigger'))
               ->badge(),
             TextEntry::make('started_at')
+              ->label(__('Started At'))
               ->dateTime()
               ->placeholder('-'),
             TextEntry::make('completed_at')
+              ->label(__('Completed At'))
               ->dateTime()
               ->placeholder('-'),
             TextEntry::make('error_message')
+              ->label(__('Error Message'))
               ->columnSpanFull()
-              ->placeholder('None'),
+              ->placeholder(__('None')),
           ]),
-        Section::make('Artifacts & Uploads')
+        Section::make(__('Artifacts & Uploads'))
           ->schema([
             RepeatableEntry::make('artifacts')
               ->columns(4)
               ->schema([
-                TextEntry::make('filename'),
+                TextEntry::make('filename')
+                  ->label(__('Filename')),
                 TextEntry::make('file_size')
-                  ->label('Size (bytes)'),
+                  ->label(__('Size (bytes)')),
                 TextEntry::make('checksum_sha256')
-                  ->label('SHA-256')
+                  ->label(__('SHA-256'))
                   ->copyable(),
                 TextEntry::make('local_status')
+                  ->label(__('Local Status'))
                   ->badge(),
               ]),
           ]),
