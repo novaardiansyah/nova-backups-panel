@@ -163,12 +163,12 @@
         <LocaleToggle bind:lang label={content.nav.language} />
 
         {#if isAuthenticated}
-          <Link
+          <a
             href="/client"
             class="ml-1 hidden items-center justify-center rounded-md bg-ink px-3.5 py-2 text-sm font-semibold text-page transition-opacity hover:opacity-90 sm:inline-flex"
           >
             {content.nav.clientArea}
-          </Link>
+          </a>
         {:else}
           <Link
             href="/login"
@@ -216,9 +216,9 @@
           <a href="#architecture" onclick={() => (mobileNavOpen = false)} class="rounded-md px-2.5 py-2 text-muted transition-colors hover:bg-surface-muted hover:text-ink">{content.nav.architecture}</a>
           <a href="#faq" onclick={() => (mobileNavOpen = false)} class="rounded-md px-2.5 py-2 text-muted transition-colors hover:bg-surface-muted hover:text-ink">{content.nav.faq}</a>
           {#if isAuthenticated}
-            <Link href="/client" onclick={() => (mobileNavOpen = false)} class="mt-2 rounded-md bg-ink px-2.5 py-2 text-center font-semibold text-page transition-opacity hover:opacity-90 sm:hidden">
+            <a href="/client" onclick={() => (mobileNavOpen = false)} class="mt-2 rounded-md bg-ink px-2.5 py-2 text-center font-semibold text-page transition-opacity hover:opacity-90 sm:hidden">
               {content.nav.clientArea}
-            </Link>
+            </a>
           {:else}
             <div class="mt-2 grid grid-cols-2 gap-2 sm:hidden">
               <Link href="/login" onclick={() => (mobileNavOpen = false)} class="rounded-md border border-line px-2.5 py-2 text-center font-medium text-ink transition-colors hover:bg-surface-muted">
@@ -252,7 +252,7 @@
 
         <div class="animate-rise-delayed mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
           {#if isAuthenticated}
-            <Link
+            <a
               href="/client"
               class="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-ink px-5 py-3 text-sm font-semibold text-page transition-opacity hover:opacity-90 sm:w-auto"
             >
@@ -261,7 +261,7 @@
                 <path d="M5 12h14"/>
                 <path d="m12 5 7 7-7 7"/>
               </svg>
-            </Link>
+            </a>
           {:else}
             <Link
               href="/register"
@@ -745,12 +745,12 @@
 
           <div class="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
             {#if isAuthenticated}
-              <Link
+              <a
                 href="/client"
                 class="inline-flex w-full items-center justify-center rounded-md bg-ink px-5 py-3 text-sm font-semibold text-page transition-opacity hover:opacity-90 sm:w-auto"
               >
                 {content.cta.primaryAuthCta}
-              </Link>
+              </a>
             {:else}
               <Link
                 href="/register"

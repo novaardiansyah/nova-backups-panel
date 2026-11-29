@@ -54,7 +54,6 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirectForAuth'])->name('auth.google.redirect');
 Route::get('/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
 Route::middleware(['auth', 'verified'])->group(function (): void {
-    Route::get('/client', [ClientAreaController::class, 'index'])->name('client.area');
     Route::put('/client/profile', [ClientAreaController::class, 'updateProfile'])->name('client.profile.update');
     Route::put('/client/preferences', [ClientAreaController::class, 'updatePreferences'])->name('client.preferences.update');
     Route::get('/client/storage-accounts/google/redirect', [GoogleAuthController::class, 'redirectForDrive'])->name('client.storage-accounts.google.redirect');

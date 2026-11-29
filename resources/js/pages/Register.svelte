@@ -68,13 +68,11 @@
       {form.processing ? "Sending code…" : "Continue"}
     </Button>
 
-    {#if false}
-      <div class="flex justify-center">
-        <span class="text-xs font-medium uppercase tracking-wide text-faint">or</span>
-      </div>
+    <div class="flex justify-center">
+      <span class="text-xs font-medium uppercase tracking-wide text-faint">or</span>
+    </div>
 
-      <GoogleButton label="Sign up with Google" onclick={handleGoogle} />
-    {/if}
+    <GoogleButton label="Sign up with Google" onclick={handleGoogle} />
 
     <p class="border-t border-line pt-4 text-center text-sm text-muted">
       Already have an account?

@@ -176,7 +176,7 @@ class GoogleAuthController extends Controller
       $request->session()->put('show_onboarding', true);
     }
 
-    return redirect()->intended(route('client.area'));
+    return redirect()->intended(route('filament.client.pages.dashboard'));
   }
 
   private function handleDriveCallback(
@@ -225,13 +225,13 @@ class GoogleAuthController extends Controller
       'metadata' => ['provider' => 'google_drive', 'account_email' => $email],
     ]);
 
-    return redirect('/client?tab=storages')->with('status', "Google Drive ({$email}) connected successfully.");
+    return redirect()->route('filament.client.resources.storage-accounts.index')->with('status', "Google Drive ({$email}) connected successfully.");
   }
 
   private function failureRedirect(string $purpose, string $message): RedirectResponse
   {
     if ($purpose === 'google_drive') {
-      return redirect('/client?tab=storages')->with('status', $message);
+      return redirect()->route('filament.client.resources.storage-accounts.index')->with('status', $message);
     }
 
     return redirect()->route('login')->withErrors(['email' => $message]);

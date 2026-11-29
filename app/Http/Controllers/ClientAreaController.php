@@ -261,13 +261,13 @@ class ClientAreaController extends Controller
         $request->session()->forget('show_onboarding');
         $request->session()->flash('onboarding_completed', true);
 
-        return redirect()->route('client.area');
+        return redirect()->route('filament.client.pages.dashboard');
     }
 
     public function skipOnboarding(Request $request): RedirectResponse
     {
         $request->session()->forget('show_onboarding');
 
-        return redirect()->route('client.area');
+        return redirect()->route('filament.client.pages.dashboard');
     }
 }

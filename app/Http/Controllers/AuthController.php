@@ -28,7 +28,7 @@ class AuthController extends Controller
                 return redirect()->route('verification.notice');
             }
 
-            return redirect()->route('client.area');
+            return redirect()->route('filament.client.pages.dashboard');
         }
 
         $loginEmail = session('login_email');
@@ -164,7 +164,7 @@ class AuthController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        return redirect()->intended(route('client.area'));
+        return redirect()->intended(route('filament.client.pages.dashboard'));
     }
 
     public function login(Request $request): RedirectResponse
@@ -195,7 +195,7 @@ class AuthController extends Controller
             );
         }
 
-        return redirect()->intended(route('client.area'));
+        return redirect()->intended(route('filament.client.pages.dashboard'));
     }
 
     public function showRegister(): Response
@@ -282,7 +282,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $request->session()->put('show_onboarding', true);
 
-        return redirect()->route('client.area')->with('status', 'Email verified successfully.');
+        return redirect()->route('filament.client.pages.dashboard')->with('status', 'Email verified successfully.');
     }
 
     public function resendVerificationEmail(Request $request): RedirectResponse
