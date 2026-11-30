@@ -22,7 +22,7 @@ class BackupProfileResource extends Resource
 {
   protected static ?string $model = BackupProfile::class;
 
-  protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
+  protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
   protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Backups;
 
@@ -32,12 +32,12 @@ class BackupProfileResource extends Resource
 
   public static function getModelLabel(): string
   {
-    return __('Backup Profile');
+    return __('Backup Schedule');
   }
 
   public static function getPluralModelLabel(): string
   {
-    return __('Backup Profiles');
+    return __('Backup Schedules');
   }
 
   /** @return Builder<Model> */

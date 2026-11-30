@@ -3,8 +3,6 @@
 namespace App\Filament\Resources\Agents;
 
 use App\Enums\NavigationGroup;
-use App\Filament\Resources\Agents\Pages\CreateAgent;
-use App\Filament\Resources\Agents\Pages\EditAgent;
 use App\Filament\Resources\Agents\Pages\ListAgents;
 use App\Filament\Resources\Agents\Schemas\AgentForm;
 use App\Filament\Resources\Agents\Tables\AgentsTable;
@@ -60,8 +58,6 @@ class AgentResource extends Resource
   {
     return [
       'index' => ListAgents::route('/'),
-      'create' => CreateAgent::route('/create'),
-      'edit' => EditAgent::route('/{record}/edit'),
     ];
   }
 }

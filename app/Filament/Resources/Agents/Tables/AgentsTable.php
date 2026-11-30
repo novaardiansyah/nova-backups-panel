@@ -9,6 +9,7 @@ use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -50,7 +51,13 @@ class AgentsTable
       ->defaultSort('id', 'desc')
       ->recordActions([
         ActionGroup::make([
-          EditAction::make(),
+          EditAction::make()
+            ->modalWidth(Width::Medium)
+            ->mutateDataUsing(function (array $data): array {
+              $data['name'] = trim((string) ($data['name'] ?? ''));
+
+              return $data;
+            }),
           Action::make('rotateToken')
             ->label(__('Rotate API Key'))
             ->icon(Heroicon::OutlinedKey)

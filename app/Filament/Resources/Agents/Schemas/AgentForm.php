@@ -15,10 +15,6 @@ class AgentForm
           ->label(__('Name'))
           ->required()
           ->maxLength(150),
-        TextInput::make('hostname')
-          ->label(__('Hostname'))
-          ->placeholder(__('Auto-detected on first heartbeat'))
-          ->maxLength(255),
       ]);
   }
 }

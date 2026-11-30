@@ -32,7 +32,7 @@ class BackupProfileSyncService
       'encrypt_archive' => $encryptArchive,
       'encrypt_file_names' => (bool) ($data['encrypt_file_names'] ?? true),
       'password_ciphertext' => $encryptArchive ? $password : null,
-      'compression_level' => (int) ($data['compression_level'] ?? 5),
+      'compression_level' => (int) ($data['compression_level'] ?? 3),
       'keep_local_default' => (bool) ($data['keep_local_default'] ?? false),
       'configuration' => [
         'sources' => $sources,
@@ -81,22 +81,16 @@ class BackupProfileSyncService
       ]);
     }
 
-    $enabled = (bool) ($data['schedule_enabled'] ?? false);
+    $enabled = (bool) ($data['schedule_enabled'] ?? true);
     $scheduleType = (string) ($data['schedule_type'] ?? 'daily');
-    $defaultCron = match ($scheduleType) {
-      'hourly' => '0 * * * *',
-      'weekly' => '0 2 * * 0',
-      default => '0 2 * * *',
-    };
-    $rawCron = trim((string) ($data['cron_expression'] ?? ''));
-    $cronExpr = $scheduleType === 'custom' && $rawCron !== '' ? $rawCron : ($rawCron !== '' && $scheduleType === 'daily' ? $rawCron : $defaultCron);
+    $cronExpr = $this->resolveCronExpression($scheduleType, $data);
     $timezone = trim((string) ($data['timezone'] ?? 'Asia/Jakarta'));
 
     $nextRunAt = null;
     if ($enabled) {
       try {
         $cron = new CronExpression($cronExpr);
-        $nextRunAt = $cron->getNextRunDate('now', 0, false, $timezone ?: 'UTC');
+        $nextRunAt = $cron->getNextRunDate('now', 0, false, $timezone !== '' ? $timezone : 'Asia/Jakarta');
       } catch (Throwable) {
         $nextRunAt = now()->addDay();
       }
@@ -112,5 +106,32 @@ class BackupProfileSyncService
         'is_enabled' => $enabled,
       ],
     );
+  }
+
+  /**
+   * @param array<string, mixed> $data
+   */
+  private function resolveCronExpression(string $scheduleType, array $data): string
+  {
+    $rawCron = trim((string) ($data['cron_expression'] ?? ''));
+    if ($scheduleType === 'custom' && $rawCron !== '') {
+      return $rawCron;
+    }
+
+    if ($scheduleType === 'hourly') {
+      return '0 * * * *';
+    }
+
+    $timeParts = explode(':', trim((string) ($data['schedule_time'] ?? '09:00')));
+    $hour = is_numeric($timeParts[0]) ? max(0, min(23, (int) $timeParts[0])) : 9;
+    $minute = isset($timeParts[1]) && is_numeric($timeParts[1]) ? max(0, min(59, (int) $timeParts[1])) : 0;
+    $dayOfWeek = isset($data['schedule_day_of_week']) && is_numeric($data['schedule_day_of_week']) ? ((int) $data['schedule_day_of_week'] % 7) : 1;
+    $dayOfMonth = isset($data['schedule_day_of_month']) && is_numeric($data['schedule_day_of_month']) ? max(1, min(31, (int) $data['schedule_day_of_month'])) : 1;
+
+    return match ($scheduleType) {
+      'weekly' => "{$minute} {$hour} * * {$dayOfWeek}",
+      'monthly' => "{$minute} {$hour} {$dayOfMonth} * *",
+      default => "{$minute} {$hour} * * *",
+    };
   }
 }
