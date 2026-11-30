@@ -30,7 +30,7 @@ class EditBackupProfile extends EditRecord
 
     $data['encrypt_archive'] = $latest->encrypt_archive ?? true;
     $data['encrypt_file_names'] = $latest->encrypt_file_names ?? true;
-    $data['compression_level'] = $latest->compression_level ?? 5;
+    $data['compression_level'] = $latest->compression_level ?? 3;
     $data['keep_local_default'] = $latest->keep_local_default ?? false;
     $data['sources'] = $profile->sources->map(fn ($source) => [
       'name' => $source->name,
@@ -42,10 +42,19 @@ class EditBackupProfile extends EditRecord
       'remote_folder_id' => $dest->remote_folder_id,
       'is_required' => $dest->is_required,
     ])->values()->all();
-    $data['schedule_enabled'] = $schedule->is_enabled ?? false;
-    $data['schedule_type'] = $schedule->schedule_type ?? 'daily';
-    $data['cron_expression'] = $schedule->cron_expression ?? '0 2 * * *';
-    $data['timezone'] = $schedule->timezone ?? 'Asia/Jakarta';
+
+    $scheduleType = $schedule->schedule_type ?? 'daily';
+    $data['schedule_type'] = in_array($scheduleType, ['hourly', 'daily', 'weekly', 'monthly'], true) ? $scheduleType : 'daily';
+
+    $cronParts = preg_split('/\s+/', trim((string) ($schedule->cron_expression ?? '0 9 * * *'))) ?: [];
+    $minute = isset($cronParts[0]) && is_numeric($cronParts[0]) ? max(0, min(59, (int) $cronParts[0])) : 0;
+    $hour = isset($cronParts[1]) && is_numeric($cronParts[1]) ? max(0, min(23, (int) $cronParts[1])) : 9;
+    $dayOfMonth = isset($cronParts[2]) && is_numeric($cronParts[2]) ? max(1, min(31, (int) $cronParts[2])) : 1;
+    $dayOfWeek = isset($cronParts[4]) && is_numeric($cronParts[4]) ? ((int) $cronParts[4] % 7) : 1;
+
+    $data['schedule_time'] = sprintf('%02d:%02d', $hour, $minute);
+    $data['schedule_day_of_month'] = (string) $dayOfMonth;
+    $data['schedule_day_of_week'] = (string) $dayOfWeek;
 
     return $data;
   }
