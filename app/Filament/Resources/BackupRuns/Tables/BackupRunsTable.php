@@ -9,6 +9,7 @@ use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -21,16 +22,22 @@ class BackupRunsTable
   {
     return $table
       ->columns([
+        TextColumn::make('row_index')
+          ->label('#')
+          ->rowIndex(),
         TextColumn::make('backupProfile.name')
           ->label(__('Backup Profile'))
           ->searchable()
-          ->sortable(),
+          ->sortable()
+          ->toggleable(),
         TextColumn::make('agent.name')
           ->label(__('Agent'))
-          ->searchable(),
+          ->searchable()
+          ->toggleable(),
         TextColumn::make('trigger_type')
           ->label(__('Trigger'))
-          ->badge(),
+          ->badge()
+          ->toggleable(),
         TextColumn::make('status')
           ->label(__('Status'))
           ->badge()
@@ -39,22 +46,34 @@ class BackupRunsTable
             'failed' => 'danger',
             'running' => 'info',
             default => 'warning',
-          }),
+          })
+          ->toggleable(),
         TextColumn::make('started_at')
           ->label(__('Started At'))
           ->dateTime()
-          ->since()
-          ->placeholder('-'),
+          ->sinceTooltip()
+          ->placeholder('-')
+          ->toggleable(),
         TextColumn::make('completed_at')
           ->label(__('Completed At'))
           ->dateTime()
-          ->since()
-          ->placeholder('-'),
+          ->sinceTooltip()
+          ->placeholder('-')
+          ->toggleable(),
+        TextColumn::make('updated_at')
+          ->label(__('Updated At'))
+          ->dateTime()
+          ->sinceTooltip()
+          ->sortable()
+          ->placeholder('-')
+          ->toggleable(),
       ])
       ->defaultSort('id', 'desc')
       ->recordActions([
         ActionGroup::make([
-          ViewAction::make(),
+          ViewAction::make()
+            ->slideOver()
+            ->modalWidth(Width::FourExtraLarge),
           Action::make('retry')
             ->label(__('Retry'))
             ->icon(Heroicon::OutlinedArrowPath)

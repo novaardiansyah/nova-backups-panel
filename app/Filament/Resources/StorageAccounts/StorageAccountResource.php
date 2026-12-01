@@ -5,6 +5,7 @@ namespace App\Filament\Resources\StorageAccounts;
 use App\Enums\NavigationGroup;
 use App\Filament\Resources\StorageAccounts\Pages\ListStorageAccounts;
 use App\Filament\Resources\StorageAccounts\Schemas\StorageAccountForm;
+use App\Filament\Resources\StorageAccounts\Schemas\StorageAccountInfolist;
 use App\Filament\Resources\StorageAccounts\Tables\StorageAccountsTable;
 use App\Models\StorageAccount;
 use BackedEnum;
@@ -14,6 +15,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
 
 class StorageAccountResource extends Resource
@@ -41,7 +43,11 @@ class StorageAccountResource extends Resource
   /** @return Builder<Model> */
   public static function getEloquentQuery(): Builder
   {
-    return parent::getEloquentQuery()->where('user_id', auth()->id());
+    return parent::getEloquentQuery()
+      ->where('user_id', auth()->id())
+      ->withoutGlobalScopes([
+        SoftDeletingScope::class,
+      ]);
   }
 
   public static function canCreate(): bool
@@ -52,6 +58,11 @@ class StorageAccountResource extends Resource
   public static function form(Schema $schema): Schema
   {
     return StorageAccountForm::configure($schema);
+  }
+
+  public static function infolist(Schema $schema): Schema
+  {
+    return StorageAccountInfolist::configure($schema);
   }
 
   public static function table(Table $table): Table

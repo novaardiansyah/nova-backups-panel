@@ -6,10 +6,14 @@ use App\Models\StorageAccount;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\RestoreAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\Width;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 
 class StorageAccountsTable
@@ -18,25 +22,53 @@ class StorageAccountsTable
   {
     return $table
       ->columns([
+        TextColumn::make('row_index')
+          ->label('#')
+          ->rowIndex(),
         TextColumn::make('name')
           ->label(__('Name'))
           ->searchable()
-          ->sortable(),
+          ->sortable()
+          ->toggleable(),
         TextColumn::make('account_email')
           ->label(__('Email'))
-          ->searchable(),
+          ->searchable()
+          ->toggleable(),
         TextColumn::make('status')
           ->label(__('Status'))
           ->badge()
-          ->color(fn (string $state): string => $state === 'connected' ? 'success' : 'warning'),
+          ->color(fn (string $state): string => $state === 'connected' ? 'success' : 'warning')
+          ->toggleable(),
         TextColumn::make('created_at')
           ->label(__('Created At'))
           ->dateTime()
-          ->sortable(),
+          ->sinceTooltip()
+          ->sortable()
+          ->toggleable(),
+        TextColumn::make('updated_at')
+          ->label(__('Updated At'))
+          ->dateTime()
+          ->sinceTooltip()
+          ->sortable()
+          ->placeholder('-')
+          ->toggleable(),
+        TextColumn::make('deleted_at')
+          ->label(__('Deleted At'))
+          ->dateTime()
+          ->sinceTooltip()
+          ->sortable()
+          ->toggleable(isToggledHiddenByDefault: true),
+      ])
+      ->filters([
+        TrashedFilter::make()
+          ->native(false),
       ])
       ->defaultSort('id', 'desc')
       ->recordActions([
         ActionGroup::make([
+          ViewAction::make()
+            ->slideOver()
+            ->modalWidth(Width::ThreeExtraLarge),
           EditAction::make()
             ->modalWidth(Width::Medium)
             ->schema([
@@ -65,6 +97,19 @@ class StorageAccountsTable
               }
             })
             ->after(function (StorageAccount $record): void {
+            }),
+          RestoreAction::make(),
+          ForceDeleteAction::make()
+            ->before(function (ForceDeleteAction $action, StorageAccount $record): void {
+              if ($record->profileDestinations()->exists() || $record->runDestinations()->exists() || $record->uploads()->exists()) {
+                Notification::make()
+                  ->title(__('Cannot delete storage account'))
+                  ->body(__('This storage account is used by backup profiles or runs.'))
+                  ->danger()
+                  ->send();
+
+                $action->halt();
+              }
             }),
         ]),
       ]);

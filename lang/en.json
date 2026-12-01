@@ -155,5 +155,12 @@
   "Archive Password": "Archive Password",
   "Required when archive encryption is enabled.": "Required when archive encryption is enabled.",
   "Leave blank to keep existing archive password. Changing it will use a different password for new backups while older archives keep the previous password.": "Leave blank to keep existing archive password. Changing it will use a different password for new backups while older archives keep the previous password.",
-  "I understand that changing the Archive Password will encrypt new backups with the new password while older archives remain encrypted with the previous password.": "I understand that changing the Archive Password will encrypt new backups with the new password while older archives remain encrypted with the previous password."
+  "I understand that changing the Archive Password will encrypt new backups with the new password while older archives remain encrypted with the previous password.": "I understand that changing the Archive Password will encrypt new backups with the new password while older archives remain encrypted with the previous password.",
+  "Updated At": "Updated At",
+  "Agent Information": "Agent Information",
+  "Storage Account Information": "Storage Account Information",
+  "Timestamps": "Timestamps",
+  "Total Backups": "Total Backups",
+  "Size": "Size",
+  "Deleted At": "Deleted At"
 }

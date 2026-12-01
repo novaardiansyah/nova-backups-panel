@@ -8,18 +8,21 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[ObservedBy([UidObserver::class])]
 #[Fillable(['uid', 'user_id', 'name', 'hostname', 'status', 'agent_version', 'last_seen_at'])]
 class Agent extends Model
 {
-  public const ?string UPDATED_AT = null;
+  use SoftDeletes;
 
   protected function casts(): array
   {
     return [
       'last_seen_at' => 'datetime',
       'created_at' => 'datetime',
+      'updated_at' => 'datetime',
+      'deleted_at' => 'datetime',
     ];
   }
 

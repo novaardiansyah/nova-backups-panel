@@ -3,48 +3,114 @@
 namespace App\Filament\Resources\BackupProfiles\Tables;
 
 use App\Models\BackupProfile;
+use App\Models\BackupUpload;
 use App\Services\BackupRunOrchestrator;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\RestoreAction;
+use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Number;
 
 class BackupProfilesTable
 {
   public static function configure(Table $table): Table
   {
+    $countQuery = BackupUpload::query()
+      ->selectRaw('count(*)')
+      ->join('backup_artifacts', 'backup_artifacts.id', '=', 'backup_uploads.backup_artifact_id')
+      ->join('backup_runs', 'backup_runs.id', '=', 'backup_artifacts.backup_run_id')
+      ->whereColumn('backup_runs.backup_profile_id', 'backup_profiles.id')
+      ->where('backup_uploads.status', 'completed');
+
+    $sizeQuery = BackupUpload::query()
+      ->selectRaw('coalesce(sum(backup_uploads.uploaded_size), 0)')
+      ->join('backup_artifacts', 'backup_artifacts.id', '=', 'backup_uploads.backup_artifact_id')
+      ->join('backup_runs', 'backup_runs.id', '=', 'backup_artifacts.backup_run_id')
+      ->whereColumn('backup_runs.backup_profile_id', 'backup_profiles.id')
+      ->where('backup_uploads.status', 'completed');
+
     return $table
+      ->modifyQueryUsing(fn (Builder $query): Builder => $query
+        ->select('backup_profiles.*')
+        ->selectSub($countQuery, 'uploaded_backups_count')
+        ->selectSub($sizeQuery, 'uploaded_backups_size'))
       ->columns([
+        TextColumn::make('row_index')
+          ->label('#')
+          ->rowIndex(),
         TextColumn::make('name')
           ->label(__('Name'))
           ->searchable()
-          ->sortable(),
+          ->sortable()
+          ->toggleable(),
         TextColumn::make('agent.name')
           ->label(__('Agent'))
-          ->searchable(),
+          ->searchable()
+          ->toggleable(),
         IconColumn::make('is_active')
           ->label(__('Active'))
-          ->boolean(),
+          ->boolean()
+          ->toggleable(),
+        TextColumn::make('uploaded_backups_count')
+          ->label(__('Total Backups'))
+          ->state(function (BackupProfile $record): string {
+            $count = (int) $record->getAttribute('uploaded_backups_count');
+            $size = (int) $record->getAttribute('uploaded_backups_size');
+
+            return "{$count} (" . Number::fileSize($size, precision: 2) . ')';
+          })
+          ->toggleable(),
         TextColumn::make('sources_count')
           ->counts('sources')
-          ->label(__('Sources')),
+          ->label(__('Sources'))
+          ->toggleable(isToggledHiddenByDefault: true),
         TextColumn::make('destinations_count')
           ->counts('destinations')
-          ->label(__('Destinations')),
+          ->label(__('Destinations'))
+          ->toggleable(isToggledHiddenByDefault: true),
         TextColumn::make('created_at')
           ->label(__('Created At'))
           ->dateTime()
-          ->since(),
+          ->sinceTooltip()
+          ->toggleable(isToggledHiddenByDefault: true),
+        TextColumn::make('updated_at')
+          ->label(__('Updated At'))
+          ->dateTime()
+          ->sinceTooltip()
+          ->sortable()
+          ->placeholder('-')
+          ->toggleable(),
+        TextColumn::make('deleted_at')
+          ->label(__('Deleted At'))
+          ->dateTime()
+          ->sinceTooltip()
+          ->sortable()
+          ->toggleable(isToggledHiddenByDefault: true),
+      ])
+      ->filters([
+        TrashedFilter::make()
+          ->native(false),
       ])
       ->defaultSort('id', 'desc')
+      ->recordUrl(null)
+      ->recordAction('view')
       ->recordActions([
         ActionGroup::make([
+          ViewAction::make()
+            ->slideOver()
+            ->modalWidth(Width::FourExtraLarge),
           Action::make('runNow')
             ->label(__('Run Now'))
             ->icon(Heroicon::OutlinedPlay)
@@ -62,21 +128,19 @@ class BackupProfilesTable
                 ->send();
             }),
           EditAction::make(),
-          DeleteAction::make()
-            ->before(function (DeleteAction $action, BackupProfile $record): void {
-              if ($record->runs()->exists()) {
-                $record->update(['is_active' => false]);
-
+          DeleteAction::make(),
+          RestoreAction::make(),
+          ForceDeleteAction::make()
+            ->before(function (ForceDeleteAction $action, BackupProfile $record): void {
+              if ($record->runs()->withTrashed()->exists()) {
                 Notification::make()
                   ->title('Backup profile deactivated')
-                  ->body("{$record->name} has run history and was deactivated instead of deleted.")
+                  ->body("{$record->name} has run history and cannot be permanently deleted.")
                   ->warning()
                   ->send();
 
                 $action->halt();
               }
-            })
-            ->after(function (BackupProfile $record): void {
             }),
         ]),
       ]);

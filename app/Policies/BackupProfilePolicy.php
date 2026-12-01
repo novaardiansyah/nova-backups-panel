@@ -31,4 +31,14 @@ class BackupProfilePolicy
   {
     return (int) $backupProfile->user_id === (int) $user->id;
   }
+
+  public function restore(User $user, BackupProfile $backupProfile): bool
+  {
+    return (int) $backupProfile->user_id === (int) $user->id;
+  }
+
+  public function forceDelete(User $user, BackupProfile $backupProfile): bool
+  {
+    return (int) $backupProfile->user_id === (int) $user->id;
+  }
 }

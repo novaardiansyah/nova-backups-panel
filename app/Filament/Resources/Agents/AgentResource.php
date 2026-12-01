@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Agents;
 use App\Enums\NavigationGroup;
 use App\Filament\Resources\Agents\Pages\ListAgents;
 use App\Filament\Resources\Agents\Schemas\AgentForm;
+use App\Filament\Resources\Agents\Schemas\AgentInfolist;
 use App\Filament\Resources\Agents\Tables\AgentsTable;
 use App\Models\Agent;
 use BackedEnum;
@@ -14,6 +15,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
 
 class AgentResource extends Resource
@@ -41,12 +43,21 @@ class AgentResource extends Resource
   /** @return Builder<Model> */
   public static function getEloquentQuery(): Builder
   {
-    return parent::getEloquentQuery()->where('user_id', auth()->id());
+    return parent::getEloquentQuery()
+      ->where('user_id', auth()->id())
+      ->withoutGlobalScopes([
+        SoftDeletingScope::class,
+      ]);
   }
 
   public static function form(Schema $schema): Schema
   {
     return AgentForm::configure($schema);
+  }
+
+  public static function infolist(Schema $schema): Schema
+  {
+    return AgentInfolist::configure($schema);
   }
 
   public static function table(Table $table): Table

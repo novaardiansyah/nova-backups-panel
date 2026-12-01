@@ -8,18 +8,21 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[ObservedBy([UidObserver::class])]
 #[Fillable(['uid', 'user_id', 'name', 'description', 'agent_id', 'is_active'])]
 class BackupProfile extends Model
 {
-  public const ?string UPDATED_AT = null;
+  use SoftDeletes;
 
   protected function casts(): array
   {
     return [
       'is_active' => 'boolean',
       'created_at' => 'datetime',
+      'updated_at' => 'datetime',
+      'deleted_at' => 'datetime',
     ];
   }
 

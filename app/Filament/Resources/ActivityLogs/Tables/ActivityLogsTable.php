@@ -16,7 +16,7 @@ class ActivityLogsTable
   {
     return $table
       ->columns([
-        TextColumn::make('#')
+        TextColumn::make('row_index')
           ->label('#')
           ->rowIndex(),
         TextColumn::make('log_name')
@@ -51,6 +51,12 @@ class ActivityLogsTable
           ->toggleable(isToggledHiddenByDefault: true),
         TextColumn::make('created_at')
           ->label(__('Created At'))
+          ->dateTime()
+          ->sinceTooltip()
+          ->sortable()
+          ->toggleable(),
+        TextColumn::make('updated_at')
+          ->label(__('Updated At'))
           ->dateTime()
           ->sinceTooltip()
           ->sortable()

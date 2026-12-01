@@ -8,18 +8,22 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[ObservedBy([UidObserver::class])]
 #[Fillable(['uid', 'backup_profile_id', 'profile_version_id', 'agent_id', 'trigger_type', 'status', 'started_at', 'completed_at', 'error_message'])]
 class BackupRun extends Model
 {
-  public $timestamps = false;
+  use SoftDeletes;
 
   protected function casts(): array
   {
     return [
       'started_at' => 'datetime',
       'completed_at' => 'datetime',
+      'created_at' => 'datetime',
+      'updated_at' => 'datetime',
+      'deleted_at' => 'datetime',
     ];
   }
 

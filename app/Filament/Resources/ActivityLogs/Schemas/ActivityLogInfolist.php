@@ -35,6 +35,11 @@ class ActivityLogInfolist
               ->label(__('Created At'))
               ->dateTime()
               ->sinceTooltip(),
+            TextEntry::make('updated_at')
+              ->label(__('Updated At'))
+              ->dateTime()
+              ->sinceTooltip()
+              ->placeholder('-'),
             TextEntry::make('log_name')
               ->label(__('Group'))
               ->badge()

@@ -4,7 +4,6 @@ namespace App\Filament\Resources\BackupRuns;
 
 use App\Enums\NavigationGroup;
 use App\Filament\Resources\BackupRuns\Pages\ListBackupRuns;
-use App\Filament\Resources\BackupRuns\Pages\ViewBackupRun;
 use App\Filament\Resources\BackupRuns\Schemas\BackupRunInfolist;
 use App\Filament\Resources\BackupRuns\Tables\BackupRunsTable;
 use App\Models\BackupRun;
@@ -63,7 +62,6 @@ class BackupRunResource extends Resource
   {
     return [
       'index' => ListBackupRuns::route('/'),
-      'view' => ViewBackupRun::route('/{record}'),
     ];
   }
 }

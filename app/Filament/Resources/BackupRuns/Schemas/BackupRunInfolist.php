@@ -6,6 +6,7 @@ use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Number;
 
 class BackupRunInfolist
 {
@@ -35,10 +36,12 @@ class BackupRunInfolist
             TextEntry::make('started_at')
               ->label(__('Started At'))
               ->dateTime()
+              ->sinceTooltip()
               ->placeholder('-'),
             TextEntry::make('completed_at')
               ->label(__('Completed At'))
               ->dateTime()
+              ->sinceTooltip()
               ->placeholder('-'),
             TextEntry::make('error_message')
               ->label(__('Error Message'))
@@ -53,7 +56,8 @@ class BackupRunInfolist
                 TextEntry::make('filename')
                   ->label(__('Filename')),
                 TextEntry::make('file_size')
-                  ->label(__('Size (bytes)')),
+                  ->label(__('Size'))
+                  ->formatStateUsing(fn (mixed $state): string => Number::fileSize(is_numeric($state) ? (int) $state : 0, precision: 2)),
 				TextEntry::make('local_status')
                   ->label(__('Local Status'))
                   ->badge(),

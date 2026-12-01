@@ -9,47 +9,50 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[ObservedBy([UidObserver::class])]
 #[Fillable(['uid', 'user_id', 'name', 'provider', 'account_email', 'status'])]
 class StorageAccount extends Model
 {
-  public const ?string UPDATED_AT = null;
+	use SoftDeletes;
 
-  protected function casts(): array
-  {
-    return [
-      'created_at' => 'datetime',
-    ];
-  }
+	protected function casts(): array
+	{
+		return [
+			'created_at' => 'datetime',
+			'updated_at' => 'datetime',
+			'deleted_at' => 'datetime',
+		];
+	}
 
-  /** @return BelongsTo<User, $this> */
-  public function user(): BelongsTo
-  {
-    return $this->belongsTo(User::class);
-  }
+	/** @return BelongsTo<User, $this> */
+	public function user(): BelongsTo
+	{
+		return $this->belongsTo(User::class);
+	}
 
-  /** @return HasOne<StorageCredential, $this> */
-  public function credential(): HasOne
-  {
-    return $this->hasOne(StorageCredential::class);
-  }
+	/** @return HasOne<StorageCredential, $this> */
+	public function credential(): HasOne
+	{
+		return $this->hasOne(StorageCredential::class);
+	}
 
-  /** @return HasMany<BackupProfileDestination, $this> */
-  public function profileDestinations(): HasMany
-  {
-    return $this->hasMany(BackupProfileDestination::class);
-  }
+	/** @return HasMany<BackupProfileDestination, $this> */
+	public function profileDestinations(): HasMany
+	{
+		return $this->hasMany(BackupProfileDestination::class);
+	}
 
-  /** @return HasMany<BackupRunDestination, $this> */
-  public function runDestinations(): HasMany
-  {
-    return $this->hasMany(BackupRunDestination::class);
-  }
+	/** @return HasMany<BackupRunDestination, $this> */
+	public function runDestinations(): HasMany
+	{
+		return $this->hasMany(BackupRunDestination::class);
+	}
 
-  /** @return HasMany<BackupUpload, $this> */
-  public function uploads(): HasMany
-  {
-    return $this->hasMany(BackupUpload::class);
-  }
+	/** @return HasMany<BackupUpload, $this> */
+	public function uploads(): HasMany
+	{
+		return $this->hasMany(BackupUpload::class);
+	}
 }

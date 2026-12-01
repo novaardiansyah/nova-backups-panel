@@ -41,13 +41,14 @@ class RecentBackupRunsWidget extends TableWidget
           }),
         TextColumn::make('started_at')
           ->label(__('Started At'))
-          ->since()
+          ->dateTime()
+          ->sinceTooltip()
           ->placeholder('-'),
       ])
       ->paginated(false)
       ->emptyStateHeading(__('No Data'))
       ->emptyStateDescription(__('No backup runs have been executed yet.'))
       ->emptyStateIcon(Heroicon::OutlinedPlayCircle)
-      ->recordUrl(fn (BackupRun $record): string => BackupRunResource::getUrl('view', ['record' => $record]));
+      ->recordUrl(fn (BackupRun $record): string => BackupRunResource::getUrl('index'));
   }
 }

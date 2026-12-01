@@ -31,4 +31,14 @@ class BackupRunPolicy
   {
     return false;
   }
+
+  public function restore(User $user, BackupRun $backupRun): bool
+  {
+    return false;
+  }
+
+  public function forceDelete(User $user, BackupRun $backupRun): bool
+  {
+    return false;
+  }
 }

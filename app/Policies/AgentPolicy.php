@@ -31,4 +31,14 @@ class AgentPolicy
   {
     return (int) $agent->user_id === (int) $user->id;
   }
+
+  public function restore(User $user, Agent $agent): bool
+  {
+    return (int) $agent->user_id === (int) $user->id;
+  }
+
+  public function forceDelete(User $user, Agent $agent): bool
+  {
+    return (int) $agent->user_id === (int) $user->id;
+  }
 }

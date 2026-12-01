@@ -7,6 +7,7 @@ use App\Filament\Resources\BackupProfiles\Pages\CreateBackupProfile;
 use App\Filament\Resources\BackupProfiles\Pages\EditBackupProfile;
 use App\Filament\Resources\BackupProfiles\Pages\ListBackupProfiles;
 use App\Filament\Resources\BackupProfiles\Schemas\BackupProfileForm;
+use App\Filament\Resources\BackupProfiles\Schemas\BackupProfileInfolist;
 use App\Filament\Resources\BackupProfiles\Tables\BackupProfilesTable;
 use App\Models\BackupProfile;
 use BackedEnum;
@@ -16,6 +17,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
 
 class BackupProfileResource extends Resource
@@ -43,12 +45,21 @@ class BackupProfileResource extends Resource
   /** @return Builder<Model> */
   public static function getEloquentQuery(): Builder
   {
-    return parent::getEloquentQuery()->where('user_id', auth()->id());
+    return parent::getEloquentQuery()
+      ->where('user_id', auth()->id())
+      ->withoutGlobalScopes([
+        SoftDeletingScope::class,
+      ]);
   }
 
   public static function form(Schema $schema): Schema
   {
     return BackupProfileForm::configure($schema);
+  }
+
+  public static function infolist(Schema $schema): Schema
+  {
+    return BackupProfileInfolist::configure($schema);
   }
 
   public static function table(Table $table): Table
