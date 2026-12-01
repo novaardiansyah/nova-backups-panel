@@ -140,5 +140,9 @@
   "Saturday": "Sabtu",
   "Sunday": "Minggu",
   "General": "Umum",
-  "Google Drive Path": "Path Google Drive"
+  "Google Drive Path": "Path Google Drive",
+  "No Data": "Belum ada data",
+  "No backup runs recorded in this period.": "Belum ada eksekusi cadangan pada periode ini.",
+  "No backup runs have been executed yet.": "Belum ada eksekusi cadangan yang dijalankan.",
+  "No upcoming backup schedules configured.": "Belum ada jadwal cadangan mendatang yang dikonfigurasi."
 }

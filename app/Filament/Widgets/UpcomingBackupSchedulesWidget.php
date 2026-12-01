@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Resources\BackupProfiles\BackupProfileResource;
 use App\Models\BackupSchedule;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -41,6 +42,9 @@ class UpcomingBackupSchedulesWidget extends TableWidget
           ->placeholder('-'),
       ])
       ->paginated(false)
+      ->emptyStateHeading(__('No Data'))
+      ->emptyStateDescription(__('No upcoming backup schedules configured.'))
+      ->emptyStateIcon(Heroicon::OutlinedCalendarDays)
       ->recordUrl(fn (BackupSchedule $record): ?string => $record->backupProfile
         ? BackupProfileResource::getUrl('edit', ['record' => $record->backupProfile])
         : null);
