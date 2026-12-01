@@ -15,6 +15,7 @@ class AgentForm
           ->label(__('Name'))
           ->required()
           ->maxLength(150),
-      ]);
+      ])
+	  ->columns(1);
   }
 }

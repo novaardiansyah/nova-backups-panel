@@ -7,6 +7,7 @@ use App\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
 use App\Filament\Resources\ActivityLogs\Schemas\ActivityLogInfolist;
 use App\Filament\Resources\ActivityLogs\Tables\ActivityLogsTable;
 use App\Models\ActivityLog;
+use App\Models\Agent;
 use App\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -47,9 +48,18 @@ class ActivityLogResource extends Resource
   /** @return Builder<Model> */
   public static function getEloquentQuery(): Builder
   {
+    $userId = auth()->id();
+
     return parent::getEloquentQuery()
-      ->where('causer_type', User::class)
-      ->where('causer_id', auth()->id());
+      ->where(function (Builder $query) use ($userId): void {
+        $query->where(function (Builder $q) use ($userId): void {
+          $q->where('causer_type', User::class)
+            ->where('causer_id', $userId);
+        })->orWhere(function (Builder $q) use ($userId): void {
+          $q->where('subject_type', Agent::class)
+            ->whereIn('subject_id', Agent::query()->where('user_id', $userId)->select('id'));
+        });
+      });
   }
 
   public static function infolist(Schema $schema): Schema
