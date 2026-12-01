@@ -164,7 +164,7 @@ class BackupProfileForm
                   ->minLength(4)
                   ->required(fn (string $operation, Get $get): bool => $operation === 'create' && (bool) $get('encrypt_archive'))
                   ->helperText(__('Leave blank when editing to keep existing password.'))
-                  ->columnSpanFull(),
+                  ->columns(2),
               ]),
           ]),
       ]);

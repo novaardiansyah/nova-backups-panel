@@ -243,6 +243,7 @@ class AgentApiController extends Controller
       ]);
 
       $hasFailedRequired = false;
+      $failedMessages = [];
       foreach ($validated['uploads'] ?? [] as $uploadData) {
         $account = StorageAccount::where('uid', $uploadData['storage_account_uid'])->first();
         if ($account === null) {
@@ -262,6 +263,7 @@ class AgentApiController extends Controller
 
         if ($uploadData['status'] === 'failed') {
           $hasFailedRequired = true;
+          $failedMessages[] = $this->formatUploadError(is_string($uploadData['error_message'] ?? null) ? $uploadData['error_message'] : null);
         }
       }
 
@@ -277,7 +279,9 @@ class AgentApiController extends Controller
         $run->forceFill([
           'status' => $finalStatus,
           'completed_at' => now(),
-          'error_message' => $hasFailedRequired ? 'One or more uploads failed.' : null,
+          'error_message' => $hasFailedRequired
+            ? ($failedMessages !== [] ? implode('; ', array_unique($failedMessages)) : 'One or more uploads failed.')
+            : null,
         ])->save();
 
         $run->attempts()
@@ -383,5 +387,26 @@ class AgentApiController extends Controller
       && $task->status === 'leased'
       && $leaseToken !== ''
       && hash_equals(strtolower((string) $task->lease_token), strtolower($leaseToken));
+  }
+
+  private function formatUploadError(?string $rawError): string
+  {
+    $trimmed = trim((string) $rawError);
+    if ($trimmed === '') {
+      return 'Upload failed.';
+    }
+
+    $jsonStart = strpos($trimmed, '{');
+    if ($jsonStart !== false) {
+      $decoded = json_decode(substr($trimmed, $jsonStart), true);
+      if (is_array($decoded)) {
+        $apiMessage = $decoded['error']['message'] ?? $decoded['message'] ?? null;
+        if (is_string($apiMessage) && trim($apiMessage) !== '') {
+          return trim($apiMessage);
+        }
+      }
+    }
+
+    return $trimmed;
   }
 }

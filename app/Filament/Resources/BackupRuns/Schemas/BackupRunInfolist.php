@@ -54,14 +54,16 @@ class BackupRunInfolist
                   ->label(__('Filename')),
                 TextEntry::make('file_size')
                   ->label(__('Size (bytes)')),
-                TextEntry::make('checksum_sha256')
-                  ->label(__('SHA-256'))
-                  ->copyable(),
-                TextEntry::make('local_status')
+				TextEntry::make('local_status')
                   ->label(__('Local Status'))
                   ->badge(),
+                TextEntry::make('checksum_sha256')
+                  ->label(__('SHA-256'))
+                  ->copyable()
+				  ->columnSpanFull(),
               ]),
           ]),
-      ]);
+      ])
+	  ->columns(1);
   }
 }
