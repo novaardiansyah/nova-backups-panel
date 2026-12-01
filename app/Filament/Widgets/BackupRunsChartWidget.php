@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Models\BackupRun;
 use Filament\Forms\Components\DatePicker;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\ChartWidget;
 use Filament\Widgets\ChartWidget\Concerns\HasFiltersSchema;
 use Illuminate\Support\Carbon;
@@ -65,6 +66,10 @@ class BackupRunsChartWidget extends ChartWidget
       ->where('status', 'failed')
       ->count())->all();
 
+    if (array_sum($completed) === 0 && array_sum($failed) === 0) {
+      return [];
+    }
+
     return [
       'datasets' => [
         [
@@ -87,5 +92,20 @@ class BackupRunsChartWidget extends ChartWidget
   protected function getType(): string
   {
     return 'bar';
+  }
+
+  public function getEmptyStateHeading(): string
+  {
+    return __('No Data');
+  }
+
+  public function getEmptyStateDescription(): ?string
+  {
+    return __('No backup runs recorded in this period.');
+  }
+
+  public function getEmptyStateIcon(): string|\BackedEnum|\Illuminate\Contracts\Support\Htmlable
+  {
+    return Heroicon::OutlinedChartBar;
   }
 }
