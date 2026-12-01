@@ -4,12 +4,16 @@ namespace App\Filament\Pages;
 
 use App\Enums\NavigationGroup;
 use App\Models\User;
+use App\Models\UserPreference;
 use BackedEnum;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Hash;
@@ -43,16 +47,26 @@ class AccountSettings extends Page
   /** @var array<string, mixed>|null */
   public ?array $data = [];
 
+  public bool $hasArchivePassword = false;
+
   public function mount(): void
   {
     /** @var User $user */
     $user = auth()->user();
     $user->loadMissing('preference');
 
+    /** @var UserPreference|null $preference */
+    $preference = $user->preference;
+    $this->hasArchivePassword = filled($preference?->archive_password);
+
     $this->form->fill([
       'name' => $user->name,
       'theme' => $user->preferredTheme(),
       'locale' => $user->preferredLocale(),
+      'encrypt_archive' => $preference->encrypt_archive ?? true,
+      'encrypt_file_names' => $preference->encrypt_file_names ?? true,
+      'archive_password' => null,
+      'confirm_archive_password_change' => false,
     ]);
   }
 
@@ -98,6 +112,34 @@ class AccountSettings extends Page
               ->revealable()
               ->requiredWith('password'),
           ]),
+        Section::make(__('Archive & Encryption'))
+          ->columns(2)
+          ->schema([
+            Toggle::make('encrypt_archive')
+              ->label(__('Encrypt Archive'))
+              ->default(true)
+              ->live(),
+            Toggle::make('encrypt_file_names')
+              ->label(__('Encrypt Filename(s)'))
+              ->default(true),
+            TextInput::make('archive_password')
+              ->label(__('Archive Password'))
+              ->password()
+              ->revealable()
+              ->minLength(4)
+              ->live()
+              ->required(fn (Get $get): bool => (bool) $get('encrypt_archive') && ! $this->hasArchivePassword)
+              ->helperText(fn (): string => $this->hasArchivePassword
+                ? __('Leave blank to keep existing archive password. Changing it will use a different password for new backups while older archives keep the previous password.')
+                : __('Required when archive encryption is enabled.'))
+              ->columnSpanFull(),
+            Checkbox::make('confirm_archive_password_change')
+              ->label(__('I understand that changing the Archive Password will encrypt new backups with the new password while older archives remain encrypted with the previous password.'))
+              ->visible(fn (Get $get): bool => $this->hasArchivePassword && filled($get('archive_password')))
+              ->accepted(fn (Get $get): bool => $this->hasArchivePassword && filled($get('archive_password')))
+              ->dehydrated(false)
+              ->columnSpanFull(),
+          ]),
         Section::make(__('Preferences'))
           ->columns(2)
           ->schema([
@@ -130,6 +172,7 @@ class AccountSettings extends Page
   {
     /** @var User $user */
     $user = auth()->user();
+    $user->loadMissing('preference');
     $data = $this->form->getState();
 
     $newPassword = $data['password'] ?? null;
@@ -148,25 +191,42 @@ class AccountSettings extends Page
 
     $theme = (string) $data['theme'];
     $locale = (string) $data['locale'];
+    $encryptArchive = (bool) ($data['encrypt_archive'] ?? true);
+    $encryptFileNames = (bool) ($data['encrypt_file_names'] ?? true);
+    $newArchivePassword = $data['archive_password'] ?? null;
 
-    $user->preference()->updateOrCreate(
+    $prefPayload = [
+      'theme' => $theme,
+      'locale' => $locale,
+      'encrypt_archive' => $encryptArchive,
+      'encrypt_file_names' => $encryptFileNames,
+    ];
+
+    if (is_string($newArchivePassword) && $newArchivePassword !== '') {
+      $prefPayload['archive_password'] = $newArchivePassword;
+    }
+
+    /** @var UserPreference $preference */
+    $preference = $user->preference()->updateOrCreate(
       ['user_id' => $user->id],
-      [
-        'theme' => $theme,
-        'locale' => $locale,
-      ],
+      $prefPayload,
     );
 
+    $this->hasArchivePassword = filled($preference->archive_password);
     app()->setLocale($locale);
 
     $this->form->fill([
       'name' => $user->name,
       'theme' => $user->preferredTheme(),
       'locale' => $user->preferredLocale(),
+      'encrypt_archive' => $preference->encrypt_archive,
+      'encrypt_file_names' => $preference->encrypt_file_names,
+      'archive_password' => null,
+      'confirm_archive_password_change' => false,
     ]);
 
     Notification::make()
-      ->title('Account saved')
+      ->title(__('Account saved'))
       ->success()
       ->send();
 

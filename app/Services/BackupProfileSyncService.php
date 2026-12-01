@@ -16,12 +16,8 @@ class BackupProfileSyncService
   /**
    * @param array<string, mixed> $data
    */
-  public function sync(BackupProfile $profile, array $data, int $version, ?string $fallbackPassword): void
+  public function sync(BackupProfile $profile, array $data, int $version): void
   {
-    $encryptArchive = (bool) ($data['encrypt_archive'] ?? true);
-    $rawPassword = $data['rar_password'] ?? null;
-    $password = is_string($rawPassword) && $rawPassword !== '' ? $rawPassword : $fallbackPassword;
-
     $sources = is_array($data['sources'] ?? null) ? $data['sources'] : [];
     $destinations = is_array($data['destinations'] ?? null) ? $data['destinations'] : [];
 
@@ -29,9 +25,6 @@ class BackupProfileSyncService
       'backup_profile_id' => $profile->id,
       'version' => $version,
       'archive_format' => 'rar',
-      'encrypt_archive' => $encryptArchive,
-      'encrypt_file_names' => (bool) ($data['encrypt_file_names'] ?? true),
-      'password_ciphertext' => $encryptArchive ? $password : null,
       'compression_level' => (int) ($data['compression_level'] ?? 3),
       'keep_local_default' => (bool) ($data['keep_local_default'] ?? false),
       'configuration' => [
@@ -48,7 +41,6 @@ class BackupProfileSyncService
 
       $source = BackupSource::create([
         'backup_profile_id' => $profile->id,
-        'name' => trim((string) ($sourceData['name'] ?? '')),
         'path' => trim((string) ($sourceData['path'] ?? '')),
         'is_active' => true,
       ]);
@@ -81,31 +73,41 @@ class BackupProfileSyncService
       ]);
     }
 
-    $enabled = (bool) ($data['schedule_enabled'] ?? true);
-    $scheduleType = (string) ($data['schedule_type'] ?? 'daily');
-    $cronExpr = $this->resolveCronExpression($scheduleType, $data);
-    $timezone = trim((string) ($data['timezone'] ?? 'Asia/Jakarta'));
+    $schedules = is_array($data['schedules'] ?? null) && $data['schedules'] !== []
+      ? $data['schedules']
+      : [$data];
 
-    $nextRunAt = null;
-    if ($enabled) {
-      try {
-        $cron = new CronExpression($cronExpr);
-        $nextRunAt = $cron->getNextRunDate('now', 0, false, $timezone !== '' ? $timezone : 'Asia/Jakarta');
-      } catch (Throwable) {
-        $nextRunAt = now()->addDay();
+    $profile->schedules()->delete();
+    foreach ($schedules as $scheduleData) {
+      if (! is_array($scheduleData)) {
+        continue;
       }
-    }
 
-    BackupSchedule::updateOrCreate(
-      ['backup_profile_id' => $profile->id],
-      [
+      $enabled = (bool) ($scheduleData['schedule_enabled'] ?? $data['schedule_enabled'] ?? true);
+      $scheduleType = (string) ($scheduleData['schedule_type'] ?? 'daily');
+      $cronExpr = $this->resolveCronExpression($scheduleType, $scheduleData);
+      $timezone = trim((string) ($scheduleData['timezone'] ?? $data['timezone'] ?? 'Asia/Jakarta'));
+      $resolvedTimezone = $timezone !== '' ? $timezone : 'Asia/Jakarta';
+
+      $nextRunAt = null;
+      if ($enabled) {
+        try {
+          $cron = new CronExpression($cronExpr);
+          $nextRunAt = $cron->getNextRunDate('now', 0, false, $resolvedTimezone);
+        } catch (Throwable) {
+          $nextRunAt = now()->addDay();
+        }
+      }
+
+      BackupSchedule::create([
+        'backup_profile_id' => $profile->id,
         'schedule_type' => $scheduleType,
         'cron_expression' => $cronExpr,
-        'timezone' => $timezone !== '' ? $timezone : 'Asia/Jakarta',
+        'timezone' => $resolvedTimezone,
         'next_run_at' => $nextRunAt,
         'is_enabled' => $enabled,
-      ],
-    );
+      ]);
+    }
   }
 
   /**
@@ -118,8 +120,16 @@ class BackupProfileSyncService
       return $rawCron;
     }
 
+    if ($scheduleType === 'minutes') {
+      $minutes = max(5, min(59, (int) ($data['schedule_interval_minutes'] ?? 5)));
+
+      return "*/{$minutes} * * * *";
+    }
+
     if ($scheduleType === 'hourly') {
-      return '0 * * * *';
+      $hours = max(1, min(23, (int) ($data['schedule_interval_hours'] ?? 1)));
+
+      return $hours === 1 ? '0 * * * *' : "0 */{$hours} * * *";
     }
 
     $timeParts = explode(':', trim((string) ($data['schedule_time'] ?? '09:00')));

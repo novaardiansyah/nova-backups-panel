@@ -5,6 +5,7 @@ namespace App\Filament\Resources\BackupProfiles\Pages;
 use App\Filament\Resources\BackupProfiles\BackupProfileResource;
 use App\Models\BackupProfile;
 use App\Models\BackupProfileVersion;
+use App\Models\BackupSchedule;
 use App\Services\BackupProfileSyncService;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -26,14 +27,9 @@ class EditBackupProfile extends EditRecord
 
     /** @var BackupProfileVersion|null $latest */
     $latest = $profile->versions->sortByDesc('version')->first();
-    $schedule = $profile->schedules->first();
 
-    $data['encrypt_archive'] = $latest->encrypt_archive ?? true;
-    $data['encrypt_file_names'] = $latest->encrypt_file_names ?? true;
-    $data['compression_level'] = $latest->compression_level ?? 3;
     $data['keep_local_default'] = $latest->keep_local_default ?? false;
     $data['sources'] = $profile->sources->map(fn ($source) => [
-      'name' => $source->name,
       'path' => $source->path,
       'exclusions' => $source->exclusions->pluck('pattern')->values()->all(),
     ])->values()->all();
@@ -43,20 +39,57 @@ class EditBackupProfile extends EditRecord
       'is_required' => $dest->is_required,
     ])->values()->all();
 
-    $scheduleType = $schedule->schedule_type ?? 'daily';
-    $data['schedule_type'] = in_array($scheduleType, ['hourly', 'daily', 'weekly', 'monthly'], true) ? $scheduleType : 'daily';
-
-    $cronParts = preg_split('/\s+/', trim((string) ($schedule->cron_expression ?? '0 9 * * *'))) ?: [];
-    $minute = isset($cronParts[0]) && is_numeric($cronParts[0]) ? max(0, min(59, (int) $cronParts[0])) : 0;
-    $hour = isset($cronParts[1]) && is_numeric($cronParts[1]) ? max(0, min(23, (int) $cronParts[1])) : 9;
-    $dayOfMonth = isset($cronParts[2]) && is_numeric($cronParts[2]) ? max(1, min(31, (int) $cronParts[2])) : 1;
-    $dayOfWeek = isset($cronParts[4]) && is_numeric($cronParts[4]) ? ((int) $cronParts[4] % 7) : 1;
-
-    $data['schedule_time'] = sprintf('%02d:%02d', $hour, $minute);
-    $data['schedule_day_of_month'] = (string) $dayOfMonth;
-    $data['schedule_day_of_week'] = (string) $dayOfWeek;
+    $schedules = $profile->schedules->map(fn (BackupSchedule $schedule): array => $this->mapScheduleToForm($schedule))->values()->all();
+    $data['schedules'] = $schedules !== [] ? $schedules : [[
+      'schedule_type' => 'daily',
+      'schedule_interval_minutes' => 5,
+      'schedule_interval_hours' => 1,
+      'schedule_day_of_week' => '1',
+      'schedule_day_of_month' => '1',
+      'schedule_time' => '09:00',
+    ]];
 
     return $data;
+  }
+
+  /**
+   * @return array<string, int|string>
+   */
+  private function mapScheduleToForm(BackupSchedule $schedule): array
+  {
+    $scheduleType = in_array($schedule->schedule_type, ['minutes', 'hourly', 'daily', 'weekly', 'monthly'], true)
+      ? $schedule->schedule_type
+      : 'daily';
+
+    $cronParts = preg_split('/\s+/', trim((string) $schedule->cron_expression)) ?: [];
+    $minPart = $cronParts[0] ?? '0';
+    $hourPart = $cronParts[1] ?? '9';
+    $domPart = $cronParts[2] ?? '1';
+    $dowPart = $cronParts[4] ?? '1';
+
+    $intervalMinutes = 5;
+    if (preg_match('/^\*\/(\d+)$/', $minPart, $matches) === 1) {
+      $intervalMinutes = max(5, min(59, (int) $matches[1]));
+    }
+
+    $intervalHours = 1;
+    if (preg_match('/^\*\/(\d+)$/', $hourPart, $matches) === 1) {
+      $intervalHours = max(1, min(23, (int) $matches[1]));
+    }
+
+    $minute = is_numeric($minPart) ? max(0, min(59, (int) $minPart)) : 0;
+    $hour = is_numeric($hourPart) ? max(0, min(23, (int) $hourPart)) : 9;
+    $dayOfMonth = is_numeric($domPart) ? max(1, min(31, (int) $domPart)) : 1;
+    $dayOfWeek = is_numeric($dowPart) ? ((int) $dowPart % 7) : 1;
+
+    return [
+      'schedule_type' => $scheduleType,
+      'schedule_interval_minutes' => $intervalMinutes,
+      'schedule_interval_hours' => $intervalHours,
+      'schedule_day_of_week' => (string) $dayOfWeek,
+      'schedule_day_of_month' => (string) $dayOfMonth,
+      'schedule_time' => sprintf('%02d:%02d', $hour, $minute),
+    ];
   }
 
   /**
@@ -79,7 +112,7 @@ class EditBackupProfile extends EditRecord
       $latest = $profile->versions()->orderByDesc('version')->first();
       $nextVersion = ($latest->version ?? 0) + 1;
 
-      app(BackupProfileSyncService::class)->sync($profile, $data, $nextVersion, $latest?->password_ciphertext);
+      app(BackupProfileSyncService::class)->sync($profile, $data, $nextVersion);
 
       return $profile;
     });

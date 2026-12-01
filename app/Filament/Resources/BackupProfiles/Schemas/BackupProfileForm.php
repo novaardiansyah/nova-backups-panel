@@ -51,13 +51,25 @@ class BackupProfileForm
                     Toggle::make('is_active')
                       ->label(__('Active'))
                       ->default(true),
+                    Toggle::make('keep_local_default')
+                      ->label(__('Keep Local Archive'))
+                      ->default(false),
                   ]),
-                Section::make(__('Schedule'))
+              ]),
+            Tab::make(__('Schedules'))
+              ->icon(Heroicon::OutlinedCalendarDays)
+              ->badge(fn (Get $get): int => is_array($get('schedules')) ? count($get('schedules')) : 0)
+              ->schema([
+                Repeater::make('schedules')
+                  ->hiddenLabel()
+                  ->minItems(1)
+                  ->defaultItems(1)
                   ->columns(3)
                   ->schema([
                     Select::make('schedule_type')
                       ->label(__('Schedule Type'))
                       ->options([
+                        'minutes' => __('Minutes'),
                         'hourly' => __('Hourly'),
                         'daily' => __('Daily'),
                         'weekly' => __('Weekly'),
@@ -67,6 +79,26 @@ class BackupProfileForm
                       ->live()
                       ->default('daily')
                       ->required(),
+                    TextInput::make('schedule_interval_minutes')
+                      ->label(__('Every (Minutes)'))
+                      ->numeric()
+                      ->integer()
+                      ->minValue(5)
+                      ->maxValue(59)
+                      ->default(5)
+                      ->suffix(__('minutes'))
+                      ->visible(fn (Get $get): bool => $get('schedule_type') === 'minutes')
+                      ->required(fn (Get $get): bool => $get('schedule_type') === 'minutes'),
+                    TextInput::make('schedule_interval_hours')
+                      ->label(__('Every (Hours)'))
+                      ->numeric()
+                      ->integer()
+                      ->minValue(1)
+                      ->maxValue(23)
+                      ->default(1)
+                      ->suffix(__('hours'))
+                      ->visible(fn (Get $get): bool => $get('schedule_type') === 'hourly')
+                      ->required(fn (Get $get): bool => $get('schedule_type') === 'hourly'),
                     Select::make('schedule_day_of_week')
                       ->label(__('Day of Week'))
                       ->options([
@@ -106,12 +138,7 @@ class BackupProfileForm
                   ->hiddenLabel()
                   ->minItems(1)
                   ->defaultItems(1)
-                  ->columns(2)
                   ->schema([
-                    TextInput::make('name')
-                      ->label(__('Name'))
-                      ->required()
-                      ->maxLength(150),
                     TextInput::make('path')
                       ->label(__('Path'))
                       ->required()
@@ -119,8 +146,7 @@ class BackupProfileForm
                       ->placeholder('/var/www/app'),
                     TagsInput::make('exclusions')
                       ->label(__('Exclude Items'))
-                      ->placeholder('Add glob pattern (e.g. *.log, node_modules)')
-                      ->columnSpanFull(),
+                      ->placeholder('Add glob pattern (e.g. *.log, node_modules)'),
                   ]),
               ]),
             Tab::make(__('Destinations'))
@@ -142,29 +168,6 @@ class BackupProfileForm
                       ->placeholder('/Backups')
                       ->maxLength(255),
                   ]),
-              ]),
-            Tab::make(__('Encryption & Archive'))
-              ->icon(Heroicon::OutlinedLockClosed)
-              ->columns(3)
-              ->schema([
-                Toggle::make('encrypt_archive')
-                  ->label(__('Encrypt Archive'))
-                  ->default(true)
-                  ->live(),
-                Toggle::make('encrypt_file_names')
-                  ->label(__('Encrypt Filename(s)'))
-                  ->default(true),
-                Toggle::make('keep_local_default')
-                  ->label(__('Keep Local Archive'))
-                  ->default(false),
-                TextInput::make('rar_password')
-                  ->label(__('RAR Encryption Password'))
-                  ->password()
-                  ->revealable()
-                  ->minLength(4)
-                  ->required(fn (string $operation, Get $get): bool => $operation === 'create' && (bool) $get('encrypt_archive'))
-                  ->helperText(__('Leave blank when editing to keep existing password.'))
-                  ->columns(2),
               ]),
           ]),
       ]);

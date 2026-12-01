@@ -27,7 +27,7 @@ class CreateBackupProfile extends CreateRecord
         'is_active' => (bool) ($data['is_active'] ?? true),
       ]);
 
-      app(BackupProfileSyncService::class)->sync($profile, $data, 1, null);
+      app(BackupProfileSyncService::class)->sync($profile, $data, 1);
 
       return $profile;
     });

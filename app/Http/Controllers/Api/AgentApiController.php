@@ -105,6 +105,7 @@ class AgentApiController extends Controller
 
     $task->loadMissing([
       'backupRun.backupProfile.sources.exclusions',
+      'backupRun.backupProfile.user.preference',
       'backupRun.profileVersion',
       'backupRun.destinations.storageAccount.credential',
     ]);
@@ -112,6 +113,7 @@ class AgentApiController extends Controller
     $run = $task->backupRun;
     $version = $run?->profileVersion;
     $profile = $run?->backupProfile;
+    $preference = $profile?->user?->preference;
 
     $destinations = [];
     if ($run !== null) {
@@ -144,7 +146,6 @@ class AgentApiController extends Controller
       foreach ($profile->sources->where('is_active', true) as $source) {
         $sources[] = [
           'uid' => $source->uid,
-          'name' => $source->name,
           'path' => $source->path,
           'exclusions' => $source->exclusions->map(fn ($ex) => [
             'pattern' => $ex->pattern,
@@ -173,9 +174,9 @@ class AgentApiController extends Controller
         'profile_version' => $version !== null ? [
           'version' => $version->version,
           'archive_format' => $version->archive_format,
-          'encrypt_archive' => $version->encrypt_archive,
-          'encrypt_file_names' => $version->encrypt_file_names,
-          'rar_password' => $version->password_ciphertext,
+          'encrypt_archive' => $preference?->encrypt_archive ?? true,
+          'encrypt_file_names' => $preference?->encrypt_file_names ?? true,
+          'rar_password' => $preference?->archive_password,
           'compression_level' => $version->compression_level,
           'keep_local_default' => $version->keep_local_default,
         ] : null,

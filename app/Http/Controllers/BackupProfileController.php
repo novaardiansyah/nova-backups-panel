@@ -38,7 +38,7 @@ class BackupProfileController extends Controller
         'is_active' => (bool) ($validated['is_active'] ?? true),
       ]);
 
-      $this->createVersion($profile, 1, $validated, null);
+      $this->createVersion($profile, 1, $validated);
       $this->syncSourcesAndDestinations($profile, $validated);
       $this->syncSchedule($profile, $validated);
 
@@ -70,7 +70,7 @@ class BackupProfileController extends Controller
       $latest = $backupProfile->versions()->orderByDesc('version')->first();
       $nextVersion = ($latest->version ?? 0) + 1;
 
-      $this->createVersion($backupProfile, $nextVersion, $validated, $latest?->password_ciphertext);
+      $this->createVersion($backupProfile, $nextVersion, $validated);
       $this->syncSourcesAndDestinations($backupProfile, $validated);
       $this->syncSchedule($backupProfile, $validated);
 
@@ -107,13 +107,9 @@ class BackupProfileController extends Controller
       'description' => ['nullable', 'string'],
       'agent_uid' => ['required', 'string', 'exists:agents,uid'],
       'is_active' => ['boolean'],
-      'encrypt_archive' => ['boolean'],
-      'encrypt_file_names' => ['boolean'],
-      'rar_password' => [$isCreating ? 'required_if:encrypt_archive,true' : 'nullable', 'nullable', 'string', 'min:4'],
       'compression_level' => ['integer', 'min:0', 'max:5'],
       'keep_local_default' => ['boolean'],
       'sources' => ['required', 'array', 'min:1'],
-      'sources.*.name' => ['required', 'string', 'max:150'],
       'sources.*.path' => ['required', 'string', 'max:1000'],
       'sources.*.exclusions' => ['nullable', 'array'],
       'sources.*.exclusions.*' => ['string', 'max:1000'],
@@ -129,20 +125,13 @@ class BackupProfileController extends Controller
   }
 
   /** @param array<string, mixed> $validated */
-  private function createVersion(BackupProfile $profile, int $version, array $validated, ?string $fallbackPassword): void
+  private function createVersion(BackupProfile $profile, int $version, array $validated): void
   {
-    $encryptArchive = (bool) ($validated['encrypt_archive'] ?? true);
-    $rawPassword = $validated['rar_password'] ?? null;
-    $password = is_string($rawPassword) && $rawPassword !== '' ? $rawPassword : $fallbackPassword;
-
     BackupProfileVersion::create([
       'backup_profile_id' => $profile->id,
       'version' => $version,
       'archive_format' => 'rar',
-      'encrypt_archive' => $encryptArchive,
-      'encrypt_file_names' => (bool) ($validated['encrypt_file_names'] ?? true),
-      'password_ciphertext' => $encryptArchive ? $password : null,
-      'compression_level' => (int) ($validated['compression_level'] ?? 5),
+      'compression_level' => (int) ($validated['compression_level'] ?? 3),
       'keep_local_default' => (bool) ($validated['keep_local_default'] ?? false),
       'configuration' => [
         'sources' => $validated['sources'],
@@ -158,7 +147,6 @@ class BackupProfileController extends Controller
     foreach ($validated['sources'] as $sourceData) {
       $source = BackupSource::create([
         'backup_profile_id' => $profile->id,
-        'name' => trim((string) $sourceData['name']),
         'path' => trim((string) $sourceData['path']),
         'is_active' => true,
       ]);

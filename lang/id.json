@@ -145,5 +145,15 @@
   "No backup runs recorded in this period.": "Belum ada eksekusi cadangan pada periode ini.",
   "No backup runs have been executed yet.": "Belum ada eksekusi cadangan yang dijalankan.",
   "No upcoming backup schedules configured.": "Belum ada jadwal cadangan mendatang yang dikonfigurasi.",
-  "Schedules": "Jadwal"
+  "Schedules": "Jadwal",
+  "Minutes": "Menit",
+  "Every (Minutes)": "Setiap (Menit)",
+  "minutes": "menit",
+  "Every (Hours)": "Setiap (Jam)",
+  "hours": "jam",
+  "Archive & Encryption": "Arsip & Enkripsi",
+  "Archive Password": "Kata Sandi Arsip",
+  "Required when archive encryption is enabled.": "Wajib diisi jika enkripsi arsip diaktifkan.",
+  "Leave blank to keep existing archive password. Changing it will use a different password for new backups while older archives keep the previous password.": "Kosongkan untuk mempertahankan kata sandi arsip yang ada. Mengubahnya akan menggunakan kata sandi baru untuk cadangan berikutnya sementara arsip lama tetap menggunakan kata sandi sebelumnya.",
+  "I understand that changing the Archive Password will encrypt new backups with the new password while older archives remain encrypted with the previous password.": "Saya memahami bahwa mengubah Kata Sandi Arsip akan mengenkripsi cadangan baru dengan kata sandi baru sementara arsip lama tetap terenkripsi dengan kata sandi sebelumnya."
 }

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[ObservedBy([UidObserver::class])]
-#[Fillable(['uid', 'backup_profile_id', 'name', 'path', 'is_active'])]
+#[Fillable(['uid', 'backup_profile_id', 'path', 'is_active'])]
 class BackupSource extends Model
 {
   public $timestamps = false;
