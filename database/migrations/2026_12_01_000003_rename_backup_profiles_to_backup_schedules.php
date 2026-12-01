@@ -159,10 +159,11 @@ return new class extends Migration
       $table->string('status', 20)->default('pending');
       $table->integer('priority')->default(5);
       $table->string('lease_token', 100)->nullable();
-      $table->dateTime('leased_until')->nullable();
+      $table->dateTime('lease_expires_at')->nullable();
       $table->integer('attempts')->default(0);
       $table->integer('max_attempts')->default(3);
       $table->text('last_error')->nullable();
+      $table->dateTime('started_at')->nullable();
       $table->dateTime('created_at')->nullable();
       $table->dateTime('completed_at')->nullable();
 
