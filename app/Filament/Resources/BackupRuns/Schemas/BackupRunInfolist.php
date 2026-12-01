@@ -51,7 +51,7 @@ class BackupRunInfolist
         Section::make(__('Artifacts & Uploads'))
           ->schema([
             RepeatableEntry::make('artifacts')
-              ->columns(4)
+              ->columns(3)
               ->schema([
                 TextEntry::make('filename')
                   ->label(__('Filename')),
