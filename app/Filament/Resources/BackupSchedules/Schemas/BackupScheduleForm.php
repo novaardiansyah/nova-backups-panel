@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\BackupSchedules\Schemas;
 
 use App\Models\Agent;
+use App\Models\DatabaseConnection;
 use App\Models\StorageAccount;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -44,6 +45,17 @@ class BackupScheduleForm
                       ->options(fn (): array => Agent::query()->where('user_id', auth()->id())->orderBy('name')->pluck('name', 'id')->all())
                       ->required()
                       ->searchable(),
+                    Select::make('source_type')
+                      ->label(__('Backup Type'))
+                      ->options([
+                        'files' => __('Files'),
+                        'database' => __('Database (MySQL / SQL Server)'),
+                      ])
+                      ->native(false)
+                      ->live()
+                      ->default('files')
+                      ->required()
+                      ->columnSpanFull(),
                     Textarea::make('description')
                       ->label(__('Description'))
                       ->columnSpanFull()
@@ -132,12 +144,15 @@ class BackupScheduleForm
               ]),
             Tab::make(__('Backup Sources'))
               ->icon(Heroicon::OutlinedFolderOpen)
-              ->badge(fn (Get $get): int => is_array($get('sources')) ? count($get('sources')) : 0)
+              ->badge(fn (Get $get): int => $get('source_type') === 'database'
+                ? (is_array($get('database_sources')) ? count($get('database_sources')) : 0)
+                : (is_array($get('sources')) ? count($get('sources')) : 0))
               ->schema([
                 Repeater::make('sources')
                   ->hiddenLabel()
-                  ->minItems(1)
+                  ->minItems(fn (Get $get): int => $get('source_type') !== 'database' ? 1 : 0)
                   ->defaultItems(1)
+                  ->visible(fn (Get $get): bool => $get('source_type') !== 'database')
                   ->schema([
                     TextInput::make('path')
                       ->label(__('Path'))
@@ -147,6 +162,27 @@ class BackupScheduleForm
                     TagsInput::make('exclusions')
                       ->label(__('Exclude Items'))
                       ->placeholder('Add glob pattern (e.g. *.log, node_modules)'),
+                  ]),
+                Repeater::make('database_sources')
+                  ->hiddenLabel()
+                  ->minItems(fn (Get $get): int => $get('source_type') === 'database' ? 1 : 0)
+                  ->defaultItems(1)
+                  ->columns(2)
+                  ->visible(fn (Get $get): bool => $get('source_type') === 'database')
+                  ->schema([
+                    Select::make('database_connection_id')
+                      ->label(__('Database Connection'))
+                      ->options(fn (): array => DatabaseConnection::query()
+                        ->where('user_id', auth()->id())
+                        ->orderBy('name')
+                        ->pluck('name', 'id')
+                        ->all())
+                      ->required()
+                      ->searchable(),
+                    TextInput::make('database_name')
+                      ->label(__('Database Name'))
+                      ->placeholder(__('Leave blank to backup all user databases'))
+                      ->maxLength(150),
                   ]),
               ]),
             Tab::make(__('Destinations'))

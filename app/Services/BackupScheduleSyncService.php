@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\BackupDatabaseSource;
 use App\Models\BackupExclusion;
 use App\Models\BackupSchedule;
 use App\Models\BackupScheduleDestination;
@@ -18,7 +19,9 @@ class BackupScheduleSyncService
    */
   public function sync(BackupSchedule $schedule, array $data, int $version): void
   {
-    $sources = is_array($data['sources'] ?? null) ? $data['sources'] : [];
+    $sourceType = (string) ($data['source_type'] ?? $schedule->source_type ?? 'files');
+    $sources = $sourceType === 'files' && is_array($data['sources'] ?? null) ? $data['sources'] : [];
+    $databaseSources = $sourceType === 'database' && is_array($data['database_sources'] ?? null) ? $data['database_sources'] : [];
     $destinations = is_array($data['destinations'] ?? null) ? $data['destinations'] : [];
 
     BackupScheduleVersion::create([
@@ -28,7 +31,9 @@ class BackupScheduleSyncService
       'compression_level' => (int) ($data['compression_level'] ?? 3),
       'keep_local_default' => (bool) ($data['keep_local_default'] ?? false),
       'configuration' => [
+        'source_type' => $sourceType,
         'sources' => $sources,
+        'database_sources' => $databaseSources,
         'destinations' => $destinations,
       ],
     ]);
@@ -57,6 +62,22 @@ class BackupScheduleSyncService
           'pattern_type' => 'glob',
         ]);
       }
+    }
+
+    $schedule->databaseSources()->delete();
+    foreach ($databaseSources as $dbSourceData) {
+      if (! is_array($dbSourceData) || empty($dbSourceData['database_connection_id'])) {
+        continue;
+      }
+
+      $dbName = trim((string) ($dbSourceData['database_name'] ?? ''));
+
+      BackupDatabaseSource::create([
+        'backup_schedule_id' => $schedule->id,
+        'database_connection_id' => (int) $dbSourceData['database_connection_id'],
+        'database_name' => $dbName !== '' ? $dbName : null,
+        'is_active' => true,
+      ]);
     }
 
     $schedule->destinations()->delete();

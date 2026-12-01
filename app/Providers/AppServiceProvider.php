@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\Agent;
 use App\Models\AgentTask;
 use App\Models\BackupArtifact;
+use App\Models\BackupDatabaseSource;
 use App\Models\BackupExclusion;
 use App\Models\BackupRun;
 use App\Models\BackupRunAttempt;
@@ -15,6 +16,7 @@ use App\Models\BackupScheduleRule;
 use App\Models\BackupScheduleVersion;
 use App\Models\BackupSource;
 use App\Models\BackupUpload;
+use App\Models\DatabaseConnection;
 use App\Models\StorageAccount;
 use App\Models\User;
 use App\Models\UserPreference;
@@ -23,6 +25,7 @@ use App\Policies\ActivityLogPolicy;
 use App\Policies\AgentPolicy;
 use App\Policies\BackupRunPolicy;
 use App\Policies\BackupSchedulePolicy;
+use App\Policies\DatabaseConnectionPolicy;
 use App\Policies\StorageAccountPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -60,6 +63,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Agent::class, AgentPolicy::class);
         Gate::policy(StorageAccount::class, StorageAccountPolicy::class);
+        Gate::policy(DatabaseConnection::class, DatabaseConnectionPolicy::class);
         Gate::policy(BackupSchedule::class, BackupSchedulePolicy::class);
         Gate::policy(BackupRun::class, BackupRunPolicy::class);
         Gate::policy(ActivityLog::class, ActivityLogPolicy::class);
@@ -73,9 +77,11 @@ class AppServiceProvider extends ServiceProvider
         $models = [
             Agent::class,
             StorageAccount::class,
+            DatabaseConnection::class,
             BackupSchedule::class,
             BackupScheduleVersion::class,
             BackupSource::class,
+            BackupDatabaseSource::class,
             BackupExclusion::class,
             BackupScheduleDestination::class,
             BackupScheduleRule::class,

@@ -59,6 +59,11 @@ class BackupSchedulesTable
           ->label(__('Agent'))
           ->searchable()
           ->toggleable(),
+        TextColumn::make('source_type')
+          ->label(__('Backup Type'))
+          ->badge()
+          ->formatStateUsing(fn (string $state): string => $state === 'database' ? __('Database') : __('Files'))
+          ->toggleable(),
         IconColumn::make('is_active')
           ->label(__('Active'))
           ->boolean()

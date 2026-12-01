@@ -31,6 +31,10 @@ class BackupScheduleInfolist
             TextEntry::make('agent.name')
               ->label(__('Agent'))
               ->placeholder('-'),
+            TextEntry::make('source_type')
+              ->label(__('Backup Type'))
+              ->badge()
+              ->formatStateUsing(fn (string $state): string => $state === 'database' ? __('Database') : __('Files')),
             IconEntry::make('is_active')
               ->label(__('Active'))
               ->boolean(),
@@ -76,6 +80,7 @@ class BackupScheduleInfolist
               ]),
           ]),
         Section::make(__('Backup Sources'))
+          ->visible(fn (BackupSchedule $record): bool => $record->source_type !== 'database')
           ->schema([
             RepeatableEntry::make('sources')
               ->hiddenLabel()
@@ -87,6 +92,20 @@ class BackupScheduleInfolist
                   ->label(__('Exclude Items'))
                   ->badge()
                   ->placeholder('-'),
+              ]),
+          ]),
+        Section::make(__('Database Sources'))
+          ->visible(fn (BackupSchedule $record): bool => $record->source_type === 'database')
+          ->schema([
+            RepeatableEntry::make('databaseSources')
+              ->hiddenLabel()
+              ->columns(2)
+              ->schema([
+                TextEntry::make('databaseConnection.name')
+                  ->label(__('Database Connection')),
+                TextEntry::make('database_name')
+                  ->label(__('Database Name'))
+                  ->placeholder(__('All user databases')),
               ]),
           ]),
         Section::make(__('Destinations'))

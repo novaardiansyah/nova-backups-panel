@@ -105,6 +105,7 @@ class AgentApiController extends Controller
 
     $task->loadMissing([
       'backupRun.backupSchedule.sources.exclusions',
+      'backupRun.backupSchedule.databaseSources.databaseConnection',
       'backupRun.backupSchedule.user.preference',
       'backupRun.scheduleVersion',
       'backupRun.destinations.storageAccount.credential',
@@ -155,6 +156,28 @@ class AgentApiController extends Controller
       }
     }
 
+    $databaseSources = [];
+    if ($schedule !== null) {
+      foreach ($schedule->databaseSources->where('is_active', true) as $dbSource) {
+        $conn = $dbSource->databaseConnection;
+        if ($conn === null) {
+          continue;
+        }
+
+        $databaseSources[] = [
+          'uid' => $dbSource->uid,
+          'driver' => $conn->driver,
+          'host' => $conn->host,
+          'port' => $conn->port,
+          'container_name' => $conn->container_name,
+          'username' => $conn->username,
+          'password' => $conn->password_ciphertext,
+          'database_name' => $dbSource->database_name,
+          'mssql_backup_path' => $conn->mssql_backup_path ?: '/var/opt/mssql/backup',
+        ];
+      }
+    }
+
     BackupJobEvent::create([
       'agent_task_id' => $task->id,
       'event_type' => 'task_claimed',
@@ -171,6 +194,7 @@ class AgentApiController extends Controller
         'max_attempts' => $task->max_attempts,
         'backup_run_uid' => $run?->uid,
         'profile_name' => $schedule?->name,
+        'source_type' => $schedule?->source_type ?? 'files',
         'profile_version' => $version !== null ? [
           'version' => $version->version,
           'archive_format' => $version->archive_format,
@@ -181,6 +205,7 @@ class AgentApiController extends Controller
           'keep_local_default' => $version->keep_local_default,
         ] : null,
         'sources' => $sources,
+        'database_sources' => $databaseSources,
         'destinations' => $destinations,
       ],
     ]);
@@ -197,6 +222,28 @@ class AgentApiController extends Controller
       'message' => ['nullable', 'string'],
       'metadata' => ['nullable', 'array'],
     ]);
+
+    $databaseSources = [];
+    if ($schedule !== null) {
+      foreach ($schedule->databaseSources->where('is_active', true) as $dbSource) {
+        $conn = $dbSource->databaseConnection;
+        if ($conn === null) {
+          continue;
+        }
+
+        $databaseSources[] = [
+          'uid' => $dbSource->uid,
+          'driver' => $conn->driver,
+          'host' => $conn->host,
+          'port' => $conn->port,
+          'container_name' => $conn->container_name,
+          'username' => $conn->username,
+          'password' => $conn->password_ciphertext,
+          'database_name' => $dbSource->database_name,
+          'mssql_backup_path' => $conn->mssql_backup_path ?: '/var/opt/mssql/backup',
+        ];
+      }
+    }
 
     BackupJobEvent::create([
       'agent_task_id' => $task->id,
@@ -305,7 +352,29 @@ class AgentApiController extends Controller
         ]);
       }
 
-      BackupJobEvent::create([
+      $databaseSources = [];
+    if ($schedule !== null) {
+      foreach ($schedule->databaseSources->where('is_active', true) as $dbSource) {
+        $conn = $dbSource->databaseConnection;
+        if ($conn === null) {
+          continue;
+        }
+
+        $databaseSources[] = [
+          'uid' => $dbSource->uid,
+          'driver' => $conn->driver,
+          'host' => $conn->host,
+          'port' => $conn->port,
+          'container_name' => $conn->container_name,
+          'username' => $conn->username,
+          'password' => $conn->password_ciphertext,
+          'database_name' => $dbSource->database_name,
+          'mssql_backup_path' => $conn->mssql_backup_path ?: '/var/opt/mssql/backup',
+        ];
+      }
+    }
+
+    BackupJobEvent::create([
         'agent_task_id' => $task->id,
         'event_type' => "task_{$finalStatus}",
         'message' => $hasFailedRequired ? 'Task completed with upload errors.' : 'Archive created and uploaded successfully.',
@@ -368,7 +437,29 @@ class AgentApiController extends Controller
         }
       }
 
-      BackupJobEvent::create([
+      $databaseSources = [];
+    if ($schedule !== null) {
+      foreach ($schedule->databaseSources->where('is_active', true) as $dbSource) {
+        $conn = $dbSource->databaseConnection;
+        if ($conn === null) {
+          continue;
+        }
+
+        $databaseSources[] = [
+          'uid' => $dbSource->uid,
+          'driver' => $conn->driver,
+          'host' => $conn->host,
+          'port' => $conn->port,
+          'container_name' => $conn->container_name,
+          'username' => $conn->username,
+          'password' => $conn->password_ciphertext,
+          'database_name' => $dbSource->database_name,
+          'mssql_backup_path' => $conn->mssql_backup_path ?: '/var/opt/mssql/backup',
+        ];
+      }
+    }
+
+    BackupJobEvent::create([
         'agent_task_id' => $task->id,
         'event_type' => $canRetry ? 'task_retry_scheduled' : 'task_failed',
         'message' => $validated['error_message'],
