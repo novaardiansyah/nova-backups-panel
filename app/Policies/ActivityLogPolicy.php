@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\ActivityLog;
+use App\Models\Agent;
 use App\Models\User;
 
 class ActivityLogPolicy
@@ -14,7 +15,12 @@ class ActivityLogPolicy
 
   public function view(User $user, ActivityLog $activityLog): bool
   {
-    return $activityLog->causer_type === User::class && (int) $activityLog->causer_id === $user->id;
+    if ($activityLog->causer_type === User::class && (int) $activityLog->causer_id === $user->id) {
+      return true;
+    }
+
+    return $activityLog->subject_type === Agent::class
+      && Agent::query()->where('id', $activityLog->subject_id)->where('user_id', $user->id)->exists();
   }
 
   public function create(User $user): bool

@@ -41,7 +41,7 @@ class AgentsTable
           ->placeholder('-'),
         TextColumn::make('backup_profiles_count')
           ->counts('backupProfiles')
-          ->label(__('Profiles')),
+          ->label(__('Schedules')),
         TextColumn::make('last_seen_at')
           ->label(__('Last Seen'))
           ->dateTime()

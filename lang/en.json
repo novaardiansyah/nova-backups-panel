@@ -144,5 +144,6 @@
   "No Data": "No Data",
   "No backup runs recorded in this period.": "No backup runs recorded in this period.",
   "No backup runs have been executed yet.": "No backup runs have been executed yet.",
-  "No upcoming backup schedules configured.": "No upcoming backup schedules configured."
+  "No upcoming backup schedules configured.": "No upcoming backup schedules configured.",
+  "Schedules": "Schedules"
 }
