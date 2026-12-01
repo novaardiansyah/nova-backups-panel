@@ -25,8 +25,8 @@ class BackupRunsTable
         TextColumn::make('row_index')
           ->label('#')
           ->rowIndex(),
-        TextColumn::make('backupProfile.name')
-          ->label(__('Backup Profile'))
+        TextColumn::make('backupSchedule.name')
+          ->label(__('Backup Schedule'))
           ->searchable()
           ->sortable()
           ->toggleable(),

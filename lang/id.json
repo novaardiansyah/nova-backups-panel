@@ -162,5 +162,8 @@
   "Timestamps": "Stempel Waktu",
   "Total Backups": "Total Cadangan",
   "Size": "Ukuran",
-  "Deleted At": "Dihapus Pada"
+  "Deleted At": "Dihapus Pada",
+  "Active Backup Schedules": "Jadwal Cadangan Aktif",
+  ":total total schedules": "Total :total jadwal",
+  "Schedule Details": "Detail Jadwal"
 }

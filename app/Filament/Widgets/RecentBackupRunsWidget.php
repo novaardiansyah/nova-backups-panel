@@ -21,14 +21,14 @@ class RecentBackupRunsWidget extends TableWidget
       ->heading(__('Recent Backup Runs'))
       ->query(
         BackupRun::query()
-          ->with(['backupProfile:id,name', 'agent:id,name'])
-          ->whereHas('backupProfile', fn ($query) => $query->where('user_id', $userId))
+          ->with(['backupSchedule:id,name', 'agent:id,name'])
+          ->whereHas('backupSchedule', fn ($query) => $query->where('user_id', $userId))
           ->latest('id')
           ->limit(5),
       )
       ->columns([
-        TextColumn::make('backupProfile.name')
-          ->label(__('Backup Profile'))
+        TextColumn::make('backupSchedule.name')
+          ->label(__('Backup Schedule'))
           ->limit(24),
         TextColumn::make('status')
           ->label(__('Status'))

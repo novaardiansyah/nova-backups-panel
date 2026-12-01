@@ -38,10 +38,10 @@ class Agent extends Model
     return $this->hasMany(AgentCredential::class);
   }
 
-  /** @return HasMany<BackupProfile, $this> */
-  public function backupProfiles(): HasMany
+  /** @return HasMany<BackupSchedule, $this> */
+  public function backupSchedules(): HasMany
   {
-    return $this->hasMany(BackupProfile::class);
+    return $this->hasMany(BackupSchedule::class);
   }
 
   /** @return HasMany<BackupRun, $this> */

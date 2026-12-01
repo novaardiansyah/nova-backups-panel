@@ -3,26 +3,26 @@
 namespace App\Services;
 
 use App\Models\BackupExclusion;
-use App\Models\BackupProfile;
-use App\Models\BackupProfileDestination;
-use App\Models\BackupProfileVersion;
 use App\Models\BackupSchedule;
+use App\Models\BackupScheduleDestination;
+use App\Models\BackupScheduleRule;
+use App\Models\BackupScheduleVersion;
 use App\Models\BackupSource;
 use Cron\CronExpression;
 use Throwable;
 
-class BackupProfileSyncService
+class BackupScheduleSyncService
 {
   /**
    * @param array<string, mixed> $data
    */
-  public function sync(BackupProfile $profile, array $data, int $version): void
+  public function sync(BackupSchedule $schedule, array $data, int $version): void
   {
     $sources = is_array($data['sources'] ?? null) ? $data['sources'] : [];
     $destinations = is_array($data['destinations'] ?? null) ? $data['destinations'] : [];
 
-    BackupProfileVersion::create([
-      'backup_profile_id' => $profile->id,
+    BackupScheduleVersion::create([
+      'backup_schedule_id' => $schedule->id,
       'version' => $version,
       'archive_format' => 'rar',
       'compression_level' => (int) ($data['compression_level'] ?? 3),
@@ -33,14 +33,14 @@ class BackupProfileSyncService
       ],
     ]);
 
-    $profile->sources()->delete();
+    $schedule->sources()->delete();
     foreach ($sources as $sourceData) {
       if (! is_array($sourceData)) {
         continue;
       }
 
       $source = BackupSource::create([
-        'backup_profile_id' => $profile->id,
+        'backup_schedule_id' => $schedule->id,
         'path' => trim((string) ($sourceData['path'] ?? '')),
         'is_active' => true,
       ]);
@@ -59,34 +59,34 @@ class BackupProfileSyncService
       }
     }
 
-    $profile->destinations()->delete();
+    $schedule->destinations()->delete();
     foreach ($destinations as $destData) {
       if (! is_array($destData) || empty($destData['storage_account_id'])) {
         continue;
       }
 
-      BackupProfileDestination::create([
-        'backup_profile_id' => $profile->id,
+      BackupScheduleDestination::create([
+        'backup_schedule_id' => $schedule->id,
         'storage_account_id' => (int) $destData['storage_account_id'],
         'remote_folder_id' => trim((string) ($destData['remote_folder_id'] ?? '')),
         'is_required' => (bool) ($destData['is_required'] ?? true),
       ]);
     }
 
-    $schedules = is_array($data['schedules'] ?? null) && $data['schedules'] !== []
+    $rules = is_array($data['schedules'] ?? null) && $data['schedules'] !== []
       ? $data['schedules']
       : [$data];
 
-    $profile->schedules()->delete();
-    foreach ($schedules as $scheduleData) {
-      if (! is_array($scheduleData)) {
+    $schedule->rules()->delete();
+    foreach ($rules as $ruleData) {
+      if (! is_array($ruleData)) {
         continue;
       }
 
-      $enabled = (bool) ($scheduleData['schedule_enabled'] ?? $data['schedule_enabled'] ?? true);
-      $scheduleType = (string) ($scheduleData['schedule_type'] ?? 'daily');
-      $cronExpr = $this->resolveCronExpression($scheduleType, $scheduleData);
-      $timezone = trim((string) ($scheduleData['timezone'] ?? $data['timezone'] ?? 'Asia/Jakarta'));
+      $enabled = (bool) ($ruleData['schedule_enabled'] ?? $data['schedule_enabled'] ?? true);
+      $scheduleType = (string) ($ruleData['schedule_type'] ?? 'daily');
+      $cronExpr = $this->resolveCronExpression($scheduleType, $ruleData);
+      $timezone = trim((string) ($ruleData['timezone'] ?? $data['timezone'] ?? 'Asia/Jakarta'));
       $resolvedTimezone = $timezone !== '' ? $timezone : 'Asia/Jakarta';
 
       $nextRunAt = null;
@@ -99,8 +99,8 @@ class BackupProfileSyncService
         }
       }
 
-      BackupSchedule::create([
-        'backup_profile_id' => $profile->id,
+      BackupScheduleRule::create([
+        'backup_schedule_id' => $schedule->id,
         'schedule_type' => $scheduleType,
         'cron_expression' => $cronExpr,
         'timezone' => $resolvedTimezone,

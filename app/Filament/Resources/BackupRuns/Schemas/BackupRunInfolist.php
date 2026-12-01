@@ -17,8 +17,8 @@ class BackupRunInfolist
         Section::make(__('Run Overview'))
           ->columns(3)
           ->schema([
-            TextEntry::make('backupProfile.name')
-              ->label(__('Backup Profile')),
+            TextEntry::make('backupSchedule.name')
+              ->label(__('Backup Schedule')),
             TextEntry::make('agent.name')
               ->label(__('Agent')),
             TextEntry::make('status')

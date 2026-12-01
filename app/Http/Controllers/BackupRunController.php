@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\AgentTask;
-use App\Models\BackupProfile;
 use App\Models\BackupRun;
 use App\Models\BackupRunAttempt;
+use App\Models\BackupSchedule;
 use App\Models\User;
 use App\Services\BackupRunOrchestrator;
 use Illuminate\Http\RedirectResponse;
@@ -15,16 +15,16 @@ use Illuminate\Support\Facades\Gate;
 
 class BackupRunController extends Controller
 {
-  public function store(Request $request, BackupProfile $backupProfile, BackupRunOrchestrator $orchestrator): RedirectResponse
+  public function store(Request $request, BackupSchedule $backupSchedule, BackupRunOrchestrator $orchestrator): RedirectResponse
   {
-    Gate::authorize('update', $backupProfile);
+    Gate::authorize('update', $backupSchedule);
 
     /** @var User $user */
     $user = $request->user();
 
-    $orchestrator->dispatch($backupProfile, 'manual', $user->id, $request->ip());
+    $orchestrator->dispatch($backupSchedule, 'manual', $user->id, $request->ip());
 
-    return back()->with('status', "Backup run queued for {$backupProfile->name}.");
+    return back()->with('status', "Backup run queued for {$backupSchedule->name}.");
   }
 
   public function retry(Request $request, BackupRun $backupRun): RedirectResponse

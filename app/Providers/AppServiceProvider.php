@@ -7,12 +7,12 @@ use App\Models\Agent;
 use App\Models\AgentTask;
 use App\Models\BackupArtifact;
 use App\Models\BackupExclusion;
-use App\Models\BackupProfile;
-use App\Models\BackupProfileDestination;
-use App\Models\BackupProfileVersion;
 use App\Models\BackupRun;
 use App\Models\BackupRunAttempt;
 use App\Models\BackupSchedule;
+use App\Models\BackupScheduleDestination;
+use App\Models\BackupScheduleRule;
+use App\Models\BackupScheduleVersion;
 use App\Models\BackupSource;
 use App\Models\BackupUpload;
 use App\Models\StorageAccount;
@@ -21,8 +21,8 @@ use App\Models\UserPreference;
 use App\Observers\ActivityObserver;
 use App\Policies\ActivityLogPolicy;
 use App\Policies\AgentPolicy;
-use App\Policies\BackupProfilePolicy;
 use App\Policies\BackupRunPolicy;
+use App\Policies\BackupSchedulePolicy;
 use App\Policies\StorageAccountPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -60,7 +60,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Agent::class, AgentPolicy::class);
         Gate::policy(StorageAccount::class, StorageAccountPolicy::class);
-        Gate::policy(BackupProfile::class, BackupProfilePolicy::class);
+        Gate::policy(BackupSchedule::class, BackupSchedulePolicy::class);
         Gate::policy(BackupRun::class, BackupRunPolicy::class);
         Gate::policy(ActivityLog::class, ActivityLogPolicy::class);
 
@@ -73,12 +73,12 @@ class AppServiceProvider extends ServiceProvider
         $models = [
             Agent::class,
             StorageAccount::class,
-            BackupProfile::class,
-            BackupProfileVersion::class,
+            BackupSchedule::class,
+            BackupScheduleVersion::class,
             BackupSource::class,
             BackupExclusion::class,
-            BackupProfileDestination::class,
-            BackupSchedule::class,
+            BackupScheduleDestination::class,
+            BackupScheduleRule::class,
             BackupRun::class,
             BackupRunAttempt::class,
             BackupArtifact::class,

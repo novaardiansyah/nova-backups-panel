@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[ObservedBy([UidObserver::class])]
-#[Fillable(['uid', 'backup_profile_id', 'profile_version_id', 'agent_id', 'trigger_type', 'status', 'started_at', 'completed_at', 'error_message'])]
+#[Fillable(['uid', 'backup_schedule_id', 'schedule_version_id', 'agent_id', 'trigger_type', 'status', 'started_at', 'completed_at', 'error_message'])]
 class BackupRun extends Model
 {
   use SoftDeletes;
@@ -27,16 +27,16 @@ class BackupRun extends Model
     ];
   }
 
-  /** @return BelongsTo<BackupProfile, $this> */
-  public function backupProfile(): BelongsTo
+  /** @return BelongsTo<BackupSchedule, $this> */
+  public function backupSchedule(): BelongsTo
   {
-    return $this->belongsTo(BackupProfile::class);
+    return $this->belongsTo(BackupSchedule::class);
   }
 
-  /** @return BelongsTo<BackupProfileVersion, $this> */
-  public function profileVersion(): BelongsTo
+  /** @return BelongsTo<BackupScheduleVersion, $this> */
+  public function scheduleVersion(): BelongsTo
   {
-    return $this->belongsTo(BackupProfileVersion::class, 'profile_version_id');
+    return $this->belongsTo(BackupScheduleVersion::class, 'schedule_version_id');
   }
 
   /** @return BelongsTo<Agent, $this> */

@@ -36,8 +36,8 @@ class AgentInfolist
             TextEntry::make('agent_version')
               ->label(__('Version'))
               ->placeholder('-'),
-            TextEntry::make('backup_profiles_count')
-              ->state(fn ($record): int => $record->backupProfiles()->count())
+            TextEntry::make('backup_schedules_count')
+              ->state(fn ($record): int => $record->backupSchedules()->count())
               ->label(__('Schedules')),
           ]),
         Section::make(__('Timestamps'))

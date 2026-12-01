@@ -4,38 +4,38 @@ namespace App\Services;
 
 use App\Jobs\PublishOutboxMessagesJob;
 use App\Models\AgentTask;
-use App\Models\BackupProfile;
-use App\Models\BackupProfileVersion;
 use App\Models\BackupRun;
 use App\Models\BackupRunAttempt;
 use App\Models\BackupRunDestination;
+use App\Models\BackupSchedule;
+use App\Models\BackupScheduleVersion;
 use App\Models\OutboxMessage;
 use Illuminate\Support\Facades\DB;
 
 class BackupRunOrchestrator
 {
-  public function dispatch(BackupProfile $profile, string $triggerType = 'manual', ?int $userId = null, ?string $ipAddress = null): BackupRun
+  public function dispatch(BackupSchedule $schedule, string $triggerType = 'manual', ?int $userId = null, ?string $ipAddress = null): BackupRun
   {
-    $profile->loadMissing(['versions', 'destinations']);
+    $schedule->loadMissing(['versions', 'destinations']);
 
-    /** @var BackupProfileVersion|null $latestVersion */
-    $latestVersion = $profile->versions->sortByDesc('version')->first();
+    /** @var BackupScheduleVersion|null $latestVersion */
+    $latestVersion = $schedule->versions->sortByDesc('version')->first();
 
     if ($latestVersion === null) {
-      throw new \RuntimeException("Backup profile [{$profile->uid}] has no version configuration.");
+      throw new \RuntimeException("Backup schedule [{$schedule->uid}] has no version configuration.");
     }
 
     /** @var BackupRun $run */
-    $run = DB::transaction(function () use ($profile, $latestVersion, $triggerType, $userId, $ipAddress): BackupRun {
+    $run = DB::transaction(function () use ($schedule, $latestVersion, $triggerType): BackupRun {
       $run = BackupRun::create([
-        'backup_profile_id' => $profile->id,
-        'profile_version_id' => $latestVersion->id,
-        'agent_id' => $profile->agent_id,
+        'backup_schedule_id' => $schedule->id,
+        'schedule_version_id' => $latestVersion->id,
+        'agent_id' => $schedule->agent_id,
         'trigger_type' => $triggerType,
         'status' => 'pending',
       ]);
 
-      foreach ($profile->destinations as $destination) {
+      foreach ($schedule->destinations as $destination) {
         BackupRunDestination::create([
           'backup_run_id' => $run->id,
           'storage_account_id' => $destination->storage_account_id,
@@ -51,7 +51,7 @@ class BackupRunOrchestrator
       ]);
 
       AgentTask::create([
-        'agent_id' => $profile->agent_id,
+        'agent_id' => $schedule->agent_id,
         'backup_run_id' => $run->id,
         'task_type' => 'create_archive',
         'status' => 'pending',
@@ -66,14 +66,11 @@ class BackupRunOrchestrator
         'aggregate_id' => $run->id,
         'payload' => [
           'backup_run_uid' => $run->uid,
-          'backup_profile_uid' => $profile->uid,
+          'backup_schedule_uid' => $schedule->uid,
           'trigger_type' => $triggerType,
         ],
         'status' => 'pending',
       ]);
-
-      if ($userId !== null) {
-      }
 
       return $run;
     });

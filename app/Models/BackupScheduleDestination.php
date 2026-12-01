@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[ObservedBy([UidObserver::class])]
-#[Fillable(['uid', 'backup_profile_id', 'storage_account_id', 'remote_folder_id', 'is_required'])]
-class BackupProfileDestination extends Model
+#[Fillable(['uid', 'backup_schedule_id', 'storage_account_id', 'remote_folder_id', 'is_required'])]
+class BackupScheduleDestination extends Model
 {
   public $timestamps = false;
 
@@ -21,10 +21,10 @@ class BackupProfileDestination extends Model
     ];
   }
 
-  /** @return BelongsTo<BackupProfile, $this> */
-  public function backupProfile(): BelongsTo
+  /** @return BelongsTo<BackupSchedule, $this> */
+  public function backupSchedule(): BelongsTo
   {
-    return $this->belongsTo(BackupProfile::class);
+    return $this->belongsTo(BackupSchedule::class);
   }
 
   /** @return BelongsTo<StorageAccount, $this> */

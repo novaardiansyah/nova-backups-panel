@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Resources\BackupProfiles\Schemas;
+namespace App\Filament\Resources\BackupSchedules\Schemas;
 
 use App\Models\Agent;
 use App\Models\StorageAccount;
@@ -19,7 +19,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Number;
 
-class BackupProfileForm
+class BackupScheduleForm
 {
   public static function configure(Schema $schema): Schema
   {
@@ -32,7 +32,7 @@ class BackupProfileForm
             Tab::make(__('General'))
               ->icon(Heroicon::OutlinedCog6Tooth)
               ->schema([
-                Section::make(__('Profile Details'))
+                Section::make(__('Schedule Details'))
                   ->columns(2)
                   ->schema([
                     TextInput::make('name')

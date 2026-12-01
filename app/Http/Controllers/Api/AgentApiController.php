@@ -104,16 +104,16 @@ class AgentApiController extends Controller
     }
 
     $task->loadMissing([
-      'backupRun.backupProfile.sources.exclusions',
-      'backupRun.backupProfile.user.preference',
-      'backupRun.profileVersion',
+      'backupRun.backupSchedule.sources.exclusions',
+      'backupRun.backupSchedule.user.preference',
+      'backupRun.scheduleVersion',
       'backupRun.destinations.storageAccount.credential',
     ]);
 
     $run = $task->backupRun;
-    $version = $run?->profileVersion;
-    $profile = $run?->backupProfile;
-    $preference = $profile?->user?->preference;
+    $version = $run?->scheduleVersion;
+    $schedule = $run?->backupSchedule;
+    $preference = $schedule?->user?->preference;
 
     $destinations = [];
     if ($run !== null) {
@@ -142,8 +142,8 @@ class AgentApiController extends Controller
     }
 
     $sources = [];
-    if ($profile !== null) {
-      foreach ($profile->sources->where('is_active', true) as $source) {
+    if ($schedule !== null) {
+      foreach ($schedule->sources->where('is_active', true) as $source) {
         $sources[] = [
           'uid' => $source->uid,
           'path' => $source->path,
@@ -170,7 +170,7 @@ class AgentApiController extends Controller
         'attempts' => $task->attempts,
         'max_attempts' => $task->max_attempts,
         'backup_run_uid' => $run?->uid,
-        'profile_name' => $profile?->name,
+        'profile_name' => $schedule?->name,
         'profile_version' => $version !== null ? [
           'version' => $version->version,
           'archive_format' => $version->archive_format,

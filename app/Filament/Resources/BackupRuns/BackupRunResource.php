@@ -40,7 +40,7 @@ class BackupRunResource extends Resource
   public static function getEloquentQuery(): Builder
   {
     return parent::getEloquentQuery()
-      ->whereHas('backupProfile', fn (Builder $query): Builder => $query->where('user_id', auth()->id()));
+      ->whereHas('backupSchedule', fn (Builder $query): Builder => $query->where('user_id', auth()->id()));
   }
 
   public static function canCreate(): bool

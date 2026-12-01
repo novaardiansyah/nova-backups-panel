@@ -35,7 +35,7 @@ class StorageAccountController extends Controller
     /** @var User $user */
     $user = $request->user();
 
-    if ($storageAccount->profileDestinations()->exists() || $storageAccount->runDestinations()->exists() || $storageAccount->uploads()->exists()) {
+    if ($storageAccount->scheduleDestinations()->exists() || $storageAccount->runDestinations()->exists() || $storageAccount->uploads()->exists()) {
       return back()->withErrors(['storage' => 'Cannot delete a storage account that is used by backup profiles or runs.']);
     }
 

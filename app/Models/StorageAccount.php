@@ -38,10 +38,10 @@ class StorageAccount extends Model
 		return $this->hasOne(StorageCredential::class);
 	}
 
-	/** @return HasMany<BackupProfileDestination, $this> */
-	public function profileDestinations(): HasMany
+	/** @return HasMany<BackupScheduleDestination, $this> */
+	public function scheduleDestinations(): HasMany
 	{
-		return $this->hasMany(BackupProfileDestination::class);
+		return $this->hasMany(BackupScheduleDestination::class);
 	}
 
 	/** @return HasMany<BackupRunDestination, $this> */

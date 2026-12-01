@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Agent;
-use App\Models\BackupProfile;
 use App\Models\BackupRun;
+use App\Models\BackupSchedule;
 use App\Models\StorageAccount;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -38,7 +38,7 @@ class ClientAreaController extends Controller
             'status' => session('status'),
             'agentToken' => session('agent_token'),
             'agents' => Agent::query()
-                ->withCount(['backupProfiles', 'backupRuns'])
+                ->withCount(['backupSchedules', 'backupRuns'])
                 ->latest('id')
                 ->get()
                 ->map(fn (Agent $agent) => [
@@ -49,7 +49,7 @@ class ClientAreaController extends Controller
                     'agentVersion' => $agent->agent_version,
                     'lastSeenAt' => $agent->last_seen_at?->toIso8601String(),
                     'createdAt' => $agent->created_at?->toIso8601String(),
-                    'profilesCount' => $agent->backup_profiles_count,
+                    'profilesCount' => $agent->backup_schedules_count,
                     'runsCount' => $agent->backup_runs_count,
                 ]),
             'storageAccounts' => StorageAccount::query()
@@ -63,13 +63,13 @@ class ClientAreaController extends Controller
                     'status' => $account->status,
                     'createdAt' => $account->created_at?->toIso8601String(),
                 ]),
-            'backupProfiles' => BackupProfile::query()
-                ->with(['agent:id,uid,name', 'versions', 'sources.exclusions', 'destinations.storageAccount:id,uid,name,account_email', 'schedules'])
+            'backupProfiles' => BackupSchedule::query()
+                ->with(['agent:id,uid,name', 'versions', 'sources.exclusions', 'destinations.storageAccount:id,uid,name,account_email', 'rules'])
                 ->latest('id')
                 ->get()
-                ->map(function (BackupProfile $profile) {
+                ->map(function (BackupSchedule $profile) use ($user) {
                     $latestVersion = $profile->versions->sortByDesc('version')->first();
-                    $schedule = $profile->schedules->first();
+                    $schedule = $profile->rules->first();
 
                     return [
                         'uid' => $profile->uid,
@@ -106,13 +106,13 @@ class ClientAreaController extends Controller
                     ];
                 }),
             'backupRuns' => BackupRun::query()
-                ->with(['backupProfile:id,uid,name', 'agent:id,uid,name', 'artifacts.uploads.storageAccount:id,uid,name,account_email', 'tasks.jobEvents'])
+                ->with(['backupSchedule:id,uid,name', 'agent:id,uid,name', 'artifacts.uploads.storageAccount:id,uid,name,account_email', 'tasks.jobEvents'])
                 ->latest('id')
                 ->limit(30)
                 ->get()
                 ->map(fn (BackupRun $run) => [
                     'uid' => $run->uid,
-                    'profileName' => $run->backupProfile?->name,
+                    'profileName' => $run->backupSchedule?->name,
                     'agentName' => $run->agent?->name,
                     'triggerType' => $run->trigger_type,
                     'status' => $run->status,

@@ -162,5 +162,8 @@
   "Timestamps": "Timestamps",
   "Total Backups": "Total Backups",
   "Size": "Size",
-  "Deleted At": "Deleted At"
+  "Deleted At": "Deleted At",
+  "Active Backup Schedules": "Active Backup Schedules",
+  ":total total schedules": ":total total schedules",
+  "Schedule Details": "Schedule Details"
 }

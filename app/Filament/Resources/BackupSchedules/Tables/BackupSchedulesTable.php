@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\Resources\BackupProfiles\Tables;
+namespace App\Filament\Resources\BackupSchedules\Tables;
 
-use App\Models\BackupProfile;
+use App\Models\BackupSchedule;
 use App\Models\BackupUpload;
 use App\Services\BackupRunOrchestrator;
 use Filament\Actions\Action;
@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Number;
 
-class BackupProfilesTable
+class BackupSchedulesTable
 {
   public static function configure(Table $table): Table
   {
@@ -31,19 +31,19 @@ class BackupProfilesTable
       ->selectRaw('count(*)')
       ->join('backup_artifacts', 'backup_artifacts.id', '=', 'backup_uploads.backup_artifact_id')
       ->join('backup_runs', 'backup_runs.id', '=', 'backup_artifacts.backup_run_id')
-      ->whereColumn('backup_runs.backup_profile_id', 'backup_profiles.id')
+      ->whereColumn('backup_runs.backup_schedule_id', 'backup_schedules.id')
       ->where('backup_uploads.status', 'completed');
 
     $sizeQuery = BackupUpload::query()
       ->selectRaw('coalesce(sum(backup_uploads.uploaded_size), 0)')
       ->join('backup_artifacts', 'backup_artifacts.id', '=', 'backup_uploads.backup_artifact_id')
       ->join('backup_runs', 'backup_runs.id', '=', 'backup_artifacts.backup_run_id')
-      ->whereColumn('backup_runs.backup_profile_id', 'backup_profiles.id')
+      ->whereColumn('backup_runs.backup_schedule_id', 'backup_schedules.id')
       ->where('backup_uploads.status', 'completed');
 
     return $table
       ->modifyQueryUsing(fn (Builder $query): Builder => $query
-        ->select('backup_profiles.*')
+        ->select('backup_schedules.*')
         ->selectSub($countQuery, 'uploaded_backups_count')
         ->selectSub($sizeQuery, 'uploaded_backups_size'))
       ->columns([
@@ -65,7 +65,7 @@ class BackupProfilesTable
           ->toggleable(),
         TextColumn::make('uploaded_backups_count')
           ->label(__('Total Backups'))
-          ->state(function (BackupProfile $record): string {
+          ->state(function (BackupSchedule $record): string {
             $count = (int) $record->getAttribute('uploaded_backups_count');
             $size = (int) $record->getAttribute('uploaded_backups_size');
 
@@ -75,16 +75,16 @@ class BackupProfilesTable
         TextColumn::make('sources_count')
           ->counts('sources')
           ->label(__('Sources'))
-          ->toggleable(isToggledHiddenByDefault: true),
+          ->toggleable(),
         TextColumn::make('destinations_count')
           ->counts('destinations')
           ->label(__('Destinations'))
-          ->toggleable(isToggledHiddenByDefault: true),
+          ->toggleable(),
         TextColumn::make('created_at')
           ->label(__('Created At'))
           ->dateTime()
           ->sinceTooltip()
-          ->toggleable(isToggledHiddenByDefault: true),
+          ->toggleable(),
         TextColumn::make('updated_at')
           ->label(__('Updated At'))
           ->dateTime()
@@ -116,7 +116,7 @@ class BackupProfilesTable
             ->icon(Heroicon::OutlinedPlay)
             ->color('success')
             ->requiresConfirmation()
-            ->action(function (BackupProfile $record): void {
+            ->action(function (BackupSchedule $record): void {
               Gate::authorize('update', $record);
 
               $userId = auth()->id();
@@ -131,10 +131,10 @@ class BackupProfilesTable
           DeleteAction::make(),
           RestoreAction::make(),
           ForceDeleteAction::make()
-            ->before(function (ForceDeleteAction $action, BackupProfile $record): void {
+            ->before(function (ForceDeleteAction $action, BackupSchedule $record): void {
               if ($record->runs()->withTrashed()->exists()) {
                 Notification::make()
-                  ->title('Backup profile deactivated')
+                  ->title('Backup schedule cannot be deleted')
                   ->body("{$record->name} has run history and cannot be permanently deleted.")
                   ->warning()
                   ->send();

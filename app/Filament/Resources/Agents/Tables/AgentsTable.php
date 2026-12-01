@@ -50,8 +50,8 @@ class AgentsTable
           ->label(__('Version'))
           ->placeholder('-')
           ->toggleable(),
-        TextColumn::make('backup_profiles_count')
-          ->counts('backupProfiles')
+        TextColumn::make('backup_schedules_count')
+          ->counts('backupSchedules')
           ->label(__('Schedules'))
           ->toggleable(),
         TextColumn::make('last_seen_at')
@@ -111,10 +111,10 @@ class AgentsTable
             }),
           DeleteAction::make()
             ->before(function (DeleteAction $action, Agent $record): void {
-              if ($record->backupProfiles()->exists() || $record->backupRuns()->exists()) {
+              if ($record->backupSchedules()->exists() || $record->backupRuns()->exists()) {
                 Notification::make()
                   ->title(__('Cannot delete agent'))
-                  ->body(__('This agent is linked to backup profiles or runs.'))
+                  ->body(__('This agent is linked to backup schedules or runs.'))
                   ->danger()
                   ->send();
 
@@ -126,10 +126,10 @@ class AgentsTable
           RestoreAction::make(),
           ForceDeleteAction::make()
             ->before(function (ForceDeleteAction $action, Agent $record): void {
-              if ($record->backupProfiles()->withTrashed()->exists() || $record->backupRuns()->withTrashed()->exists()) {
+              if ($record->backupSchedules()->withTrashed()->exists() || $record->backupRuns()->withTrashed()->exists()) {
                 Notification::make()
                   ->title(__('Cannot delete agent'))
-                  ->body(__('This agent is linked to backup profiles or runs.'))
+                  ->body(__('This agent is linked to backup schedules or runs.'))
                   ->danger()
                   ->send();
 

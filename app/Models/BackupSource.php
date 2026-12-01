@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[ObservedBy([UidObserver::class])]
-#[Fillable(['uid', 'backup_profile_id', 'path', 'is_active'])]
+#[Fillable(['uid', 'backup_schedule_id', 'path', 'is_active'])]
 class BackupSource extends Model
 {
   public $timestamps = false;
@@ -22,10 +22,10 @@ class BackupSource extends Model
     ];
   }
 
-  /** @return BelongsTo<BackupProfile, $this> */
-  public function backupProfile(): BelongsTo
+  /** @return BelongsTo<BackupSchedule, $this> */
+  public function backupSchedule(): BelongsTo
   {
-    return $this->belongsTo(BackupProfile::class);
+    return $this->belongsTo(BackupSchedule::class);
   }
 
   /** @return HasMany<BackupExclusion, $this> */

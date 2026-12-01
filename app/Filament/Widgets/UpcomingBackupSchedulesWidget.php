@@ -2,8 +2,8 @@
 
 namespace App\Filament\Widgets;
 
-use App\Filament\Resources\BackupProfiles\BackupProfileResource;
-use App\Models\BackupSchedule;
+use App\Filament\Resources\BackupSchedules\BackupScheduleResource;
+use App\Models\BackupScheduleRule;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -20,16 +20,16 @@ class UpcomingBackupSchedulesWidget extends TableWidget
     return $table
       ->heading(__('Upcoming Schedules'))
       ->query(
-        BackupSchedule::query()
-          ->with(['backupProfile:id,name'])
+        BackupScheduleRule::query()
+          ->with(['backupSchedule:id,name'])
           ->where('is_enabled', true)
-          ->whereHas('backupProfile', fn ($query) => $query->where('user_id', $userId))
+          ->whereHas('backupSchedule', fn ($query) => $query->where('user_id', $userId))
           ->orderBy('next_run_at')
           ->limit(5),
       )
       ->columns([
-        TextColumn::make('backupProfile.name')
-          ->label(__('Backup Profile'))
+        TextColumn::make('backupSchedule.name')
+          ->label(__('Backup Schedule'))
           ->limit(24),
         TextColumn::make('schedule_type')
           ->label(__('Schedule Type'))
@@ -45,8 +45,8 @@ class UpcomingBackupSchedulesWidget extends TableWidget
       ->emptyStateHeading(__('No Data'))
       ->emptyStateDescription(__('No upcoming backup schedules configured.'))
       ->emptyStateIcon(Heroicon::OutlinedCalendarDays)
-      ->recordUrl(fn (BackupSchedule $record): ?string => $record->backupProfile
-        ? BackupProfileResource::getUrl('edit', ['record' => $record->backupProfile])
+      ->recordUrl(fn (BackupScheduleRule $record): ?string => $record->backupSchedule
+        ? BackupScheduleResource::getUrl('edit', ['record' => $record->backupSchedule])
         : null);
   }
 }

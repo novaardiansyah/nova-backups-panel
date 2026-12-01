@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[ObservedBy([UidObserver::class])]
-#[Fillable(['uid', 'backup_profile_id', 'version', 'archive_format', 'compression_level', 'keep_local_default', 'configuration'])]
-class BackupProfileVersion extends Model
+#[Fillable(['uid', 'backup_schedule_id', 'version', 'archive_format', 'compression_level', 'keep_local_default', 'configuration'])]
+class BackupScheduleVersion extends Model
 {
   public const ?string UPDATED_AT = null;
 
@@ -26,15 +26,15 @@ class BackupProfileVersion extends Model
     ];
   }
 
-  /** @return BelongsTo<BackupProfile, $this> */
-  public function backupProfile(): BelongsTo
+  /** @return BelongsTo<BackupSchedule, $this> */
+  public function backupSchedule(): BelongsTo
   {
-    return $this->belongsTo(BackupProfile::class);
+    return $this->belongsTo(BackupSchedule::class);
   }
 
   /** @return HasMany<BackupRun, $this> */
   public function runs(): HasMany
   {
-    return $this->hasMany(BackupRun::class, 'profile_version_id');
+    return $this->hasMany(BackupRun::class, 'schedule_version_id');
   }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\BackupSchedule;
+use App\Models\BackupScheduleRule;
 use App\Services\BackupRunOrchestrator;
 use Cron\CronExpression;
 use Illuminate\Console\Command;
@@ -16,31 +16,31 @@ class DispatchScheduledBackupsCommand extends Command
 
   public function handle(BackupRunOrchestrator $orchestrator): int
   {
-    $dueSchedules = BackupSchedule::query()
+    $dueRules = BackupScheduleRule::query()
       ->where('is_enabled', true)
       ->where(function ($query): void {
         $query->whereNull('next_run_at')->orWhere('next_run_at', '<=', now());
       })
-      ->with('backupProfile')
+      ->with('backupSchedule')
       ->get();
 
     $dispatched = 0;
 
-    foreach ($dueSchedules as $schedule) {
-      $profile = $schedule->backupProfile;
-      if ($profile === null || ! $profile->is_active) {
+    foreach ($dueRules as $rule) {
+      $schedule = $rule->backupSchedule;
+      if ($schedule === null || ! $schedule->is_active) {
         continue;
       }
 
       try {
-        if ($schedule->next_run_at !== null && $schedule->next_run_at->lte(now())) {
-          $orchestrator->dispatch($profile, 'scheduled');
+        if ($rule->next_run_at !== null && $rule->next_run_at->lte(now())) {
+          $orchestrator->dispatch($schedule, 'scheduled');
           $dispatched++;
         }
 
-        $cron = new CronExpression($schedule->cron_expression);
-        $nextRun = $cron->getNextRunDate('now', 0, false, $schedule->timezone ?: 'UTC');
-        $schedule->update(['next_run_at' => $nextRun]);
+        $cron = new CronExpression($rule->cron_expression);
+        $nextRun = $cron->getNextRunDate('now', 0, false, $rule->timezone ?: 'UTC');
+        $rule->update(['next_run_at' => $nextRun]);
       } catch (Throwable $e) {
         report($e);
       }

@@ -55,13 +55,13 @@ class BackupRunsChartWidget extends ChartWidget
     $labels = $days->map(fn (string $date): string => Carbon::parse($date)->format('M j'))->all();
 
     $completed = $days->map(fn (string $date): int => BackupRun::query()
-      ->whereHas('backupProfile', fn ($q) => $q->where('user_id', $userId))
+      ->whereHas('backupSchedule', fn ($q) => $q->where('user_id', $userId))
       ->whereDate('started_at', $date)
       ->where('status', 'completed')
       ->count())->all();
 
     $failed = $days->map(fn (string $date): int => BackupRun::query()
-      ->whereHas('backupProfile', fn ($q) => $q->where('user_id', $userId))
+      ->whereHas('backupSchedule', fn ($q) => $q->where('user_id', $userId))
       ->whereDate('started_at', $date)
       ->where('status', 'failed')
       ->count())->all();

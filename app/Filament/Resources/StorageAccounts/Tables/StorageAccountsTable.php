@@ -86,10 +86,10 @@ class StorageAccountsTable
             }),
           DeleteAction::make()
             ->before(function (DeleteAction $action, StorageAccount $record): void {
-              if ($record->profileDestinations()->exists() || $record->runDestinations()->exists() || $record->uploads()->exists()) {
+              if ($record->scheduleDestinations()->exists() || $record->runDestinations()->exists() || $record->uploads()->exists()) {
                 Notification::make()
                   ->title(__('Cannot delete storage account'))
-                  ->body(__('This storage account is used by backup profiles or runs.'))
+                  ->body(__('This storage account is used by backup schedules or runs.'))
                   ->danger()
                   ->send();
 
@@ -101,10 +101,10 @@ class StorageAccountsTable
           RestoreAction::make(),
           ForceDeleteAction::make()
             ->before(function (ForceDeleteAction $action, StorageAccount $record): void {
-              if ($record->profileDestinations()->exists() || $record->runDestinations()->exists() || $record->uploads()->exists()) {
+              if ($record->scheduleDestinations()->exists() || $record->runDestinations()->exists() || $record->uploads()->exists()) {
                 Notification::make()
                   ->title(__('Cannot delete storage account'))
-                  ->body(__('This storage account is used by backup profiles or runs.'))
+                  ->body(__('This storage account is used by backup schedules or runs.'))
                   ->danger()
                   ->send();
 

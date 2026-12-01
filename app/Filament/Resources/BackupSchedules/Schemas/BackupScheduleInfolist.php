@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Filament\Resources\BackupProfiles\Schemas;
+namespace App\Filament\Resources\BackupSchedules\Schemas;
 
-use App\Models\BackupProfile;
 use App\Models\BackupSchedule;
+use App\Models\BackupScheduleRule;
 use App\Models\BackupUpload;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -12,14 +12,14 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Number;
 
-class BackupProfileInfolist
+class BackupScheduleInfolist
 {
   public static function configure(Schema $schema): Schema
   {
     return $schema
       ->components([
-        Section::make(__('Profile Details'))
-          ->columns(3)
+        Section::make(__('Schedule Details'))
+          ->columns(2)
           ->schema([
             TextEntry::make('uid')
               ->label('UID')
@@ -36,11 +36,11 @@ class BackupProfileInfolist
               ->boolean(),
             TextEntry::make('total_backups')
               ->label(__('Total Backups'))
-              ->state(function (BackupProfile $record): string {
+              ->state(function (BackupSchedule $record): string {
                 $stats = BackupUpload::query()
                   ->join('backup_artifacts', 'backup_artifacts.id', '=', 'backup_uploads.backup_artifact_id')
                   ->join('backup_runs', 'backup_runs.id', '=', 'backup_artifacts.backup_run_id')
-                  ->where('backup_runs.backup_profile_id', $record->id)
+                  ->where('backup_runs.backup_schedule_id', $record->id)
                   ->where('backup_uploads.status', 'completed')
                   ->selectRaw('count(*) as total_count, coalesce(sum(backup_uploads.uploaded_size), 0) as total_size')
                   ->first();
@@ -57,7 +57,7 @@ class BackupProfileInfolist
           ]),
         Section::make(__('Schedules'))
           ->schema([
-            RepeatableEntry::make('schedules')
+            RepeatableEntry::make('rules')
               ->hiddenLabel()
               ->columns(3)
               ->schema([
@@ -67,7 +67,7 @@ class BackupProfileInfolist
                   ->formatStateUsing(fn (string $state): string => ucfirst($state)),
                 TextEntry::make('cron_expression')
                   ->label(__('Schedule'))
-                  ->formatStateUsing(fn (string $state, BackupSchedule $record): string => self::formatSchedule($record)),
+                  ->formatStateUsing(fn (string $state, BackupScheduleRule $record): string => self::formatRule($record)),
                 TextEntry::make('next_run_at')
                   ->label(__('Next Run'))
                   ->dateTime()
@@ -120,9 +120,9 @@ class BackupProfileInfolist
       ->columns(1);
   }
 
-  private static function formatSchedule(BackupSchedule $schedule): string
+  private static function formatRule(BackupScheduleRule $rule): string
   {
-    $parts = preg_split('/\s+/', trim((string) $schedule->cron_expression)) ?: [];
+    $parts = preg_split('/\s+/', trim((string) $rule->cron_expression)) ?: [];
     $minPart = $parts[0] ?? '0';
     $hourPart = $parts[1] ?? '9';
     $domPart = $parts[2] ?? '1';
@@ -134,19 +134,19 @@ class BackupProfileInfolist
       is_numeric($minPart) ? max(0, min(59, (int) $minPart)) : 0,
     );
 
-    if ($schedule->schedule_type === 'minutes') {
+    if ($rule->schedule_type === 'minutes') {
       $mins = preg_match('/^\*\/(\d+)$/', $minPart, $m) === 1 ? (int) $m[1] : 5;
 
       return __('Every :count minutes', ['count' => $mins]);
     }
 
-    if ($schedule->schedule_type === 'hourly') {
+    if ($rule->schedule_type === 'hourly') {
       $hours = preg_match('/^\*\/(\d+)$/', $hourPart, $m) === 1 ? (int) $m[1] : 1;
 
       return $hours === 1 ? __('Every hour') : __('Every :count hours', ['count' => $hours]);
     }
 
-    if ($schedule->schedule_type === 'weekly') {
+    if ($rule->schedule_type === 'weekly') {
       $days = [
         0 => __('Sunday'),
         1 => __('Monday'),
@@ -161,7 +161,7 @@ class BackupProfileInfolist
       return "{$day} {$time}";
     }
 
-    if ($schedule->schedule_type === 'monthly') {
+    if ($rule->schedule_type === 'monthly') {
       $dom = is_numeric($domPart) ? max(1, min(31, (int) $domPart)) : 1;
 
       return Number::ordinal($dom) . " {$time}";

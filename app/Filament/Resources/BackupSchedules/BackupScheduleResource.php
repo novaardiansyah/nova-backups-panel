@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Filament\Resources\BackupProfiles;
+namespace App\Filament\Resources\BackupSchedules;
 
 use App\Enums\NavigationGroup;
-use App\Filament\Resources\BackupProfiles\Pages\CreateBackupProfile;
-use App\Filament\Resources\BackupProfiles\Pages\EditBackupProfile;
-use App\Filament\Resources\BackupProfiles\Pages\ListBackupProfiles;
-use App\Filament\Resources\BackupProfiles\Schemas\BackupProfileForm;
-use App\Filament\Resources\BackupProfiles\Schemas\BackupProfileInfolist;
-use App\Filament\Resources\BackupProfiles\Tables\BackupProfilesTable;
-use App\Models\BackupProfile;
+use App\Filament\Resources\BackupSchedules\Pages\CreateBackupSchedule;
+use App\Filament\Resources\BackupSchedules\Pages\EditBackupSchedule;
+use App\Filament\Resources\BackupSchedules\Pages\ListBackupSchedules;
+use App\Filament\Resources\BackupSchedules\Schemas\BackupScheduleForm;
+use App\Filament\Resources\BackupSchedules\Schemas\BackupScheduleInfolist;
+use App\Filament\Resources\BackupSchedules\Tables\BackupSchedulesTable;
+use App\Models\BackupSchedule;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -20,9 +20,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
 
-class BackupProfileResource extends Resource
+class BackupScheduleResource extends Resource
 {
-  protected static ?string $model = BackupProfile::class;
+  protected static ?string $model = BackupSchedule::class;
 
   protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
@@ -54,25 +54,25 @@ class BackupProfileResource extends Resource
 
   public static function form(Schema $schema): Schema
   {
-    return BackupProfileForm::configure($schema);
+    return BackupScheduleForm::configure($schema);
   }
 
   public static function infolist(Schema $schema): Schema
   {
-    return BackupProfileInfolist::configure($schema);
+    return BackupScheduleInfolist::configure($schema);
   }
 
   public static function table(Table $table): Table
   {
-    return BackupProfilesTable::configure($table);
+    return BackupSchedulesTable::configure($table);
   }
 
   public static function getPages(): array
   {
     return [
-      'index' => ListBackupProfiles::route('/'),
-      'create' => CreateBackupProfile::route('/create'),
-      'edit' => EditBackupProfile::route('/{record}/edit'),
+      'index' => ListBackupSchedules::route('/'),
+      'create' => CreateBackupSchedule::route('/create'),
+      'edit' => EditBackupSchedule::route('/{record}/edit'),
     ];
   }
 }

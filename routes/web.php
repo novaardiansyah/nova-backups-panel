@@ -2,8 +2,8 @@
 
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\BackupProfileController;
 use App\Http\Controllers\BackupRunController;
+use App\Http\Controllers\BackupScheduleController;
 use App\Http\Controllers\ClientAreaController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\SeoController;
@@ -64,10 +64,10 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::put('/client/agents/{agent:uid}', [AgentController::class, 'update'])->name('client.agents.update');
     Route::post('/client/agents/{agent:uid}/rotate-token', [AgentController::class, 'rotateToken'])->name('client.agents.rotate-token');
     Route::delete('/client/agents/{agent:uid}', [AgentController::class, 'destroy'])->name('client.agents.destroy');
-    Route::post('/client/backup-profiles', [BackupProfileController::class, 'store'])->name('client.backup-profiles.store');
-    Route::put('/client/backup-profiles/{backupProfile:uid}', [BackupProfileController::class, 'update'])->name('client.backup-profiles.update');
-    Route::delete('/client/backup-profiles/{backupProfile:uid}', [BackupProfileController::class, 'destroy'])->name('client.backup-profiles.destroy');
-    Route::post('/client/backup-profiles/{backupProfile:uid}/run', [BackupRunController::class, 'store'])->name('client.backup-profiles.run');
+    Route::post('/client/backup-schedules', [BackupScheduleController::class, 'store'])->name('client.backup-schedules.store');
+    Route::put('/client/backup-schedules/{backupSchedule:uid}', [BackupScheduleController::class, 'update'])->name('client.backup-schedules.update');
+    Route::delete('/client/backup-schedules/{backupSchedule:uid}', [BackupScheduleController::class, 'destroy'])->name('client.backup-schedules.destroy');
+    Route::post('/client/backup-schedules/{backupSchedule:uid}/run', [BackupRunController::class, 'store'])->name('client.backup-schedules.run');
     Route::post('/client/backup-runs/{backupRun:uid}/retry', [BackupRunController::class, 'retry'])->name('client.backup-runs.retry');
     Route::post('/onboarding', [ClientAreaController::class, 'completeOnboarding'])->name('onboarding.store');
     Route::post('/onboarding/skip', [ClientAreaController::class, 'skipOnboarding'])->name('onboarding.skip');

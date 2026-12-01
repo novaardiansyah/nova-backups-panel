@@ -74,8 +74,8 @@ class AgentController extends Controller
   {
     Gate::authorize('delete', $agent);
 
-    if ($agent->backupProfiles()->exists() || $agent->backupRuns()->exists()) {
-      return back()->withErrors(['agent' => 'Cannot delete an agent that is linked to backup profiles or runs.']);
+    if ($agent->backupSchedules()->exists() || $agent->backupRuns()->exists()) {
+      return back()->withErrors(['agent' => 'Cannot delete an agent that is linked to backup schedules or runs.']);
     }
 
     $name = $agent->name;

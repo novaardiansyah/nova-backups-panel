@@ -3,8 +3,8 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Agent;
-use App\Models\BackupProfile;
 use App\Models\BackupRun;
+use App\Models\BackupSchedule;
 use App\Models\StorageAccount;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
@@ -17,23 +17,23 @@ class BackupStatsOverview extends StatsOverviewWidget
     $userId = auth()->id();
     $onlineAgents = Agent::query()->where('user_id', $userId)->where('status', 'online')->count();
     $totalAgents = Agent::query()->where('user_id', $userId)->count();
-    $activeProfiles = BackupProfile::query()->where('user_id', $userId)->where('is_active', true)->count();
-    $totalProfiles = BackupProfile::query()->where('user_id', $userId)->count();
+    $activeSchedules = BackupSchedule::query()->where('user_id', $userId)->where('is_active', true)->count();
+    $totalSchedules = BackupSchedule::query()->where('user_id', $userId)->count();
     $storageAccounts = StorageAccount::query()->where('user_id', $userId)->count();
 
     $recentRuns = BackupRun::query()
-      ->whereHas('backupProfile', fn ($query) => $query->where('user_id', $userId))
+      ->whereHas('backupSchedule', fn ($query) => $query->where('user_id', $userId))
       ->where('started_at', '>=', now()->subDays(7))
       ->count();
 
     $completedRuns = BackupRun::query()
-      ->whereHas('backupProfile', fn ($query) => $query->where('user_id', $userId))
+      ->whereHas('backupSchedule', fn ($query) => $query->where('user_id', $userId))
       ->where('started_at', '>=', now()->subDays(7))
       ->where('status', 'completed')
       ->count();
 
     $failedRuns = BackupRun::query()
-      ->whereHas('backupProfile', fn ($query) => $query->where('user_id', $userId))
+      ->whereHas('backupSchedule', fn ($query) => $query->where('user_id', $userId))
       ->where('status', 'failed')
       ->count();
 
@@ -44,8 +44,8 @@ class BackupStatsOverview extends StatsOverviewWidget
         ->description(__(':count online', ['count' => $onlineAgents]))
         ->descriptionIcon(Heroicon::OutlinedServerStack)
         ->descriptionColor($onlineAgents > 0 ? 'success' : 'gray'),
-      Stat::make(__('Active Backup Profiles'), (string) $activeProfiles)
-        ->description(__(':total total profiles', ['total' => $totalProfiles]))
+      Stat::make(__('Active Backup Schedules'), (string) $activeSchedules)
+        ->description(__(':total total schedules', ['total' => $totalSchedules]))
         ->descriptionIcon(Heroicon::OutlinedArchiveBox)
         ->descriptionColor('primary'),
       Stat::make(__('Storage Accounts'), (string) $storageAccounts)
