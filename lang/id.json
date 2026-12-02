@@ -190,5 +190,8 @@
   "File Name": "Nama Berkas",
   "Backup At": "Dicadangkan Pada",
   "Cancel": "Batalkan",
-  "Backup run cancelled": "Eksekusi cadangan dibatalkan"
+  "Backup run cancelled": "Eksekusi cadangan dibatalkan",
+  "Google Drive URL": "URL Google Drive",
+  "Uploads": "Unggahan",
+  "Format: {filename}-Ymd-His.rar": "Format: {filename}-Ymd-His.rar"
 }

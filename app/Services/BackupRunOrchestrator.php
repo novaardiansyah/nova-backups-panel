@@ -40,6 +40,7 @@ class BackupRunOrchestrator
           'backup_run_id' => $run->id,
           'storage_account_id' => $destination->storage_account_id,
           'remote_folder_id' => $destination->remote_folder_id,
+          'filename' => $destination->filename,
           'is_required' => $destination->is_required,
         ]);
       }

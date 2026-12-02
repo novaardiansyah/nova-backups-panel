@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[ObservedBy([UidObserver::class])]
-#[Fillable(['uid', 'backup_artifact_id', 'storage_account_id', 'status', 'remote_file_id', 'remote_filename', 'uploaded_size', 'uploaded_at', 'error_message'])]
+#[Fillable(['uid', 'backup_artifact_id', 'storage_account_id', 'status', 'remote_file_id', 'remote_file_url', 'remote_filename', 'uploaded_size', 'uploaded_at', 'error_message'])]
 class BackupUpload extends Model
 {
   public $timestamps = false;

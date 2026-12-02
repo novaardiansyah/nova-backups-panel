@@ -190,5 +190,8 @@
   "File Name": "File Name",
   "Backup At": "Backup At",
   "Cancel": "Cancel",
-  "Backup run cancelled": "Backup run cancelled"
+  "Backup run cancelled": "Backup run cancelled",
+  "Google Drive URL": "Google Drive URL",
+  "Uploads": "Uploads",
+  "Format: {filename}-Ymd-His.rar": "Format: {filename}-Ymd-His.rar"
 }

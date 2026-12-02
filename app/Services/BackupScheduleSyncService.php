@@ -86,10 +86,13 @@ class BackupScheduleSyncService
         continue;
       }
 
+      $filename = trim((string) ($destData['filename'] ?? ''));
+
       BackupScheduleDestination::create([
         'backup_schedule_id' => $schedule->id,
         'storage_account_id' => (int) $destData['storage_account_id'],
         'remote_folder_id' => trim((string) ($destData['remote_folder_id'] ?? '')),
+        'filename' => $filename !== '' ? $filename : null,
         'is_required' => (bool) ($destData['is_required'] ?? true),
       ]);
     }

@@ -65,6 +65,24 @@ class BackupRunInfolist
                   ->label(__('SHA-256'))
                   ->copyable()
 				  ->columnSpanFull(),
+                RepeatableEntry::make('uploads')
+                  ->label(__('Uploads'))
+                  ->columnSpanFull()
+                  ->columns(3)
+                  ->schema([
+                    TextEntry::make('storageAccount.name')
+                      ->label(__('Storage Account')),
+                    TextEntry::make('status')
+                      ->label(__('Status'))
+                      ->badge()
+                      ->color(fn (string $state): string => $state === 'completed' ? 'success' : 'danger'),
+                    TextEntry::make('remote_file_url')
+                      ->label(__('Google Drive URL'))
+                      ->url(fn (?string $state): ?string => $state)
+                      ->openUrlInNewTab()
+                      ->copyable()
+                      ->placeholder('-'),
+                  ]),
               ]),
           ]),
       ])

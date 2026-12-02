@@ -41,6 +41,7 @@ class EditBackupSchedule extends EditRecord
     $data['destinations'] = $schedule->destinations->map(fn ($dest) => [
       'storage_account_id' => $dest->storage_account_id,
       'remote_folder_id' => $dest->remote_folder_id,
+      'filename' => $dest->filename,
       'is_required' => $dest->is_required,
     ])->values()->all();
 

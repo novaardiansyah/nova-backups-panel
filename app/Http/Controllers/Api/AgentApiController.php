@@ -138,6 +138,7 @@ class AgentApiController extends Controller
 					'provider' => $account->provider,
 					'account_email' => $account->account_email,
 					'remote_folder_id' => $dest->remote_folder_id,
+					'filename' => $dest->filename,
 					'is_required' => $dest->is_required,
 					'access_token' => $accessToken,
 				];
@@ -253,6 +254,7 @@ class AgentApiController extends Controller
 			'uploads.*.storage_account_uid' => ['required', 'string'],
 			'uploads.*.status' => ['required', 'string', 'in:completed,failed'],
 			'uploads.*.remote_file_id' => ['nullable', 'string', 'max:255'],
+			'uploads.*.remote_file_url' => ['nullable', 'string', 'max:1000'],
 			'uploads.*.remote_filename' => ['nullable', 'string', 'max:255'],
 			'uploads.*.uploaded_size' => ['nullable', 'integer', 'min:0'],
 			'uploads.*.error_message' => ['nullable', 'string'],
@@ -278,11 +280,18 @@ class AgentApiController extends Controller
 					continue;
 				}
 
+				$remoteFileId = $uploadData['remote_file_id'] ?? null;
+				$remoteFileUrl = $uploadData['remote_file_url'] ?? null;
+				if (($remoteFileUrl === null || $remoteFileUrl === '') && is_string($remoteFileId) && $remoteFileId !== '') {
+					$remoteFileUrl = "https://drive.google.com/file/d/{$remoteFileId}/view";
+				}
+
 				BackupUpload::create([
 					'backup_artifact_id' => $artifact->id,
 					'storage_account_id' => $account->id,
 					'status' => $uploadData['status'],
-					'remote_file_id' => $uploadData['remote_file_id'] ?? null,
+					'remote_file_id' => $remoteFileId,
+					'remote_file_url' => $remoteFileUrl,
 					'remote_filename' => $uploadData['remote_filename'] ?? $artifactData['filename'],
 					'uploaded_size' => $uploadData['uploaded_size'] ?? $artifactData['file_size'],
 					'uploaded_at' => $uploadData['status'] === 'completed' ? now() : null,

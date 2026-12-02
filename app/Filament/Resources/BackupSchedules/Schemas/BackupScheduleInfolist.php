@@ -112,13 +112,16 @@ class BackupScheduleInfolist
           ->schema([
             RepeatableEntry::make('destinations')
               ->hiddenLabel()
-              ->columns(2)
+              ->columns(3)
               ->schema([
                 TextEntry::make('storageAccount.name')
                   ->label(__('Storage Account')),
                 TextEntry::make('remote_folder_id')
                   ->label(__('Google Drive Path'))
                   ->placeholder('/'),
+                TextEntry::make('filename')
+                  ->label(__('Filename'))
+                  ->placeholder('-'),
               ]),
           ]),
         Section::make(__('Timestamps'))

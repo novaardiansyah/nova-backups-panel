@@ -192,7 +192,7 @@ class BackupScheduleForm
                 Repeater::make('destinations')
                   ->hiddenLabel()
                   ->defaultItems(0)
-                  ->columns(2)
+                  ->columns(3)
                   ->schema([
                     Select::make('storage_account_id')
                       ->label(__('Storage Account'))
@@ -203,6 +203,11 @@ class BackupScheduleForm
                       ->label(__('Google Drive Path'))
                       ->placeholder('/Backups')
                       ->maxLength(255),
+                    TextInput::make('filename')
+                      ->label(__('Filename'))
+                      ->placeholder('my-backup')
+                      ->helperText(__('Format: {filename}-Ymd-His.rar'))
+                      ->maxLength(150),
                   ]),
               ]),
           ]),
