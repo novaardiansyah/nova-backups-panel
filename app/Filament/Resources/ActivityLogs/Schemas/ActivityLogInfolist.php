@@ -17,7 +17,7 @@ class ActivityLogInfolist
       ->components([
         Section::make(__('General information'))
           ->columnSpanFull()
-          ->columns(3)
+          ->columns(2)
           ->schema([
             TextEntry::make('causer.name')
               ->label(__('Causer'))
@@ -31,15 +31,14 @@ class ActivityLogInfolist
 
                 return Str::of($state)->afterLast('\\')->headline() . ' # ' . $record->subject_id;
               }),
-            TextEntry::make('created_at')
-              ->label(__('Created At'))
-              ->dateTime()
-              ->sinceTooltip(),
-            TextEntry::make('updated_at')
-              ->label(__('Updated At'))
-              ->dateTime()
-              ->sinceTooltip()
-              ->placeholder('-'),
+            TextEntry::make('description')
+              ->label(__('Description'))
+              ->columnSpanFull(),
+          ]),
+        Section::make(__('Status'))
+          ->columnSpanFull()
+          ->columns(2)
+          ->schema([
             TextEntry::make('log_name')
               ->label(__('Group'))
               ->badge()
@@ -48,13 +47,10 @@ class ActivityLogInfolist
               ->label(__('Event'))
               ->badge()
               ->color(fn (?string $state): string => ActivityLog::getEventColor($state)),
-            TextEntry::make('description')
-              ->label(__('Description'))
-              ->columnSpanFull(),
           ]),
         Section::make(__('Client information'))
           ->columnSpanFull()
-          ->columns(2)
+          ->columns(1)
           ->visible(fn (ActivityLog $record): bool => (bool) $record->ip_address)
           ->schema([
             TextEntry::make('ip_address')
@@ -72,6 +68,20 @@ class ActivityLogInfolist
             KeyValueEntry::make('prev_properties_str')
               ->label(__('Previous properties'))
               ->hidden(fn (mixed $state): bool => ! $state),
+          ]),
+        Section::make(__('Timestamps'))
+          ->columnSpanFull()
+          ->columns(2)
+          ->schema([
+            TextEntry::make('created_at')
+              ->label(__('Created At'))
+              ->dateTime()
+              ->sinceTooltip(),
+            TextEntry::make('updated_at')
+              ->label(__('Updated At'))
+              ->dateTime()
+              ->sinceTooltip()
+              ->placeholder('-'),
           ]),
       ]);
   }

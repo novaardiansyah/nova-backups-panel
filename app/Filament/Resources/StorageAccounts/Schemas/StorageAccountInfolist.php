@@ -23,14 +23,19 @@ class StorageAccountInfolist
             TextEntry::make('name')
               ->label(__('Name')),
             TextEntry::make('account_email')
-              ->label(__('Email')),
+              ->label(__('Email'))
+              ->columnSpanFull(),
+          ]),
+        Section::make(__('Status'))
+          ->columns(1)
+          ->schema([
             TextEntry::make('status')
               ->label(__('Status'))
               ->badge()
               ->color(fn (string $state): string => $state === 'connected' ? 'success' : 'warning'),
           ]),
         Section::make(__('Timestamps'))
-          ->columns(2)
+          ->columns(3)
           ->schema([
             TextEntry::make('created_at')
               ->label(__('Created At'))
@@ -42,6 +47,11 @@ class StorageAccountInfolist
               ->dateTime()
               ->sinceTooltip()
               ->placeholder('-'),
+            TextEntry::make('deleted_at')
+              ->label(__('Deleted At'))
+              ->dateTime()
+              ->sinceTooltip()
+              ->placeholder(__('Active')),
           ]),
       ])
       ->columns(1);

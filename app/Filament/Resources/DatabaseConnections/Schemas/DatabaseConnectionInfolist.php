@@ -22,10 +22,6 @@ class DatabaseConnectionInfolist
               ->color('info'),
             TextEntry::make('name')
               ->label(__('Name')),
-            TextEntry::make('driver')
-              ->label(__('Driver'))
-              ->badge()
-              ->color(fn (string $state): string => $state === 'sqlserver' ? 'warning' : 'info'),
             TextEntry::make('host')
               ->label(__('Host / Container Service')),
             TextEntry::make('port')
@@ -37,7 +33,16 @@ class DatabaseConnectionInfolist
               ->label(__('Username')),
             TextEntry::make('mssql_backup_path')
               ->label(__('SQL Server Backup Path'))
-              ->placeholder('-'),
+              ->placeholder('-')
+              ->columnSpanFull(),
+          ]),
+        Section::make(__('Status'))
+          ->columns(1)
+          ->schema([
+            TextEntry::make('driver')
+              ->label(__('Driver'))
+              ->badge()
+              ->color(fn (string $state): string => $state === 'sqlserver' ? 'warning' : 'info'),
           ]),
         Section::make(__('Timestamps'))
           ->columns(3)

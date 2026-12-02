@@ -196,5 +196,6 @@
   "Format: {filename}-Ymd-His.rar": "Format: {filename}-Ymd-His.rar",
   "Backup Overview": "Ringkasan Cadangan",
   "Status Artifact": "Status Artefak",
-  "File Details": "Detail Berkas"
+  "File Details": "Detail Berkas",
+  "Details": "Detail"
 }

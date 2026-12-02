@@ -15,12 +15,19 @@ class BackupRunInfolist
     return $schema
       ->components([
         Section::make(__('Run Overview'))
-          ->columns(3)
+          ->columns(2)
           ->schema([
             TextEntry::make('backupSchedule.name')
               ->label(__('Backup Schedule')),
             TextEntry::make('agent.name')
               ->label(__('Agent')),
+          ]),
+        Section::make(__('Status'))
+          ->columns(2)
+          ->schema([
+            TextEntry::make('trigger_type')
+              ->label(__('Trigger'))
+              ->badge(),
             TextEntry::make('status')
               ->label(__('Status'))
               ->badge()
@@ -30,45 +37,36 @@ class BackupRunInfolist
                 'running' => 'info',
                 default => 'warning',
               }),
-            TextEntry::make('trigger_type')
-              ->label(__('Trigger'))
-              ->badge(),
-            TextEntry::make('started_at')
-              ->label(__('Started At'))
-              ->dateTime()
-              ->sinceTooltip()
-              ->placeholder('-'),
-            TextEntry::make('completed_at')
-              ->label(__('Completed At'))
-              ->dateTime()
-              ->sinceTooltip()
-              ->placeholder('-'),
+          ]),
+        Section::make(__('Details'))
+          ->columns(1)
+          ->schema([
             TextEntry::make('error_message')
               ->label(__('Error Message'))
-              ->columnSpanFull()
               ->placeholder(__('None')),
           ]),
         Section::make(__('Artifacts & Uploads'))
           ->schema([
             RepeatableEntry::make('artifacts')
-              ->columns(3)
+              ->columns(2)
               ->schema([
                 TextEntry::make('filename')
-                  ->label(__('Filename')),
-                TextEntry::make('file_size')
-                  ->label(__('Size'))
-                  ->formatStateUsing(fn (mixed $state): string => Number::fileSize(is_numeric($state) ? (int) $state : 0, precision: 2)),
-				TextEntry::make('local_status')
-                  ->label(__('Local Status'))
-                  ->badge(),
+                  ->label(__('Filename'))
+                  ->columnSpanFull(),
                 TextEntry::make('checksum_sha256')
                   ->label(__('SHA-256'))
                   ->copyable()
-				  ->columnSpanFull(),
+                  ->columnSpanFull(),
+                TextEntry::make('file_size')
+                  ->label(__('Size'))
+                  ->formatStateUsing(fn (mixed $state): string => Number::fileSize(is_numeric($state) ? (int) $state : 0, precision: 2)),
+                TextEntry::make('local_status')
+                  ->label(__('Local Status'))
+                  ->badge(),
                 RepeatableEntry::make('uploads')
                   ->label(__('Uploads'))
                   ->columnSpanFull()
-                  ->columns(3)
+                  ->columns(2)
                   ->schema([
                     TextEntry::make('storageAccount.name')
                       ->label(__('Storage Account')),
@@ -81,11 +79,36 @@ class BackupRunInfolist
                       ->url(fn (?string $state): ?string => $state)
                       ->openUrlInNewTab()
                       ->copyable()
-                      ->placeholder('-'),
+                      ->placeholder('-')
+                      ->columnSpanFull(),
                   ]),
               ]),
           ]),
+        Section::make(__('Timestamps'))
+          ->columns(4)
+          ->schema([
+            TextEntry::make('started_at')
+              ->label(__('Started At'))
+              ->dateTime()
+              ->sinceTooltip()
+              ->placeholder('-'),
+            TextEntry::make('completed_at')
+              ->label(__('Completed At'))
+              ->dateTime()
+              ->sinceTooltip()
+              ->placeholder('-'),
+            TextEntry::make('created_at')
+              ->label(__('Created At'))
+              ->dateTime()
+              ->sinceTooltip()
+              ->placeholder('-'),
+            TextEntry::make('updated_at')
+              ->label(__('Updated At'))
+              ->dateTime()
+              ->sinceTooltip()
+              ->placeholder('-'),
+          ]),
       ])
-	  ->columns(1);
+      ->columns(1);
   }
 }

@@ -196,5 +196,6 @@
   "Format: {filename}-Ymd-His.rar": "Format: {filename}-Ymd-His.rar",
   "Backup Overview": "Backup Overview",
   "Status Artifact": "Status Artifact",
-  "File Details": "File Details"
+  "File Details": "File Details",
+  "Details": "Details"
 }

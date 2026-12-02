@@ -31,13 +31,6 @@ class BackupScheduleInfolist
             TextEntry::make('agent.name')
               ->label(__('Agent'))
               ->placeholder('-'),
-            TextEntry::make('source_type')
-              ->label(__('Backup Type'))
-              ->badge()
-              ->formatStateUsing(fn (string $state): string => $state === 'database' ? __('Database') : __('Files')),
-            IconEntry::make('is_active')
-              ->label(__('Active'))
-              ->boolean(),
             TextEntry::make('total_backups')
               ->label(__('Total Backups'))
               ->state(function (BackupSchedule $record): string {
@@ -58,6 +51,17 @@ class BackupScheduleInfolist
               ->label(__('Description'))
               ->placeholder('-')
               ->columnSpanFull(),
+          ]),
+        Section::make(__('Status'))
+          ->columns(2)
+          ->schema([
+            TextEntry::make('source_type')
+              ->label(__('Backup Type'))
+              ->badge()
+              ->formatStateUsing(fn (string $state): string => $state === 'database' ? __('Database') : __('Files')),
+            IconEntry::make('is_active')
+              ->label(__('Active'))
+              ->boolean(),
           ]),
         Section::make(__('Schedules'))
           ->schema([
@@ -125,7 +129,7 @@ class BackupScheduleInfolist
               ]),
           ]),
         Section::make(__('Timestamps'))
-          ->columns(2)
+          ->columns(3)
           ->schema([
             TextEntry::make('created_at')
               ->label(__('Created At'))
@@ -137,6 +141,11 @@ class BackupScheduleInfolist
               ->dateTime()
               ->sinceTooltip()
               ->placeholder('-'),
+            TextEntry::make('deleted_at')
+              ->label(__('Deleted At'))
+              ->dateTime()
+              ->sinceTooltip()
+              ->placeholder(__('Active')),
           ]),
       ])
       ->columns(1);
