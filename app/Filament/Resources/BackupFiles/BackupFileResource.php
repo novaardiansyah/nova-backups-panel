@@ -4,8 +4,8 @@ namespace App\Filament\Resources\BackupFiles;
 
 use App\Enums\NavigationGroup;
 use App\Filament\Resources\BackupFiles\Pages\ListBackupFiles;
+use App\Filament\Resources\BackupFiles\Schemas\BackupFileInfolist;
 use App\Filament\Resources\BackupFiles\Tables\BackupFilesTable;
-use App\Filament\Resources\BackupRuns\Schemas\BackupRunInfolist;
 use App\Models\BackupRun;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -44,7 +44,7 @@ class BackupFileResource extends Resource
     return parent::getEloquentQuery()
       ->where('status', 'completed')
       ->whereHas('backupSchedule', fn (Builder $query): Builder => $query->where('user_id', auth()->id()))
-      ->with(['backupSchedule:id,name', 'agent:id,name', 'artifacts']);
+      ->with(['backupSchedule:id,name', 'agent:id,name', 'artifacts.uploads.storageAccount']);
   }
 
   public static function canCreate(): bool
@@ -54,7 +54,7 @@ class BackupFileResource extends Resource
 
   public static function infolist(Schema $schema): Schema
   {
-    return BackupRunInfolist::configure($schema);
+    return BackupFileInfolist::configure($schema);
   }
 
   public static function table(Table $table): Table

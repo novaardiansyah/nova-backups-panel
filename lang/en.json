@@ -193,5 +193,8 @@
   "Backup run cancelled": "Backup run cancelled",
   "Google Drive URL": "Google Drive URL",
   "Uploads": "Uploads",
-  "Format: {filename}-Ymd-His.rar": "Format: {filename}-Ymd-His.rar"
+  "Format: {filename}-Ymd-His.rar": "Format: {filename}-Ymd-His.rar",
+  "Backup Overview": "Backup Overview",
+  "Status Artifact": "Status Artifact",
+  "File Details": "File Details"
 }

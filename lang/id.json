@@ -193,5 +193,8 @@
   "Backup run cancelled": "Eksekusi cadangan dibatalkan",
   "Google Drive URL": "URL Google Drive",
   "Uploads": "Unggahan",
-  "Format: {filename}-Ymd-His.rar": "Format: {filename}-Ymd-His.rar"
+  "Format: {filename}-Ymd-His.rar": "Format: {filename}-Ymd-His.rar",
+  "Backup Overview": "Ringkasan Cadangan",
+  "Status Artifact": "Status Artefak",
+  "File Details": "Detail Berkas"
 }
