@@ -80,16 +80,16 @@ class BackupSchedulesTable
         TextColumn::make('sources_count')
           ->counts('sources')
           ->label(__('Sources'))
-          ->toggleable(),
+          ->toggleable(isToggledHiddenByDefault: true),
         TextColumn::make('destinations_count')
           ->counts('destinations')
           ->label(__('Destinations'))
-          ->toggleable(),
+          ->toggleable(isToggledHiddenByDefault: true),
         TextColumn::make('created_at')
           ->label(__('Created At'))
           ->dateTime()
           ->sinceTooltip()
-          ->toggleable(),
+          ->toggleable(isToggledHiddenByDefault: true),
         TextColumn::make('updated_at')
           ->label(__('Updated At'))
           ->dateTime()

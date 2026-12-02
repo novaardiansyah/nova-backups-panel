@@ -184,5 +184,9 @@
   "Database Name": "Nama Database",
   "Leave blank to backup all user databases": "Kosongkan untuk mencadangkan semua database pengguna",
   "Database Sources": "Sumber Database",
-  "All user databases": "Semua database pengguna"
+  "All user databases": "Semua database pengguna",
+  "Backup File": "Berkas Cadangan",
+  "Backup Files": "Berkas Cadangan",
+  "File Name": "Nama Berkas",
+  "Backup At": "Dicadangkan Pada"
 }

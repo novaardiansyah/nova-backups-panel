@@ -26,6 +26,16 @@ class BackupSchedule extends Model
     ];
   }
 
+  protected static function booted(): void
+  {
+    static::deleting(function (BackupSchedule $schedule): void {
+      AgentTask::query()
+        ->whereIn('backup_run_id', $schedule->runs()->select('id'))
+        ->where('status', 'pending')
+        ->update(['status' => 'cancelled']);
+    });
+  }
+
   /** @return BelongsTo<User, $this> */
   public function user(): BelongsTo
   {

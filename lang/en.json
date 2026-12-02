@@ -184,5 +184,9 @@
   "Database Name": "Database Name",
   "Leave blank to backup all user databases": "Leave blank to backup all user databases",
   "Database Sources": "Database Sources",
-  "All user databases": "All user databases"
+  "All user databases": "All user databases",
+  "Backup File": "Backup File",
+  "Backup Files": "Backup Files",
+  "File Name": "File Name",
+  "Backup At": "Backup At"
 }

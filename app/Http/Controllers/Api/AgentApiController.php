@@ -61,6 +61,7 @@ class AgentApiController extends Controller
 		$task = DB::transaction(function () use ($agent): ?AgentTask {
 			$candidate = AgentTask::query()
 				->where('agent_id', $agent->id)
+				->whereHas('backupRun', fn ($q) => $q->whereHas('backupSchedule'))
 				->where(function ($query): void {
 					$query->where('status', 'pending')
 						->orWhere(function ($q): void {
