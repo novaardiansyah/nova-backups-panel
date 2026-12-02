@@ -188,5 +188,7 @@
   "Backup File": "Berkas Cadangan",
   "Backup Files": "Berkas Cadangan",
   "File Name": "Nama Berkas",
-  "Backup At": "Dicadangkan Pada"
+  "Backup At": "Dicadangkan Pada",
+  "Cancel": "Batalkan",
+  "Backup run cancelled": "Eksekusi cadangan dibatalkan"
 }

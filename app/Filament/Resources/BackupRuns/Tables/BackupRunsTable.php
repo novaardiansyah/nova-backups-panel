@@ -115,6 +115,46 @@ class BackupRunsTable
                 ->success()
                 ->send();
             }),
+          Action::make('cancel')
+            ->label(__('Cancel'))
+            ->icon(Heroicon::OutlinedXCircle)
+            ->color('danger')
+            ->visible(fn (BackupRun $record): bool => in_array($record->status, ['pending', 'running'], true))
+            ->requiresConfirmation()
+            ->action(function (BackupRun $record): void {
+              Gate::authorize('update', $record);
+
+              DB::transaction(function () use ($record): void {
+                $reason = 'Cancelled manually by user.';
+
+                $record->update([
+                  'status' => 'failed',
+                  'completed_at' => now(),
+                  'error_message' => $reason,
+                ]);
+
+                $record->attempts()
+                  ->whereIn('status', ['pending', 'running'])
+                  ->update([
+                    'status' => 'failed',
+                    'completed_at' => now(),
+                    'error_message' => $reason,
+                  ]);
+
+                $record->tasks()
+                  ->whereIn('status', ['pending', 'leased'])
+                  ->update([
+                    'status' => 'cancelled',
+                    'completed_at' => now(),
+                    'last_error' => $reason,
+                  ]);
+              });
+
+              Notification::make()
+                ->title(__('Backup run cancelled'))
+                ->warning()
+                ->send();
+            }),
         ]),
       ]);
   }

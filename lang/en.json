@@ -188,5 +188,7 @@
   "Backup File": "Backup File",
   "Backup Files": "Backup Files",
   "File Name": "File Name",
-  "Backup At": "Backup At"
+  "Backup At": "Backup At",
+  "Cancel": "Cancel",
+  "Backup run cancelled": "Backup run cancelled"
 }
