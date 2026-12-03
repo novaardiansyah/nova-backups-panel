@@ -41,8 +41,9 @@ class DispatchScheduledBackupsCommand extends Command
 
       try {
         if ($rule->next_run_at !== null && $rule->next_run_at->lte(now())) {
-          $orchestrator->dispatch($schedule, 'scheduled');
-          $dispatched++;
+          if ($orchestrator->dispatch($schedule, 'scheduled') !== null) {
+            $dispatched++;
+          }
         }
 
         $cron = new CronExpression($rule->cron_expression);

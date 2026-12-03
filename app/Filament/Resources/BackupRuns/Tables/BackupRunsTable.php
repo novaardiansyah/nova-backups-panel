@@ -7,12 +7,20 @@ use App\Models\BackupRun;
 use App\Models\BackupRunAttempt;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\RestoreAction;
+use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -67,6 +75,16 @@ class BackupRunsTable
           ->sortable()
           ->placeholder('-')
           ->toggleable(),
+        TextColumn::make('deleted_at')
+          ->label(__('Deleted At'))
+          ->dateTime()
+          ->sinceTooltip()
+          ->sortable()
+          ->toggleable(isToggledHiddenByDefault: true),
+      ])
+      ->filters([
+        TrashedFilter::make()
+          ->native(false),
       ])
       ->defaultSort('id', 'desc')
       ->recordActions([
@@ -118,44 +136,92 @@ class BackupRunsTable
           Action::make('cancel')
             ->label(__('Cancel'))
             ->icon(Heroicon::OutlinedXCircle)
-            ->color('danger')
-            ->visible(fn (BackupRun $record): bool => in_array($record->status, ['pending', 'running'], true))
+            ->color('warning')
+            ->visible(fn (BackupRun $record): bool => ! $record->trashed() && in_array($record->status, ['pending', 'running'], true))
             ->requiresConfirmation()
             ->action(function (BackupRun $record): void {
               Gate::authorize('update', $record);
 
-              DB::transaction(function () use ($record): void {
-                $reason = 'Cancelled manually by user.';
-
-                $record->update([
-                  'status' => 'failed',
-                  'completed_at' => now(),
-                  'error_message' => $reason,
-                ]);
-
-                $record->attempts()
-                  ->whereIn('status', ['pending', 'running'])
-                  ->update([
-                    'status' => 'failed',
-                    'completed_at' => now(),
-                    'error_message' => $reason,
-                  ]);
-
-                $record->tasks()
-                  ->whereIn('status', ['pending', 'leased'])
-                  ->update([
-                    'status' => 'cancelled',
-                    'completed_at' => now(),
-                    'last_error' => $reason,
-                  ]);
-              });
+              self::cancelRun($record);
 
               Notification::make()
                 ->title(__('Backup run cancelled'))
                 ->warning()
                 ->send();
             }),
+          DeleteAction::make(),
+          RestoreAction::make(),
+        ]),
+      ])
+      ->toolbarActions([
+        BulkActionGroup::make([
+          BulkAction::make('cancel')
+            ->label(__('Cancel Selected'))
+            ->icon(Heroicon::OutlinedXCircle)
+            ->color('warning')
+            ->requiresConfirmation()
+            ->deselectRecordsAfterCompletion()
+            ->action(function (Collection $records): void {
+              $cancelled = 0;
+
+              /** @var BackupRun $record */
+              foreach ($records as $record) {
+                Gate::authorize('update', $record);
+
+                if ($record->trashed() || ! in_array($record->status, ['pending', 'running'], true)) {
+                  continue;
+                }
+
+                self::cancelRun($record);
+                $cancelled++;
+              }
+
+              if ($cancelled === 0) {
+                Notification::make()
+                  ->title(__('No pending or running backup runs selected'))
+                  ->info()
+                  ->send();
+
+                return;
+              }
+
+              Notification::make()
+                ->title(__(':count backup run(s) cancelled', ['count' => $cancelled]))
+                ->warning()
+                ->send();
+            }),
+          DeleteBulkAction::make(),
+          RestoreBulkAction::make(),
         ]),
       ]);
+  }
+
+  private static function cancelRun(BackupRun $record): void
+  {
+    DB::transaction(function () use ($record): void {
+      $reason = 'Cancelled manually by user.';
+
+      $record->update([
+        'status' => 'failed',
+        'completed_at' => now(),
+        'error_message' => $reason,
+      ]);
+
+      $record->attempts()
+        ->whereIn('status', ['pending', 'running'])
+        ->update([
+          'status' => 'failed',
+          'completed_at' => now(),
+          'error_message' => $reason,
+        ]);
+
+      $record->tasks()
+        ->whereIn('status', ['pending', 'leased'])
+        ->update([
+          'status' => 'cancelled',
+          'completed_at' => now(),
+          'last_error' => $reason,
+        ]);
+    });
   }
 }

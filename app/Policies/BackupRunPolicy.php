@@ -14,7 +14,7 @@ class BackupRunPolicy
 
   public function view(User $user, BackupRun $backupRun): bool
   {
-    return (int) $backupRun->backupSchedule()->withTrashed()->first()?->user_id === (int) $user->id;
+    return $this->ownsRun($user, $backupRun);
   }
 
   public function create(User $user): bool
@@ -24,21 +24,26 @@ class BackupRunPolicy
 
   public function update(User $user, BackupRun $backupRun): bool
   {
-    return (int) $backupRun->backupSchedule()->withTrashed()->first()?->user_id === (int) $user->id;
+    return $this->ownsRun($user, $backupRun);
   }
 
   public function delete(User $user, BackupRun $backupRun): bool
   {
-    return false;
+    return $this->ownsRun($user, $backupRun);
   }
 
   public function restore(User $user, BackupRun $backupRun): bool
   {
-    return false;
+    return $this->ownsRun($user, $backupRun);
   }
 
   public function forceDelete(User $user, BackupRun $backupRun): bool
   {
     return false;
+  }
+
+  private function ownsRun(User $user, BackupRun $backupRun): bool
+  {
+    return (int) $backupRun->backupSchedule()->withTrashed()->first()?->user_id === (int) $user->id;
   }
 }

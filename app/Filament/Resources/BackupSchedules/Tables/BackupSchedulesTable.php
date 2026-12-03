@@ -125,7 +125,17 @@ class BackupSchedulesTable
               Gate::authorize('update', $record);
 
               $userId = auth()->id();
-              app(BackupRunOrchestrator::class)->dispatch($record, 'manual', is_numeric($userId) ? (int) $userId : null, request()->ip());
+              $run = app(BackupRunOrchestrator::class)->dispatch($record, 'manual', is_numeric($userId) ? (int) $userId : null, request()->ip());
+
+              if ($run === null) {
+                Notification::make()
+                  ->title(__('Backup run skipped for :name', ['name' => $record->name]))
+                  ->body(__('This schedule already has 2 pending backup runs.'))
+                  ->warning()
+                  ->send();
+
+                return;
+              }
 
               Notification::make()
                 ->title(__('Backup run queued for :name', ['name' => $record->name]))

@@ -14,6 +14,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
 
 class BackupRunResource extends Resource
@@ -40,7 +41,10 @@ class BackupRunResource extends Resource
   public static function getEloquentQuery(): Builder
   {
     return parent::getEloquentQuery()
-      ->whereHas('backupSchedule', fn (Builder $query): Builder => $query->where('user_id', auth()->id()));
+      ->whereHas('backupSchedule', fn (Builder $query): Builder => $query->where('user_id', auth()->id()))
+      ->withoutGlobalScopes([
+        SoftDeletingScope::class,
+      ]);
   }
 
   public static function canCreate(): bool

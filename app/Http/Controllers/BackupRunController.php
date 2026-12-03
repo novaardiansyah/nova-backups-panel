@@ -22,7 +22,11 @@ class BackupRunController extends Controller
     /** @var User $user */
     $user = $request->user();
 
-    $orchestrator->dispatch($backupSchedule, 'manual', $user->id, $request->ip());
+    $run = $orchestrator->dispatch($backupSchedule, 'manual', $user->id, $request->ip());
+
+    if ($run === null) {
+      return back()->with('status', "Skipped: {$backupSchedule->name} already has " . BackupRunOrchestrator::MAX_PENDING_PER_SCHEDULE . ' pending backup runs.');
+    }
 
     return back()->with('status', "Backup run queued for {$backupSchedule->name}.");
   }

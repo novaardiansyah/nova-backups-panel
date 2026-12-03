@@ -197,5 +197,10 @@
   "Backup Overview": "Ringkasan Cadangan",
   "Status Artifact": "Status Artefak",
   "File Details": "Detail Berkas",
-  "Details": "Detail"
+  "Details": "Detail",
+  "Backup run skipped for :name": "Eksekusi backup dilewati untuk :name",
+  "This schedule already has 2 pending backup runs.": "Jadwal ini sudah memiliki 2 eksekusi backup berstatus pending.",
+  "Cancel Selected": "Batalkan Terpilih",
+  "No pending or running backup runs selected": "Tidak ada eksekusi backup pending atau berjalan yang dipilih",
+  ":count backup run(s) cancelled": ":count eksekusi backup dibatalkan"
 }

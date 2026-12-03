@@ -14,7 +14,9 @@ use Illuminate\Support\Facades\DB;
 
 class BackupRunOrchestrator
 {
-  public function dispatch(BackupSchedule $schedule, string $triggerType = 'manual', ?int $userId = null, ?string $ipAddress = null): BackupRun
+  public const MAX_PENDING_PER_SCHEDULE = 2;
+
+  public function dispatch(BackupSchedule $schedule, string $triggerType = 'manual', ?int $userId = null, ?string $ipAddress = null): ?BackupRun
   {
     $schedule->loadMissing(['versions', 'destinations']);
 
@@ -25,8 +27,17 @@ class BackupRunOrchestrator
       throw new \RuntimeException("Backup schedule [{$schedule->uid}] has no version configuration.");
     }
 
-    /** @var BackupRun $run */
-    $run = DB::transaction(function () use ($schedule, $latestVersion, $triggerType): BackupRun {
+    /** @var BackupRun|null $run */
+    $run = DB::transaction(function () use ($schedule, $latestVersion, $triggerType): ?BackupRun {
+      $pendingCount = BackupRun::query()
+        ->where('backup_schedule_id', $schedule->id)
+        ->where('status', 'pending')
+        ->count();
+
+      if ($pendingCount >= self::MAX_PENDING_PER_SCHEDULE) {
+        return null;
+      }
+
       $run = BackupRun::create([
         'backup_schedule_id' => $schedule->id,
         'schedule_version_id' => $latestVersion->id,
@@ -76,7 +87,9 @@ class BackupRunOrchestrator
       return $run;
     });
 
-    PublishOutboxMessagesJob::dispatch();
+    if ($run !== null) {
+      PublishOutboxMessagesJob::dispatch();
+    }
 
     return $run;
   }

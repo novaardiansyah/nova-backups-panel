@@ -197,5 +197,10 @@
   "Backup Overview": "Backup Overview",
   "Status Artifact": "Status Artifact",
   "File Details": "File Details",
-  "Details": "Details"
+  "Details": "Details",
+  "Backup run skipped for :name": "Backup run skipped for :name",
+  "This schedule already has 2 pending backup runs.": "This schedule already has 2 pending backup runs.",
+  "Cancel Selected": "Cancel Selected",
+  "No pending or running backup runs selected": "No pending or running backup runs selected",
+  ":count backup run(s) cancelled": ":count backup run(s) cancelled"
 }
