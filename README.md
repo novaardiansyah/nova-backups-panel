@@ -12,7 +12,7 @@ Nova Backups Panel is designed for developers and system administrators who want
 
 ## Backup Agent Setup (Pre-Built Binary)
 
-End-users do **not** need source code, Go, or Docker to run the companion **Nova Backups Agent**. Simply download the pre-built binary from the provided **Releases** page and connect it with your `API_KEY`.
+End-users do **not** need source code or Go to run the companion **Nova Backups Agent**. Simply download the pre-built binary from the provided **Releases** page and connect it with your `API_KEY`.
 
 ### 1. Prerequisites
 
