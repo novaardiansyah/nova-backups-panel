@@ -102,12 +102,6 @@ Create a new account with email verification and guided onboarding to set up you
 
 ![Register Page](./public/demo/register-page.png)
 
-### Email Verification with OTP
-
-Verify new accounts using a time-limited 6-digit OTP code with rate-limited resend support.
-
-![Verify Email Page](./public/demo/verify-email-page.png)
-
 ### Monitor Backup Executions
 
 Review recorded backup runs with execution status badges (`completed`, `running`, `failed`), trigger types (`scheduled`, `manual`), timestamps, and slide-over details.
