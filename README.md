@@ -45,13 +45,13 @@ Run the downloaded binary once with `install` and `--api-key`. This automaticall
 **Windows (Run PowerShell as Administrator):**
 
 ```powershell
-.\nova-backups-agent-windows-amd64.exe install --api-key=YOUR_API_KEY
+.\nova-backups-agent-windows-amd64.exe --api-key=YOUR_API_KEY
 ```
 
 **Linux (`sudo`):**
 
 ```bash
-sudo ./nova-backups-agent-linux-amd64 install --api-key=YOUR_API_KEY
+sudo ./nova-backups-agent-linux-amd64 --api-key=YOUR_API_KEY
 ```
 
 > **Optional Flags:**
