@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class BackupScheduleController extends Controller
 {
@@ -93,7 +94,7 @@ class BackupScheduleController extends Controller
       'sources.*.path' => ['required', 'string', 'max:1000'],
       'sources.*.exclusions' => ['nullable', 'array'],
       'sources.*.exclusions.*' => ['string', 'max:1000'],
-      'destinations' => ['nullable', 'array'],
+      'destinations' => Rule::when(! $request->boolean('keep_local_default'), ['required', 'array', 'min:1'], ['nullable', 'array']),
       'destinations.*.storage_account_id' => ['required_with:destinations', 'integer', 'exists:storage_accounts,id'],
       'destinations.*.remote_folder_id' => ['nullable', 'string', 'max:255'],
       'destinations.*.is_required' => ['boolean'],

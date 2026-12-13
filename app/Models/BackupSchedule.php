@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Observers\UidObserver;
+use Carbon\Carbon;
+use Cron\CronExpression;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
@@ -76,5 +78,38 @@ class BackupSchedule extends Model
   public function runs(): HasMany
   {
     return $this->hasMany(BackupRun::class);
+  }
+
+  public function nextBackupAt(): ?Carbon
+  {
+    if (! $this->is_active) {
+      return null;
+    }
+
+    $now = now();
+    $nearest = null;
+
+    foreach ($this->rules as $rule) {
+      if (! $rule->is_enabled) {
+        continue;
+      }
+
+      $candidate = $rule->next_run_at !== null ? Carbon::parse($rule->next_run_at) : null;
+      if ($candidate === null || $candidate->lte($now)) {
+        try {
+          $cron = new CronExpression((string) $rule->cron_expression);
+          $tz = trim((string) ($rule->timezone ?? 'Asia/Jakarta')) ?: 'Asia/Jakarta';
+          $candidate = Carbon::instance($cron->getNextRunDate($now->toDateTimeString(), 0, false, $tz));
+        } catch (\Throwable) {
+          $candidate = null;
+        }
+      }
+
+      if ($candidate !== null && ($nearest === null || $candidate->lt($nearest))) {
+        $nearest = $candidate;
+      }
+    }
+
+    return $nearest;
   }
 }

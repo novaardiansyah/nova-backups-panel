@@ -53,6 +53,7 @@ class BackupScheduleForm
                       ->default(true),
                     Toggle::make('keep_local_default')
                       ->label(__('Keep Local Archive'))
+                      ->live()
                       ->default(false),
                   ]),
               ]),
@@ -155,7 +156,9 @@ class BackupScheduleForm
               ->schema([
                 Repeater::make('destinations')
                   ->hiddenLabel()
-                  ->defaultItems(0)
+                  ->minItems(fn (Get $get): int => ! (bool) $get('keep_local_default') ? 1 : 0)
+                  ->required(fn (Get $get): bool => ! (bool) $get('keep_local_default'))
+                  ->defaultItems(1)
                   ->columns(3)
                   ->schema([
                     Select::make('storage_account_id')

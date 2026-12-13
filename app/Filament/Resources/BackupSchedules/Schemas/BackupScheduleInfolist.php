@@ -53,10 +53,17 @@ class BackupScheduleInfolist
               ->columnSpanFull(),
           ]),
         Section::make(__('Status'))
+          ->columns(2)
           ->schema([
             IconEntry::make('is_active')
               ->label(__('Active'))
               ->boolean(),
+            TextEntry::make('next_backup_at')
+              ->label(__('Next Backup'))
+              ->state(fn (BackupSchedule $record): mixed => $record->nextBackupAt())
+              ->dateTime()
+              ->sinceTooltip()
+              ->placeholder('-'),
           ]),
         Section::make(__('Schedules'))
           ->schema([

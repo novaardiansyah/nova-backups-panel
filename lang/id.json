@@ -194,5 +194,6 @@
   "Use this value as API_KEY in your agent .env file.": "Gunakan nilai ini sebagai API_KEY di file .env agent Anda.",
   "Expires At": "Kedaluwarsa Pada",
   "Close": "Tutup",
-  "Use Manage API Key to view or copy the key.": "Gunakan Kelola API Key untuk melihat atau menyalin key."
+  "Use Manage API Key to view or copy the key.": "Gunakan Kelola API Key untuk melihat atau menyalin key.",
+  "Next Backup": "Backup Berikutnya"
 }

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\BackupSchedules\Tables;
 use App\Models\BackupSchedule;
 use App\Models\BackupUpload;
 use App\Services\BackupRunOrchestrator;
+use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -44,6 +45,7 @@ class BackupSchedulesTable
     return $table
       ->modifyQueryUsing(fn (Builder $query): Builder => $query
         ->select('backup_schedules.*')
+        ->with('rules')
         ->selectSub($countQuery, 'uploaded_backups_count')
         ->selectSub($sizeQuery, 'uploaded_backups_size'))
       ->columns([
@@ -63,7 +65,7 @@ class BackupSchedulesTable
           ->label(__('Active'))
           ->boolean()
           ->toggleable(),
-        TextColumn::make('uploaded_backups_count')
+		TextColumn::make('uploaded_backups_count')
           ->label(__('Total Backups'))
           ->state(function (BackupSchedule $record): string {
             $count = (int) $record->getAttribute('uploaded_backups_count');
@@ -71,6 +73,13 @@ class BackupSchedulesTable
 
             return "{$count} (" . Number::fileSize($size, precision: 2) . ')';
           })
+          ->toggleable(),
+        TextColumn::make('next_backup_at')
+          ->label(__('Next Backup'))
+          ->state(fn (BackupSchedule $record): ?Carbon => $record->nextBackupAt())
+          ->dateTime()
+          ->sinceTooltip()
+          ->placeholder('-')
           ->toggleable(),
         TextColumn::make('sources_count')
           ->counts('sources')

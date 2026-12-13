@@ -39,6 +39,8 @@ class ClientPanelProvider extends PanelProvider
       ->sidebarCollapsibleOnDesktop()
       ->maxContentWidth(Width::Full)
       ->topbar(false)
+      ->resourceCreatePageRedirect('index')
+      ->resourceEditPageRedirect('index')
       ->navigationGroups(NavigationGroup::class)
       ->colors([
         'primary' => Color::Cyan,

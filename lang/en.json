@@ -195,5 +195,6 @@
   "Use this value as API_KEY in your agent .env file.": "Use this value as API_KEY in your agent .env file.",
   "Expires At": "Expires At",
   "Close": "Close",
-  "Use Manage API Key to view or copy the key.": "Use Manage API Key to view or copy the key."
+  "Use Manage API Key to view or copy the key.": "Use Manage API Key to view or copy the key.",
+  "Next Backup": "Next Backup"
 }
