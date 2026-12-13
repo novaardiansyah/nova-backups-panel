@@ -521,7 +521,7 @@
                 </span>
               </div>
               <pre class="max-w-full overflow-x-auto px-3.5 py-3 font-mono text-[10px] leading-6 text-code-ink sm:text-xs"><code><span class="text-code-ink/60">{"{"}</span>
-  <span class="text-sky-300">"type"</span><span class="text-code-ink/60">:</span> <span class="text-emerald-300">"database"</span><span class="text-code-ink/60">,</span>
+  <span class="text-sky-300">"type"</span><span class="text-code-ink/60">:</span> <span class="text-emerald-300">"directory"</span><span class="text-code-ink/60">,</span>
   <span class="text-sky-300">"pattern"</span><span class="text-code-ink/60">:</span> <span class="text-emerald-300">"backup-&#123;Ymd-His&#125;"</span><span class="text-code-ink/60">,</span>
   <span class="text-sky-300">"interval"</span><span class="text-code-ink/60">:</span> <span class="text-emerald-300">"3 days"</span><span class="text-code-ink/60">,</span>
   <span class="text-sky-300">"sync_cloud"</span><span class="text-code-ink/60">:</span> <span class="text-amber-300">true</span>

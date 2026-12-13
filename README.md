@@ -108,39 +108,39 @@ Verify new accounts using a time-limited 6-digit OTP code with rate-limited rese
 
 ![Verify Email Page](./public/demo/verify-email-page.png)
 
-### Manage Profile & Account Security
-
-Update your display name and configure or rotate your account password from the Profile panel, while keeping your sign-in email clearly displayed.
-
-![Client Area Profile](./public/demo/client-area-profile.png)
-
 ### Monitor Backup Executions
 
-Review recorded backup runs with execution status badges (`success`, `failed`, `pending`), backup type tags (`files`, `database`, `full`, `incremental`), file sizes, timestamps, and contextual actions.
+Review recorded backup runs with execution status badges (`completed`, `running`, `failed`), trigger types (`scheduled`, `manual`), timestamps, and slide-over details.
 
 ![Client Area Backups](./public/demo/client-area-backups.png)
 
 ### Configure Automated Backup Schedules
 
-Define file or database backup schedules with custom filename patterns, include/exclude paths, database drivers, intervals, retention counts, and local or cloud sync destinations plus a read-only **Detail** dialog with one-click `UID` copy.
+Define directory-only backup schedules with glob exclusion patterns, custom filename prefixes, **Next Backup** estimates, and Google Drive destinations.
 
 ![Client Area Backup Schedules](./public/demo/client-area-backup-schedules.png)
 
-### Manage Backup Storage Targets
+### Inspect Encrypted Backup Files
 
-Configure storage destinations linked to your providers, toggle active/inactive status, and manage destination-specific credentials and keys.
+View completed `.rar` archives, SHA-256 checksums, local retention status, and direct Google Drive file links.
+
+![Client Area Backup Files](./public/demo/client-area-backup-files.png)
+
+### Manage Native Backup Agents
+
+Monitor connected Windows and Linux agents (`online` / `offline`), host metadata, and reveal, copy, or rotate keys in **Manage API Key**.
+
+![Client Area Agents](./public/demo/client-area-agents.png)
+
+### Manage Google Drive Storage Accounts
+
+Connect Google Drive accounts via OAuth and manage target cloud destinations with encrypted credential storage.
 
 ![Client Area Backup Storage](./public/demo/client-area-backup-storage.png)
 
-### Define Storage Providers
+### Personalize Themes, Language & Encryption
 
-Register reusable storage provider templates (such as **S3 Storage** or **Google Drive**) along with their required configuration key-value pairs, accessible via right-click context menus or icon action buttons.
-
-![Client Area Backup Storage Providers](./public/demo/client-area-backup-storage-providers.png)
-
-### Personalize Themes & Language
-
-Switch seamlessly between **Light**, **Dark**, and **System** themes and toggle between **English (`en`)** and **Indonesian (`id`)** localization.
+Switch seamlessly between **Light**, **Dark**, and **System** themes, toggle **English (`en`)** and **Indonesian (`id`)**, and configure RAR encryption settings.
 
 ![Client Area Preferences](./public/demo/client-area-preference.png)
 

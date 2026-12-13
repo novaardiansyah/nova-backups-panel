@@ -119,11 +119,11 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       titleLead: "Automate every backup.",
       titleAccent: "Control it from one panel.",
       description:
-        "Configure file and database backup schedules, storage targets, and Google Drive connections in one calm workspace, ready for your Backup Agent to execute and upload directly to Google Drive.",
+        "Configure directory backup schedules, exclusion rules, and Google Drive connections in one calm workspace, ready for your Backup Agent to archive and upload directly to Google Drive.",
       primaryCta: "Get started",
       primaryAuthCta: "Open Client Area",
       secondaryCta: "Sign in to panel",
-      platforms: "Files & MySQL Backups · Google Drive · Agent-Executed Schedules",
+      platforms: "Directory Backups · Encrypted RAR · Google Drive · Native Agent",
       stats: [
         { value: "Files & DB", label: "Supported Backup Targets" },
         { value: "Google Drive", label: "Cloud Upload Destination" },
@@ -139,66 +139,79 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       items: [
         {
           title: "Backup Schedules",
-          label: "Automated file & database schedules",
+          label: "Automated directory schedules",
           image: "/demo/client-area-backup-schedules.webp",
           alt: "Nova Backups Panel Backup Schedules view",
           description:
-            "Configure recurring file or database backup jobs with custom filename patterns, include/exclude filters, retention limits, and cloud sync destinations.",
+            "Configure recurring directory backup jobs with glob exclusion filters, custom filename patterns, next-run estimates, and Google Drive destinations.",
           bullets: [
-            "Files & MySQL database backup types",
-            "Custom filename patterns & retention counts",
-            "Read-only Detail modal with one-click UID copy",
+            "Directory-only backups with glob exclusion rules",
+            "Nearest upcoming Next Backup estimate",
+            "Slide-over Detail view with one-click UID copy",
           ],
         },
         {
           title: "Execution History",
           label: "Recorded runs, sizes & statuses",
           image: "/demo/client-area-backups.webp",
-          alt: "Nova Backups Panel Backups history view",
+          alt: "Nova Backups Panel Backup Runs view",
           description:
-            "Track every backup run executed by your agent with clear status indicators, archive file sizes, timestamps, and contextual cleanup actions.",
+            "Track every backup run executed by your agent with clear status indicators, archive file sizes, timestamps, and cancellation actions.",
           bullets: [
-            "Color-coded status & backup type badges",
+            "Color-coded status & trigger type badges",
             "Archive size & execution timestamp tracking",
-            "Right-click context menu & confirmation dialogs",
+            "Slide-over logs & safe confirmation dialogs",
           ],
         },
         {
-          title: "Storage Destinations",
-          label: "Local & cloud target registry",
-          image: "/demo/client-area-backup-storage.webp",
-          alt: "Nova Backups Panel Backup Storage view",
+          title: "Backup Files",
+          label: "Encrypted RAR artifacts & drive links",
+          image: "/demo/client-area-backup-files.webp",
+          alt: "Nova Backups Panel Backup Files view",
           description:
-            "Organize concrete storage destinations linked to your providers, toggle active availability, and manage target credentials from one place.",
+            "Inspect completed encrypted RAR archives with SHA-256 checksums, local retention status, and direct Google Drive file links.",
           bullets: [
-            "Active and inactive destination toggles",
-            "Provider-linked credential key pairs",
-            "URL-persistent edit & delete workflows",
+            "Direct Google Drive upload links",
+            "SHA-256 integrity checksum tracking",
+            "Local retention & Working cleanup status",
+          ],
+        },
+        {
+          title: "Backup Agents",
+          label: "Native Windows & Linux executors",
+          image: "/demo/client-area-agents.webp",
+          alt: "Nova Backups Panel Agents view",
+          description:
+            "Monitor connected native agents with live online/offline status, host metadata, and the Manage API Key modal.",
+          bullets: [
+            "Revealable & copyable API Key modal",
+            "Custom key expiration & one-click rotation",
+            "Live hostname, version & heartbeat tracking",
           ],
         },
         {
           title: "Storage Accounts",
           label: "Google Drive OAuth connections",
-          image: "/demo/client-area-backup-storage-providers.webp",
+          image: "/demo/client-area-backup-storage.webp",
           alt: "Nova Backups Panel Google Drive Storage Accounts view",
           description:
             "Connect Google Drive accounts via OAuth and manage target folder destinations with encrypted credential storage.",
           bullets: [
             "Dedicated Google Drive OAuth integration",
-            "Dynamic key-value configuration rows",
-            "Consistent context-menu actions across tabs",
+            "Encrypted token storage at rest",
+            "Multi-account destination support",
           ],
         },
         {
-          title: "Preferences & Localization",
-          label: "Light, dark & bilingual workspace",
+          title: "Preferences & Encryption",
+          label: "Themes, locale & RAR encryption",
           image: "/demo/client-area-preference.webp",
-          alt: "Nova Backups Panel Preferences view",
+          alt: "Nova Backups Panel Account Settings view",
           description:
-            "Tailor the control plane to your workflow with persisted Light, Dark, and System themes alongside English and Indonesian language support.",
+            "Tailor the control plane with Light, Dark, and System themes, English and Indonesian localization, and RAR archive encryption settings.",
           bullets: [
-            "Database-persisted theme preference",
-            "English (en) & Indonesian (id) translations",
+            "Database-persisted theme & locale preference",
+            "Encrypted RAR content & filename settings",
             "Instant header theme toggle synchronization",
           ],
         },
@@ -227,9 +240,9 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
         },
         {
           number: "03",
-          title: "Schedule File & Database Backups",
+          title: "Schedule Directory Backups",
           description:
-            "Set backup intervals, retention limits, filename patterns, and source paths or database names with full read-only detail inspection.",
+            "Set backup intervals, exclusion rules, filename patterns, and source directories with full slide-over detail inspection.",
         },
         {
           number: "04",
@@ -247,7 +260,7 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       patternTitle: "Schedule Patterns & Retention",
       patternDescription:
         "Configure dynamic filename patterns, interval units from minutes to months, include/exclude rules, and max backup counts per schedule.",
-      patternFootnote: "Files & MySQL · Retention Pruning",
+      patternFootnote: "Directories · Encrypted RAR",
       cloudTitle: "Google Drive Sync Pipeline",
       cloudDescription:
         "Route encrypted archives to local retention paths and Google Drive folders.",
@@ -272,7 +285,7 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       layers: [
         { label: "Web Control Plane", detail: "Laravel 13 + Inertia.js v3 + Svelte 5 UI" },
         { label: "Schedule & Storage Registry", detail: "UUID v7 identifiers + structured JSON keys" },
-        { label: "Backup Agent Runner", detail: "Executes file & database dumps on schedule" },
+        { label: "Backup Agent Runner", detail: "Archives directories to encrypted RAR on schedule" },
         { label: "Cloud & Local Targets", detail: "Google Drive & local retention" },
       ],
     },
@@ -321,7 +334,7 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
     },
     footer: {
       description:
-        "Centralized backup schedule and cloud storage control plane for automated file and database backups.",
+        "Centralized backup schedule and cloud storage control plane for automated directory backups.",
       productTitle: "Product",
       workspaceTitle: "Workspace",
       legalTitle: "Legal & Connect",
@@ -347,11 +360,11 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       titleLead: "Otomatiskan setiap backup.",
       titleAccent: "Kelola dari satu panel.",
       description:
-        "Atur jadwal backup file dan database, destinasi penyimpanan, serta koneksi Google Drive dalam satu workspace yang rapi, siap dijalankan oleh Backup Agent dan diunggah langsung ke Google Drive.",
+        "Atur jadwal backup direktori, aturan pengecualian, serta koneksi Google Drive dalam satu workspace yang rapi, siap diarsipkan oleh Backup Agent dan diunggah langsung ke Google Drive.",
       primaryCta: "Mulai sekarang",
       primaryAuthCta: "Buka Client Area",
       secondaryCta: "Masuk ke panel",
-      platforms: "Backup File & MySQL · Google Drive · Dieksekusi Agent",
+      platforms: "Backup Direktori · RAR Terenkripsi · Google Drive · Agent Native",
       stats: [
         { value: "File & DB", label: "Target Backup Didukung" },
         { value: "Google Drive", label: "Destinasi Upload Cloud" },
@@ -367,15 +380,15 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       items: [
         {
           title: "Jadwal Backup",
-          label: "Jadwal otomatis file & database",
+          label: "Jadwal otomatis direktori",
           image: "/demo/client-area-backup-schedules.webp",
           alt: "Tampilan Jadwal Backup Nova Backups Panel",
           description:
-            "Atur backup file atau database berkala dengan pola nama file kustom, filter include/exclude, batas retensi, dan sinkronisasi cloud.",
+            "Atur backup direktori berkala dengan filter glob exclude, pola nama file kustom, perkiraan backup berikutnya, dan destinasi Google Drive.",
           bullets: [
-            "Tipe backup file & database MySQL",
-            "Pola nama file & batas jumlah retensi",
-            "Dialog Detail read-only dengan salin UID sekali klik",
+            "Backup khusus direktori dengan aturan glob exclude",
+            "Perkiraan waktu Backup Berikutnya terdekat",
+            "Dialog Detail slide-over dengan salin UID sekali klik",
           ],
         },
         {
@@ -384,49 +397,62 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
           image: "/demo/client-area-backups.webp",
           alt: "Tampilan Riwayat Backup Nova Backups Panel",
           description:
-            "Pantau setiap eksekusi backup dari agent Anda dengan indikator status yang jelas, ukuran arsip, waktu eksekusi, dan aksi pembersihan.",
+            "Pantau setiap eksekusi backup dari agent Anda dengan indikator status yang jelas, ukuran arsip, waktu eksekusi, dan aksi pembatalan.",
           bullets: [
-            "Badge status & tipe backup berwarna",
+            "Badge status & tipe pemicu berwarna",
             "Pelacakan ukuran arsip & waktu eksekusi",
-            "Menu klik-kanan & dialog konfirmasi aman",
+            "Detail log slide-over & dialog konfirmasi aman",
           ],
         },
         {
-          title: "Destinasi Penyimpanan",
-          label: "Registri target lokal & cloud",
-          image: "/demo/client-area-backup-storage.webp",
-          alt: "Tampilan Backup Storage Nova Backups Panel",
+          title: "Berkas Backup",
+          label: "Arsip RAR terenkripsi & tautan Drive",
+          image: "/demo/client-area-backup-files.webp",
+          alt: "Tampilan Berkas Backup Nova Backups Panel",
           description:
-            "Kelola destinasi penyimpanan yang terhubung ke provider Anda, atur status aktif/nonaktif, dan simpan kredensial target di satu tempat.",
+            "Periksa arsip RAR terenkripsi yang selesai dibuat beserta checksum SHA-256, status penyimpanan lokal, dan tautan Google Drive.",
           bullets: [
-            "Toggle status destinasi aktif dan nonaktif",
-            "Pasangan key kredensial terhubung provider",
-            "Alur edit & hapus persisten di URL",
+            "Tautan langsung file di Google Drive",
+            "Pelacakan checksum integritas SHA-256",
+            "Status retensi lokal & pembersihan Working",
+          ],
+        },
+        {
+          title: "Backup Agents",
+          label: "Eksekutor native Windows & Linux",
+          image: "/demo/client-area-agents.webp",
+          alt: "Tampilan Agents Nova Backups Panel",
+          description:
+            "Pantau agent native yang terhubung dengan status online/offline, metadata host, dan modal Kelola API Key.",
+          bullets: [
+            "Modal API Key dengan fitur lihat ulang & salin",
+            "Atur kedaluwarsa & rotasi key sekali klik",
+            "Pelacakan hostname, versi & heartbeat langsung",
           ],
         },
         {
           title: "Akun Penyimpanan",
           label: "Koneksi OAuth Google Drive",
-          image: "/demo/client-area-backup-storage-providers.webp",
+          image: "/demo/client-area-backup-storage.webp",
           alt: "Tampilan Akun Penyimpanan Google Drive Nova Backups Panel",
           description:
             "Hubungkan akun Google Drive melalui OAuth dan kelola folder tujuan penyimpanan dengan kredensial terenkripsi.",
           bullets: [
             "Integrasi OAuth khusus Google Drive",
-            "Baris konfigurasi key-value dinamis",
-            "Menu aksi kontekstual konsisten di tiap tab",
+            "Penyimpanan token terenkripsi",
+            "Dukungan multi-akun destinasi",
           ],
         },
         {
-          title: "Preferensi & Bahasa",
-          label: "Workspace terang, gelap & dwibahasa",
+          title: "Preferensi & Enkripsi",
+          label: "Tema, bahasa & enkripsi RAR",
           image: "/demo/client-area-preference.webp",
-          alt: "Tampilan Preferensi Nova Backups Panel",
+          alt: "Tampilan Pengaturan Akun Nova Backups Panel",
           description:
-            "Sesuaikan tampilan panel dengan tema Terang, Gelap, dan Sistem yang tersimpan, serta dukungan bahasa Inggris dan Indonesia.",
+            "Sesuaikan panel dengan tema Terang, Gelap, dan Sistem, dukungan bahasa Inggris dan Indonesia, serta pengaturan enkripsi arsip RAR.",
           bullets: [
-            "Preferensi tema tersimpan di database",
-            "Dukungan bahasa Inggris (en) & Indonesia (id)",
+            "Preferensi tema & bahasa tersimpan di database",
+            "Pengaturan enkripsi isi & nama file RAR",
             "Sinkronisasi instan dari tombol tema di header",
           ],
         },
@@ -455,9 +481,9 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
         },
         {
           number: "03",
-          title: "Jadwalkan Backup File & Database",
+          title: "Jadwalkan Backup Direktori",
           description:
-            "Tentukan interval backup, batas retensi, pola nama file, dan path sumber atau nama database dengan inspeksi detail read-only.",
+            "Tentukan interval backup, aturan pengecualian, pola nama file, dan direktori sumber dengan inspeksi detail slide-over.",
         },
         {
           number: "04",
@@ -475,7 +501,7 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       patternTitle: "Pola Jadwal & Retensi",
       patternDescription:
         "Atur pola nama file dinamis, satuan interval dari menit hingga bulan, aturan include/exclude, dan jumlah maksimum arsip per jadwal.",
-      patternFootnote: "File & MySQL · Pemangkasan Retensi",
+      patternFootnote: "Direktori · RAR Terenkripsi",
       cloudTitle: "Alur Sinkronisasi Google Drive",
       cloudDescription:
         "Arahkan arsip terenkripsi ke path retensi lokal dan folder Google Drive.",
@@ -500,7 +526,7 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       layers: [
         { label: "Web Control Plane", detail: "Laravel 13 + Inertia.js v3 + UI Svelte 5" },
         { label: "Registri Jadwal & Storage", detail: "Identifier UUID v7 + key JSON terstruktur" },
-        { label: "Backup Agent Runner", detail: "Menjalankan dump file & database sesuai jadwal" },
+        { label: "Backup Agent Runner", detail: "Mengarsipkan direktori ke RAR terenkripsi sesuai jadwal" },
         { label: "Target Cloud & Lokal", detail: "Google Drive & retensi lokal" },
       ],
     },
@@ -549,7 +575,7 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
     },
     footer: {
       description:
-        "Control plane terpusat untuk jadwal backup otomatis file dan database serta penyimpanan cloud.",
+        "Control plane terpusat untuk jadwal backup otomatis direktori serta penyimpanan cloud.",
       productTitle: "Produk",
       workspaceTitle: "Workspace",
       legalTitle: "Legal & Tautan",
