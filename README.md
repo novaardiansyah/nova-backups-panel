@@ -58,24 +58,13 @@ sudo ./nova-backups-agent-linux-amd64 install --api-key=YOUR_API_KEY
 > - `--panel-url=URL` — Override the panel URL (defaults to `https://nova-backups.novaardiansyah.id`).
 > - `--env=PATH` — Load configuration from a custom `.env` file path.
 
-### 5. Or Run in Foreground
+### 5. Manage the Service
 
-```powershell
-# Windows
-.\nova-backups-agent-windows-amd64.exe --api-key=YOUR_API_KEY
-```
-
-```bash
-# Linux
-./nova-backups-agent-linux-amd64 --api-key=YOUR_API_KEY
-```
-
-### 6. Manage the Service
-
-After installing, open a new terminal (so `PATH` is refreshed on Windows) and manage the service from anywhere using `nova-backups` (with Administrator / `sudo` privileges):
+After installing, the agent runs automatically in the background. Open a new terminal (so `PATH` is refreshed on Windows) and manage the service from anywhere using `nova-backups` (with Administrator / `sudo` privileges):
 
 ```bash
 nova-backups status
+nova-backups logs
 nova-backups start
 nova-backups stop
 nova-backups uninstall
@@ -83,7 +72,7 @@ nova-backups uninstall
 
 Within 1 minute, the agent sends its initial heartbeat and its status in **Infrastructure → Agents** switches from `offline` to `online`.
 
-### 7. Local Backup & Working Directories
+### 6. Local Backup & Working Directories
 
 The agent archives directly from your source directories without copying source files first:
 - **Windows**: Archives are built in `C:\Nova Backups\Working` and cleaned up automatically after each run. If **Keep Local Archive** is enabled, the finished `.rar` is moved to `C:\Nova Backups`.
