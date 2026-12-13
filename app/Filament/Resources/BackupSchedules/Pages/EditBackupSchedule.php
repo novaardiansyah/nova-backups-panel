@@ -23,20 +23,15 @@ class EditBackupSchedule extends EditRecord
   {
     /** @var BackupSchedule $schedule */
     $schedule = $this->record;
-    $schedule->loadMissing(['versions', 'sources.exclusions', 'databaseSources', 'destinations', 'rules']);
+    $schedule->loadMissing(['versions', 'sources.exclusions', 'destinations', 'rules']);
 
     /** @var BackupScheduleVersion|null $latest */
     $latest = $schedule->versions->sortByDesc('version')->first();
 
-    $data['source_type'] = $schedule->source_type ?: 'files';
     $data['keep_local_default'] = $latest->keep_local_default ?? false;
     $data['sources'] = $schedule->sources->map(fn ($source) => [
       'path' => $source->path,
       'exclusions' => $source->exclusions->pluck('pattern')->values()->all(),
-    ])->values()->all();
-    $data['database_sources'] = $schedule->databaseSources->map(fn ($dbSource) => [
-      'database_connection_id' => $dbSource->database_connection_id,
-      'database_name' => $dbSource->database_name,
     ])->values()->all();
     $data['destinations'] = $schedule->destinations->map(fn ($dest) => [
       'storage_account_id' => $dest->storage_account_id,
@@ -111,7 +106,6 @@ class EditBackupSchedule extends EditRecord
         'name' => trim((string) $data['name']),
         'description' => $data['description'] ?? null,
         'agent_id' => (int) $data['agent_id'],
-        'source_type' => (string) ($data['source_type'] ?? 'files'),
         'is_active' => (bool) ($data['is_active'] ?? true),
       ]);
 

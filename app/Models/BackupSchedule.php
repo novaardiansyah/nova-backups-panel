@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[ObservedBy([UidObserver::class])]
-#[Fillable(['uid', 'user_id', 'name', 'description', 'agent_id', 'source_type', 'is_active'])]
+#[Fillable(['uid', 'user_id', 'name', 'description', 'agent_id', 'is_active'])]
 class BackupSchedule extends Model
 {
   use SoftDeletes;
@@ -58,12 +58,6 @@ class BackupSchedule extends Model
   public function sources(): HasMany
   {
     return $this->hasMany(BackupSource::class);
-  }
-
-  /** @return HasMany<BackupDatabaseSource, $this> */
-  public function databaseSources(): HasMany
-  {
-    return $this->hasMany(BackupDatabaseSource::class);
   }
 
   /** @return HasMany<BackupScheduleDestination, $this> */

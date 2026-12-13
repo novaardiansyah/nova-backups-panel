@@ -24,7 +24,6 @@ class CreateBackupSchedule extends CreateRecord
         'name' => trim((string) $data['name']),
         'description' => $data['description'] ?? null,
         'agent_id' => (int) $data['agent_id'],
-        'source_type' => (string) ($data['source_type'] ?? 'files'),
         'is_active' => (bool) ($data['is_active'] ?? true),
       ]);
 
