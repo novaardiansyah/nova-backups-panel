@@ -17,8 +17,11 @@ End-users do **not** need source code, Go, or Docker to run the companion **Nova
 ### 1. Prerequisites
 
 - **RAR CLI**:
-  - **Windows**: Install [WinRAR](https://www.win-rar.com/) (`C:\Program Files\WinRAR\Rar.exe`) or place `Rar.exe` in the same folder as the agent binary.
-  - **Linux**: Install `rar` or place the `rar` binary in the same folder as the agent binary.
+  - **Windows**: Install [WinRAR](https://www.win-rar.com/) (`winget install RARLab.WinRAR`).
+  - **Linux (Ubuntu / Debian)**:
+    ```bash
+    sudo apt update && sudo apt install -y rar
+    ```
 
 ### 2. Download the Agent Binary
 
