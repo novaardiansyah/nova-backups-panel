@@ -78,6 +78,12 @@ nova-backups-agent uninstall
 
 Within 1 minute, the agent sends its initial heartbeat and its status in **Infrastructure → Agents** switches from `offline` to `online`.
 
+### 7. Local Backup & Working Directories
+
+The agent archives directly from your source directories without copying source files first:
+- **Windows**: Archives are built in `C:\Nova Backups\Working` and cleaned up automatically after each run. If **Keep Local Archive** is enabled, the finished `.rar` is moved to `C:\Nova Backups`.
+- **Linux**: Archives are built in `/var/lib/nova-backups/Working` (or `~/nova-backups/Working` when running without root) and cleaned up automatically after each run. If **Keep Local Archive** is enabled, the finished `.rar` is moved to `/var/lib/nova-backups` (or `~/nova-backups`).
+
 ---
 
 ## Screenshots

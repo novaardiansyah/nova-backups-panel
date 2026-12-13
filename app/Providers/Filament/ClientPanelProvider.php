@@ -122,6 +122,15 @@ class ClientPanelProvider extends PanelProvider
             })();
           </script>");
         },
+      )
+      ->renderHook(
+        PanelsRenderHook::HEAD_END,
+        fn (): HtmlString => new HtmlString('
+          <style>
+            *::-webkit-scrollbar { display: none; }
+            * { -ms-overflow-style: none; scrollbar-width: none; }
+          </style>
+        '),
       );
   }
 }
