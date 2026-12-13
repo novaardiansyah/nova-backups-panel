@@ -9,6 +9,7 @@ use App\Filament\Resources\Agents\Schemas\AgentInfolist;
 use App\Filament\Resources\Agents\Tables\AgentsTable;
 use App\Models\Agent;
 use BackedEnum;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -70,5 +71,14 @@ class AgentResource extends Resource
     return [
       'index' => ListAgents::route('/'),
     ];
+  }
+
+  public static function notifyApiKey(Agent $record, string $title, ?string $body = null): void
+  {
+    Notification::make()
+      ->title($title)
+      ->body($body ?? __('Use Manage API Key to view or copy the key.'))
+      ->success()
+      ->send();
   }
 }

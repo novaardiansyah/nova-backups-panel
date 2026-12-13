@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\Agents\Tables;
 
+use App\Filament\Resources\Agents\AgentResource;
 use App\Models\Agent;
 use App\Models\AgentCredential;
+use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -11,6 +13,8 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
@@ -91,23 +95,58 @@ class AgentsTable
 
               return $data;
             }),
-          Action::make('rotateToken')
-            ->label(__('Rotate API Key'))
+          Action::make('manageApiKey')
+            ->label(__('API Key'))
             ->icon(Heroicon::OutlinedKey)
             ->color('warning')
-            ->requiresConfirmation()
-            ->modalDescription(__('This revokes all active API Keys for this agent and generates a new one.'))
-            ->action(function (Agent $record): void {
+            ->modalHeading(__('Manage API Key'))
+            ->modalWidth(Width::Large)
+            ->fillForm(function (Agent $record): array {
+              $credential = AgentCredential::activeForAgent($record);
+
+              $expiresAt = $credential?->expires_at;
+
+              return [
+                'api_key' => $credential?->token_ciphertext,
+                'expires_at' => $expiresAt !== null ? Carbon::parse($expiresAt)->toDateTimeString() : null,
+              ];
+            })
+            ->schema([
+              TextInput::make('api_key')
+                ->label(__('API Key'))
+                ->copyable(copyMessage: __('API Key copied to clipboard'))
+                ->readOnly()
+                ->placeholder('-'),
+              DateTimePicker::make('expires_at')
+                ->label(__('Expires At'))
+                ->native(false)
+                ->seconds(false)
+                ->placeholder('-'),
+            ])
+            ->modalSubmitActionLabel(__('Rotate API Key'))
+            ->modalCancelActionLabel(__('Close'))
+            ->action(function (Action $action, Agent $record, array $data): void {
               Gate::authorize('update', $record);
 
-              $apiKey = AgentCredential::issueForAgent($record, (int) $record->user_id);
+              $expiresAt = ! empty($data['expires_at'])
+                ? Carbon::parse((string) $data['expires_at'])
+                : null;
+
+              $apiKey = AgentCredential::issueForAgent($record, (int) $record->user_id, $expiresAt);
+              $credential = AgentCredential::activeForAgent($record);
+              $savedExpiresAt = $credential?->expires_at;
+
+              $action->fillData([
+                'api_key' => $apiKey,
+                'expires_at' => $savedExpiresAt !== null ? Carbon::parse($savedExpiresAt)->toDateTimeString() : null,
+              ]);
 
               Notification::make()
                 ->title(__('New API Key for :name', ['name' => $record->name]))
-                ->body(__('Set this in your agent .env file (shown only once):') . "\nAPI_KEY={$apiKey}")
                 ->success()
-                ->persistent()
                 ->send();
+
+              $action->halt();
             }),
           DeleteAction::make()
             ->before(function (DeleteAction $action, Agent $record): void {

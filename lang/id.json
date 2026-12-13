@@ -183,5 +183,16 @@
   "This schedule already has 2 pending backup runs.": "Jadwal ini sudah memiliki 2 eksekusi backup berstatus pending.",
   "Cancel Selected": "Batalkan Terpilih",
   "No pending or running backup runs selected": "Tidak ada eksekusi backup pending atau berjalan yang dipilih",
-  ":count backup run(s) cancelled": ":count eksekusi backup dibatalkan"
+  ":count backup run(s) cancelled": ":count eksekusi backup dibatalkan",
+  "API Key copied to clipboard": "API Key disalin ke clipboard",
+  "Manage API Key": "Kelola API Key",
+  "API Key": "API Key",
+  "Manage API Key — :name": "Kelola API Key — :name",
+  "View or copy the active API Key, or rotate it to revoke the old key and generate a new one.": "Lihat atau salin API Key aktif, atau rotasi untuk mencabut key lama dan membuat yang baru.",
+  "Active API Key": "API Key Aktif",
+  "No active API key stored (rotate to generate a new one)": "Belum ada API key tersimpan (rotasi untuk membuat yang baru)",
+  "Use this value as API_KEY in your agent .env file.": "Gunakan nilai ini sebagai API_KEY di file .env agent Anda.",
+  "Expires At": "Kedaluwarsa Pada",
+  "Close": "Tutup",
+  "Use Manage API Key to view or copy the key.": "Gunakan Kelola API Key untuk melihat atau menyalin key."
 }

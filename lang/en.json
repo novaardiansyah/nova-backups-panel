@@ -183,5 +183,17 @@
   "This schedule already has 2 pending backup runs.": "This schedule already has 2 pending backup runs.",
   "Cancel Selected": "Cancel Selected",
   "No pending or running backup runs selected": "No pending or running backup runs selected",
-  ":count backup run(s) cancelled": ":count backup run(s) cancelled"
+  ":count backup run(s) cancelled": ":count backup run(s) cancelled",
+  "API Key copied to clipboard": "API Key copied to clipboard",
+  "Manage API Key": "Manage API Key",
+  "API Key": "API Key",
+  "Manage API Key — :name": "Manage API Key — :name",
+  "View or copy the active API Key, or rotate it to revoke the old key and issue a new one.": "View or copy the active API Key, or rotate it to revoke the old key and issue a new one.",
+  "View or copy the active API Key, or rotate it to revoke the old key and generate a new one.": "View or copy the active API Key, or rotate it to revoke the old key and generate a new one.",
+  "Active API Key": "Active API Key",
+  "No active API key stored (rotate to generate a new one)": "No active API key stored (rotate to generate a new one)",
+  "Use this value as API_KEY in your agent .env file.": "Use this value as API_KEY in your agent .env file.",
+  "Expires At": "Expires At",
+  "Close": "Close",
+  "Use Manage API Key to view or copy the key.": "Use Manage API Key to view or copy the key."
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Observers\UidObserver;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -11,8 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 #[ObservedBy([UidObserver::class])]
-#[Fillable(['uid', 'agent_id', 'token_hash', 'expires_at', 'revoked_at'])]
-#[Hidden(['token_hash'])]
+#[Fillable(['uid', 'agent_id', 'token_hash', 'token_ciphertext', 'expires_at', 'revoked_at'])]
+#[Hidden(['token_hash', 'token_ciphertext'])]
 class AgentCredential extends Model
 {
   public $timestamps = false;
@@ -20,6 +21,7 @@ class AgentCredential extends Model
   protected function casts(): array
   {
     return [
+      'token_ciphertext' => 'encrypted',
       'expires_at' => 'datetime',
       'revoked_at' => 'datetime',
     ];
@@ -38,7 +40,16 @@ class AgentCredential extends Model
     return 'NB' . now()->format('ymd') . $userId . '-' . $uuid;
   }
 
-  public static function issueForAgent(Agent $agent, int $userId): string
+  public static function activeForAgent(Agent $agent): ?self
+  {
+    return static::query()
+      ->where('agent_id', $agent->id)
+      ->whereNull('revoked_at')
+      ->orderByDesc('id')
+      ->first();
+  }
+
+  public static function issueForAgent(Agent $agent, int $userId, ?DateTimeInterface $expiresAt = null): string
   {
     static::query()
       ->where('agent_id', $agent->id)
@@ -50,7 +61,8 @@ class AgentCredential extends Model
     static::create([
       'agent_id' => $agent->id,
       'token_hash' => hash('sha256', $apiKey),
-      'expires_at' => now()->addYear(),
+      'token_ciphertext' => $apiKey,
+      'expires_at' => $expiresAt ?? now()->addYear(),
     ]);
 
     return $apiKey;

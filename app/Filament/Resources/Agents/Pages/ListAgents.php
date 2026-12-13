@@ -6,7 +6,6 @@ use App\Filament\Resources\Agents\AgentResource;
 use App\Models\Agent;
 use App\Models\AgentCredential;
 use Filament\Actions\CreateAction;
-use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Enums\Width;
 
@@ -28,14 +27,12 @@ class ListAgents extends ListRecords
           return $data;
         })
         ->after(function (Agent $record): void {
-          $apiKey = AgentCredential::issueForAgent($record, (int) $record->user_id);
+          AgentCredential::issueForAgent($record, (int) $record->user_id);
 
-          Notification::make()
-            ->title(__('Agent :name created', ['name' => $record->name]))
-            ->body(__('Set this in your agent .env file (shown only once):') . "\nAPI_KEY={$apiKey}")
-            ->success()
-            ->persistent()
-            ->send();
+          AgentResource::notifyApiKey(
+            $record,
+            __('Agent :name created', ['name' => $record->name]),
+          );
         }),
     ];
   }
