@@ -4,9 +4,79 @@ Hi Future Developer,
 
 Welcome to **Nova Backups Panel**, a modern web management interface built with **Laravel 13**, **Inertia.js v3**, and **Svelte 5** for organizing backup schedules, storage destinations, and cloud storage providers. It serves as the central control plane where you define what needs to be backed up, how often it runs, and where archives should be stored ready to be picked up and executed by your **Backup Agent** system.
 
-Nova Backups Panel is designed for developers and system administrators who want a clean, calm workspace to manage automated file and database backups without wrestling with scattered config files. Once a backup run is executed by the agent, archives can be retained locally or uploaded directly to cloud storage destinations such as **Amazon S3 / S3-compatible storage** or **Google Drive**.
+Nova Backups Panel is designed for developers and system administrators who want a clean, calm workspace to manage automated directory backups without wrestling with scattered config files. Once a backup run is executed by the agent, encrypted `.rar` archives can be retained locally or uploaded directly to **Google Drive**.
 
 > **Note:** Nova Backups Panel acts as the management UI and schedule/storage registry. Actual archive creation, compression, retention pruning, and cloud uploads (e.g., S3 Storage or Google Drive) are carried out by the companion Backup Agent reading the configured schedules and storage targets.
+
+---
+
+## Backup Agent Setup (Pre-Built Binary)
+
+End-users do **not** need source code, Go, or Docker to run the companion **Nova Backups Agent**. Simply download the pre-built binary from the provided **Releases** page and connect it with your `API_KEY`.
+
+### 1. Prerequisites
+
+- **RAR CLI**:
+  - **Windows**: Install [WinRAR](https://www.win-rar.com/) (`C:\Program Files\WinRAR\Rar.exe`) or place `Rar.exe` in the same folder as the agent binary.
+  - **Linux**: Install `rar` or place the `rar` binary in the same folder as the agent binary.
+
+### 2. Download the Agent Binary
+
+Download the binary for your operating system from the **Releases** page:
+- **Windows**: `nova-backups-agent-windows-amd64.exe`
+- **Linux**: `nova-backups-agent-linux-amd64` (or `arm64`), then make it executable:
+  ```bash
+  chmod +x nova-backups-agent-linux-amd64
+  ```
+
+### 3. Get Your API Key
+
+1. Sign in to **Nova Backups Panel** (`https://nova-backups.novaardiansyah.id`).
+2. Open **Infrastructure → Agents** and click **New Agent**.
+3. Open **Manage API Key** from the agent's action menu, reveal, and copy your `API_KEY`.
+
+### 4. Install as a Background Service (Recommended)
+
+Run the binary with `install` and the `--api-key` flag (this automatically saves `API_KEY` into a `.env` file next to the binary and starts it as a background service):
+
+**Windows (Run PowerShell as Administrator):**
+
+```powershell
+.\nova-backups-agent-windows-amd64.exe install --api-key=YOUR_API_KEY
+```
+
+**Linux (`sudo`):**
+
+```bash
+sudo ./nova-backups-agent-linux-amd64 install --api-key=YOUR_API_KEY
+```
+
+> **Optional Flags:**
+> - `--panel-url=URL` — Override the panel URL (defaults to `https://nova-backups.novaardiansyah.id`).
+> - `--env=PATH` — Load configuration from a custom `.env` file path.
+
+### 5. Or Run in Foreground
+
+```powershell
+# Windows
+.\nova-backups-agent-windows-amd64.exe --api-key=YOUR_API_KEY
+```
+
+```bash
+# Linux
+./nova-backups-agent-linux-amd64 --api-key=YOUR_API_KEY
+```
+
+### 6. Manage the Service
+
+```bash
+nova-backups-agent status
+nova-backups-agent start
+nova-backups-agent stop
+nova-backups-agent uninstall
+```
+
+Within 1 minute, the agent sends its initial heartbeat and its status in **Infrastructure → Agents** switches from `offline` to `online`.
 
 ---
 
@@ -84,7 +154,7 @@ Switch seamlessly between **Light**, **Dark**, and **System** themes and toggle 
 
 ## What You Can Do
 
-- **Backup Schedule Management**: Create, inspect (`Detail`), edit, and delete automated schedules for **Files** (source path, include/exclude rules) or **Database** (`mysql`, etc.) with configurable intervals and retention limits.
+- **Backup Schedule Management**: Create, inspect (`Detail`), edit, and delete automated directory backup schedules (source paths, glob exclusion rules) with configurable intervals and retention limits.
 - **Storage Providers & Destinations**: Define reusable provider templates (e.g., S3-compatible storage, Google Drive) and attach concrete storage destinations with custom key-value configurations.
 - **Backup Execution Tracking**: View backup history with status badges, type badges, file sizes, timestamps, and right-click context menus.
 - **Persistent URL Navigation & Actions**: Active tabs (`?tab=...`) and open dialogs (`?action=create|detail|edit|delete&id=<uuid_v7>`) are synchronized with URL query parameters so page refreshes preserve your exact view.
