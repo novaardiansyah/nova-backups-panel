@@ -58,9 +58,9 @@ sudo ./nova-backups-agent-linux-amd64 --api-key=YOUR_API_KEY
 > - `--panel-url=URL` — Override the panel URL (defaults to `https://nova-backups.novaardiansyah.id`).
 > - `--env=PATH` — Load configuration from a custom `.env` file path.
 
-### 5. Manage the Service
+### 5. Manage & Monitor the Service
 
-After installing, the agent runs automatically in the background. Open a new terminal (so `PATH` is refreshed on Windows) and manage the service from anywhere using `nova-backups` (with Administrator / `sudo` privileges):
+After installation completes, **restart your terminal** (close and reopen PowerShell / terminal so `PATH` is refreshed). The agent runs automatically in the background, and you can manage it from anywhere using `nova-backups` (with Administrator / `sudo` privileges):
 
 ```bash
 nova-backups status
@@ -70,7 +70,7 @@ nova-backups stop
 nova-backups uninstall
 ```
 
-Within 1 minute, the agent sends its initial heartbeat and its status in **Infrastructure → Agents** switches from `offline` to `online`.
+Monitor the agent's heartbeat within 1 minute either in **Nova Backups Panel → Infrastructure → Agents** (status switches from `offline` to `online`) or directly via live logs (`nova-backups logs`).
 
 ### 6. Local Backup & Working Directories
 
