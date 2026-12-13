@@ -37,7 +37,10 @@ Download the binary for your operating system from the **Releases** page:
 
 ### 4. Install as a Background Service (Recommended)
 
-Run the binary with `install` and the `--api-key` flag (this automatically saves `API_KEY` into a `.env` file next to the binary and starts it as a background service):
+Run the downloaded binary once with `install` and `--api-key`. This automatically:
+- Copies and renames the binary to `C:\Nova Backups\Runner\nova-backups.exe` (Windows, added to System `PATH`) or `/usr/local/bin/nova-backups` (Linux).
+- Saves `API_KEY` into `.env` in the service folder (`C:\Nova Backups\Runner\.env` on Windows, `/etc/nova-backups/.env` on Linux).
+- Registers and starts the background service (**Windows Service** / **Linux `systemd`**).
 
 **Windows (Run PowerShell as Administrator):**
 
@@ -69,11 +72,13 @@ sudo ./nova-backups-agent-linux-amd64 install --api-key=YOUR_API_KEY
 
 ### 6. Manage the Service
 
+After installing, open a new terminal (so `PATH` is refreshed on Windows) and manage the service from anywhere using `nova-backups` (with Administrator / `sudo` privileges):
+
 ```bash
-nova-backups-agent status
-nova-backups-agent start
-nova-backups-agent stop
-nova-backups-agent uninstall
+nova-backups status
+nova-backups start
+nova-backups stop
+nova-backups uninstall
 ```
 
 Within 1 minute, the agent sends its initial heartbeat and its status in **Infrastructure → Agents** switches from `offline` to `online`.
