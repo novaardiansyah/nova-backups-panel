@@ -72,6 +72,18 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/onboarding', [ClientAreaController::class, 'completeOnboarding'])->name('onboarding.store');
     Route::post('/onboarding/skip', [ClientAreaController::class, 'skipOnboarding'])->name('onboarding.skip');
 });
+Route::get('/downloads', fn () => Inertia::render('Downloads', [
+    'isAuthenticated' => auth()->check(),
+    'userLocale' => auth()->user()?->preferredLocale() ?? 'en',
+]))->name('downloads');
+Route::get('/docs', fn () => Inertia::render('Docs', [
+    'isAuthenticated' => auth()->check(),
+    'userLocale' => auth()->user()?->preferredLocale() ?? 'en',
+]))->name('docs');
+Route::get('/changelog', fn () => Inertia::render('Changelog', [
+    'isAuthenticated' => auth()->check(),
+    'userLocale' => auth()->user()?->preferredLocale() ?? 'en',
+]))->name('changelog');
 Route::get('/terms-of-service', [AuthController::class, 'showTerms'])->name('terms.service');
 Route::get('/privacy-policy', [AuthController::class, 'showPrivacy'])->name('privacy.policy');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');

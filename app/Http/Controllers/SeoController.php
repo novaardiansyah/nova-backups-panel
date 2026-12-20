@@ -10,6 +10,9 @@ class SeoController extends Controller
   {
     $urls = [
       ['loc' => route('home'), 'changefreq' => 'weekly', 'priority' => '1.0'],
+      ['loc' => route('downloads'), 'changefreq' => 'weekly', 'priority' => '0.9'],
+      ['loc' => route('docs'), 'changefreq' => 'weekly', 'priority' => '0.9'],
+      ['loc' => route('changelog'), 'changefreq' => 'weekly', 'priority' => '0.8'],
       ['loc' => route('terms.service'), 'changefreq' => 'monthly', 'priority' => '0.4'],
       ['loc' => route('privacy.policy'), 'changefreq' => 'monthly', 'priority' => '0.4'],
     ];
@@ -36,6 +39,9 @@ class SeoController extends Controller
     $lines = [
       'User-agent: *',
       'Allow: /',
+      'Allow: /downloads',
+      'Allow: /docs',
+      'Allow: /changelog',
       'Allow: /terms-of-service',
       'Allow: /privacy-policy',
       'Disallow: /client',

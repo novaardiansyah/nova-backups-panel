@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Link } from "@inertiajs/svelte";
-  import { landingContent } from "@/lib/landing.js";
+  import { landingContent, links } from "@/lib/landing.js";
   import type { LocalePreference } from "@/lib/theme.js";
 
   interface Props {
@@ -68,9 +68,11 @@
             {content.footer.workspaceTitle}
           </h2>
           <ul class="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:block sm:space-y-2">
+            <li><Link href={links.downloadsPage} class="block text-sm leading-6 text-muted transition-colors hover:text-ink">{content.nav.downloads}</Link></li>
+            <li><Link href={links.docs} class="block text-sm leading-6 text-muted transition-colors hover:text-ink">{content.nav.documentation}</Link></li>
+            <li><Link href={links.changelog} class="block text-sm leading-6 text-muted transition-colors hover:text-ink">{content.nav.changelog}</Link></li>
             <li><Link href="/client" class="block text-sm leading-6 text-muted transition-colors hover:text-ink">{content.nav.clientArea}</Link></li>
             <li><Link href="/login" class="block text-sm leading-6 text-muted transition-colors hover:text-ink">{content.nav.signIn}</Link></li>
-            <li><Link href="/register" class="block text-sm leading-6 text-muted transition-colors hover:text-ink">{content.nav.getStarted}</Link></li>
           </ul>
         </div>
 
@@ -83,7 +85,17 @@
             <li><Link href="/privacy-policy" class="block text-sm leading-6 text-muted transition-colors hover:text-ink">{content.footer.privacy}</Link></li>
             <li>
               <a
-                href="https://novaardiansyah.id"
+                href={links.github}
+                target="_blank"
+                rel="noreferrer"
+                class="block text-sm leading-6 text-muted transition-colors hover:text-ink"
+              >
+                GitHub
+              </a>
+            </li>
+            <li>
+              <a
+                href={links.website}
                 target="_blank"
                 rel="noreferrer"
                 class="block text-sm leading-6 text-muted transition-colors hover:text-ink"

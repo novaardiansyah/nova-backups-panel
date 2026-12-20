@@ -1,5 +1,21 @@
 import type { LocalePreference } from "./theme.js";
 
+export const links = {
+  github: "https://github.com/novaardiansyah/nova-backups-panel",
+  releases: "https://github.com/novaardiansyah/nova-backups-panel/releases",
+  downloadsPage: "/downloads",
+  docs: "/docs",
+  changelog: "/changelog",
+  website: "https://novaardiansyah.id",
+  downloads: {
+    windows: "https://files.novaardiansyah.id/release/nova-backups/v1.0.0/nova-backups-agent-windows-amd64.exe",
+    linuxAmd64: "https://files.novaardiansyah.id/release/nova-backups/v1.0.0/nova-backups-agent-linux-amd64",
+    linuxArm64: "https://files.novaardiansyah.id/release/nova-backups/v1.0.0/nova-backups-agent-linux-arm64",
+  },
+} as const;
+
+export type DownloadPlatform = keyof typeof links.downloads;
+
 export interface LandingFaqItem {
   uid: string;
   question: Record<LocalePreference, string>;
@@ -13,6 +29,9 @@ export interface LandingContent {
     capabilities: string;
     architecture: string;
     faq: string;
+    downloads: string;
+    documentation: string;
+    changelog: string;
     signIn: string;
     getStarted: string;
     clientArea: string;
@@ -90,6 +109,31 @@ export interface LandingContent {
     primaryAuthCta: string;
     secondaryCta: string;
   };
+  download: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    version: string;
+    releaseNotes: string;
+    packagesTitle: string;
+    platforms: {
+      id: DownloadPlatform;
+      name: string;
+      detail: string;
+      format: string;
+    }[];
+    quickInstallTitle: string;
+    quickInstallDescription: string;
+    windowsStepLabel: string;
+    windowsCommand: string;
+    linuxStepLabel: string;
+    linuxCommand: string;
+    copyCommand: string;
+    copiedCommand: string;
+    prerequisitesNote: string;
+    releasesLabel: string;
+    documentationCta: string;
+  };
   footer: {
     description: string;
     productTitle: string;
@@ -110,6 +154,9 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       capabilities: "Capabilities",
       architecture: "Architecture",
       faq: "FAQ",
+      downloads: "Download",
+      documentation: "Documentation",
+      changelog: "Changelog",
       signIn: "Sign in",
       getStarted: "Get started",
       clientArea: "Client Area",
@@ -332,6 +379,48 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       primaryAuthCta: "Go to Client Area",
       secondaryCta: "Sign in",
     },
+    download: {
+      eyebrow: "Nova Backups Agent",
+      title: "Download the native backup agent.",
+      description:
+        "Pre-built standalone binaries for Windows and Linux. No Go toolchain or Docker required — download once, supply your API key, and install as a background service.",
+      version: "Agent v1.0.0",
+      releaseNotes: "Release notes",
+      packagesTitle: "Available binaries",
+      platforms: [
+        {
+          id: "windows",
+          name: "Windows (x64)",
+          detail: "Windows 10 / 11 / Server · Runs as Windows Service",
+          format: ".EXE",
+        },
+        {
+          id: "linuxAmd64",
+          name: "Linux (x86_64)",
+          detail: "Ubuntu, Debian, RHEL, Alpine · Runs via systemd",
+          format: "ELF amd64",
+        },
+        {
+          id: "linuxArm64",
+          name: "Linux (ARM64)",
+          detail: "ARM64 servers & VPS · Runs via systemd",
+          format: "ELF arm64",
+        },
+      ],
+      quickInstallTitle: "Quick service setup",
+      quickInstallDescription:
+        "Create an agent in Infrastructure -> Agents inside the panel, reveal your API key, and run the binary once to register and start the background service.",
+      windowsStepLabel: "Windows (PowerShell as Administrator)",
+      windowsCommand: ".\\nova-backups-agent-windows-amd64.exe --api-key=YOUR_API_KEY",
+      linuxStepLabel: "Linux (sudo)",
+      linuxCommand: "chmod +x nova-backups-agent-linux-amd64 && sudo ./nova-backups-agent-linux-amd64 --api-key=YOUR_API_KEY",
+      copyCommand: "Copy",
+      copiedCommand: "Copied",
+      prerequisitesNote:
+        "Requires WinRAR (Windows) or the rar CLI package (Linux) installed on the target host for encrypted RAR archive creation.",
+      releasesLabel: "View GitHub Releases",
+      documentationCta: "Read Setup Docs",
+    },
     footer: {
       description:
         "Centralized backup schedule and cloud storage control plane for automated directory backups.",
@@ -351,6 +440,9 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       capabilities: "Kemampuan",
       architecture: "Arsitektur",
       faq: "FAQ",
+      downloads: "Download",
+      documentation: "Dokumentasi",
+      changelog: "Changelog",
       signIn: "Masuk",
       getStarted: "Mulai",
       clientArea: "Client Area",
@@ -572,6 +664,48 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       primaryCta: "Buat akun",
       primaryAuthCta: "Buka Client Area",
       secondaryCta: "Masuk",
+    },
+    download: {
+      eyebrow: "Nova Backups Agent",
+      title: "Unduh backup agent native.",
+      description:
+        "Binary siap pakai untuk Windows dan Linux. Tanpa perlu Go atau Docker — unduh sekali, masukkan API key Anda, lalu pasang sebagai layanan latar belakang.",
+      version: "Agent v1.0.0",
+      releaseNotes: "Catatan rilis",
+      packagesTitle: "Binary yang tersedia",
+      platforms: [
+        {
+          id: "windows",
+          name: "Windows (x64)",
+          detail: "Windows 10 / 11 / Server · Berjalan sebagai Windows Service",
+          format: ".EXE",
+        },
+        {
+          id: "linuxAmd64",
+          name: "Linux (x86_64)",
+          detail: "Ubuntu, Debian, RHEL, Alpine · Berjalan melalui systemd",
+          format: "ELF amd64",
+        },
+        {
+          id: "linuxArm64",
+          name: "Linux (ARM64)",
+          detail: "Server & VPS ARM64 · Berjalan melalui systemd",
+          format: "ELF arm64",
+        },
+      ],
+      quickInstallTitle: "Instalasi layanan cepat",
+      quickInstallDescription:
+        "Buat agent di menu Infrastructure -> Agents pada panel, salin API key Anda, lalu jalankan binary satu kali untuk mendaftarkan dan memulai layanan latar belakang.",
+      windowsStepLabel: "Windows (PowerShell sebagai Administrator)",
+      windowsCommand: ".\\nova-backups-agent-windows-amd64.exe --api-key=YOUR_API_KEY",
+      linuxStepLabel: "Linux (sudo)",
+      linuxCommand: "chmod +x nova-backups-agent-linux-amd64 && sudo ./nova-backups-agent-linux-amd64 --api-key=YOUR_API_KEY",
+      copyCommand: "Salin",
+      copiedCommand: "Tersalin",
+      prerequisitesNote:
+        "Membutuhkan WinRAR (Windows) atau paket CLI rar (Linux) pada host target untuk pembuatan arsip RAR terenkripsi.",
+      releasesLabel: "Lihat GitHub Releases",
+      documentationCta: "Baca Dokumentasi",
     },
     footer: {
       description:

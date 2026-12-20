@@ -201,3 +201,25 @@ html:not(.dark) .hero-halo {
     animation: soft-pulse 3.2s ease-in-out infinite;
   }
 }
+
+.scrollbar-thin-x {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+.scrollbar-thin-x::-webkit-scrollbar {
+  height: 5px;
+}
+
+.scrollbar-thin-x::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin-x::-webkit-scrollbar-thumb {
+  background-color: var(--color-line);
+  border-radius: 9999px;
+}
+
+.scrollbar-thin-x:hover::-webkit-scrollbar-thumb {
+  background-color: var(--color-line-strong);
+}

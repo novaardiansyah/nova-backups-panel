@@ -2,9 +2,8 @@
   import { onMount } from "svelte";
   import { Link } from "@inertiajs/svelte";
   import Footer from "@/components/Footer.svelte";
+  import Header from "@/components/Header.svelte";
   import SeoHead from "@/components/SeoHead.svelte";
-  import LocaleToggle from "@/components/auth/locale-toggle.svelte";
-  import ThemeToggle from "@/components/auth/theme-toggle.svelte";
   import { landingContent, type LandingFaqItem } from "@/lib/landing.js";
   import { applyTheme, type LocalePreference, type ThemePreference } from "@/lib/theme.js";
 
@@ -23,7 +22,6 @@
   let activeShowcase = $state(0);
   const activeItem = $derived(showcaseItems[activeShowcase]);
 
-  let mobileNavOpen = $state(false);
   let zoomedImage = $state<{ src: string; alt: string; title: string } | null>(null);
   let isFullResolution = $state(false);
 
@@ -41,34 +39,7 @@
       }
     } catch {
     }
-
-    const handleOutsideClick = (event: MouseEvent) => {
-      const target = event.target as Node | null;
-      if (target === null) return;
-      document.querySelectorAll("header details[open]").forEach((element) => {
-        if (!element.contains(target)) {
-          (element as HTMLDetailsElement).open = false;
-        }
-      });
-    };
-
-    document.addEventListener("click", handleOutsideClick);
-    return () => {
-      document.removeEventListener("click", handleOutsideClick);
-    };
   });
-
-  function chooseLang(nextLang: LocalePreference, event: MouseEvent) {
-    lang = nextLang;
-    try {
-      localStorage.setItem("nova-locale", nextLang);
-    } catch {
-    }
-    const details = (event.currentTarget as HTMLElement).closest("details") as HTMLDetailsElement | null;
-    if (details) {
-      details.open = false;
-    }
-  }
 
   function openZoom(src: string, alt: string, title: string) {
     zoomedImage = { src, alt, title };
@@ -137,102 +108,7 @@
   </div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-40 border-b border-line bg-header backdrop-blur-md">
-    <div class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-6 lg:px-8">
-      <Link href="/" class="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-ink">
-        <img
-          src="/logo.png"
-          alt="Nova Backups"
-          width="28"
-          height="28"
-          class="h-7 w-7 rounded-[7px] object-contain"
-        />
-        <span>Nova Backups</span>
-      </Link>
-
-      <nav class="hidden items-center gap-6 text-sm text-muted md:flex" aria-label="Primary">
-        <a href="#product" class="transition-colors hover:text-ink">{content.nav.showcase}</a>
-        <a href="#features" class="transition-colors hover:text-ink">{content.nav.workflow}</a>
-        <a href="#capabilities" class="transition-colors hover:text-ink">{content.nav.capabilities}</a>
-        <a href="#architecture" class="transition-colors hover:text-ink">{content.nav.architecture}</a>
-        <a href="#faq" class="transition-colors hover:text-ink">{content.nav.faq}</a>
-      </nav>
-
-      <div class="flex items-center gap-1 sm:gap-2">
-        <ThemeToggle />
-        <LocaleToggle bind:lang label={content.nav.language} />
-
-        {#if isAuthenticated}
-          <a
-            href="/client"
-            class="ml-1 hidden items-center justify-center rounded-md bg-ink px-3.5 py-2 text-sm font-semibold text-page transition-opacity hover:opacity-90 sm:inline-flex"
-          >
-            {content.nav.clientArea}
-          </a>
-        {:else}
-          <Link
-            href="/login"
-            class="hidden rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-ink sm:inline-flex"
-          >
-            {content.nav.signIn}
-          </Link>
-          <Link
-            href="/register"
-            class="ml-1 hidden items-center justify-center rounded-md bg-ink px-3.5 py-2 text-sm font-semibold text-page transition-opacity hover:opacity-90 sm:inline-flex"
-          >
-            {content.nav.getStarted}
-          </Link>
-        {/if}
-
-        <button
-          type="button"
-          class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-muted hover:text-ink md:hidden"
-          onclick={() => (mobileNavOpen = !mobileNavOpen)}
-          aria-label="Toggle navigation menu"
-          aria-expanded={mobileNavOpen}
-        >
-          {#if mobileNavOpen}
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4">
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          {:else}
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4">
-              <line x1="4" x2="20" y1="12" y2="12"/>
-              <line x1="4" x2="20" y1="6" y2="6"/>
-              <line x1="4" x2="20" y1="18" y2="18"/>
-            </svg>
-          {/if}
-        </button>
-      </div>
-    </div>
-
-    {#if mobileNavOpen}
-      <nav class="border-t border-line bg-page-elevated px-5 py-3 md:hidden" aria-label="Mobile">
-        <div class="grid gap-1 text-sm">
-          <a href="#product" onclick={() => (mobileNavOpen = false)} class="rounded-md px-2.5 py-2 text-muted transition-colors hover:bg-surface-muted hover:text-ink">{content.nav.showcase}</a>
-          <a href="#features" onclick={() => (mobileNavOpen = false)} class="rounded-md px-2.5 py-2 text-muted transition-colors hover:bg-surface-muted hover:text-ink">{content.nav.workflow}</a>
-          <a href="#capabilities" onclick={() => (mobileNavOpen = false)} class="rounded-md px-2.5 py-2 text-muted transition-colors hover:bg-surface-muted hover:text-ink">{content.nav.capabilities}</a>
-          <a href="#architecture" onclick={() => (mobileNavOpen = false)} class="rounded-md px-2.5 py-2 text-muted transition-colors hover:bg-surface-muted hover:text-ink">{content.nav.architecture}</a>
-          <a href="#faq" onclick={() => (mobileNavOpen = false)} class="rounded-md px-2.5 py-2 text-muted transition-colors hover:bg-surface-muted hover:text-ink">{content.nav.faq}</a>
-          {#if isAuthenticated}
-            <a href="/client" onclick={() => (mobileNavOpen = false)} class="mt-2 rounded-md bg-ink px-2.5 py-2 text-center font-semibold text-page transition-opacity hover:opacity-90 sm:hidden">
-              {content.nav.clientArea}
-            </a>
-          {:else}
-            <div class="mt-2 grid grid-cols-2 gap-2 sm:hidden">
-              <Link href="/login" onclick={() => (mobileNavOpen = false)} class="rounded-md border border-line px-2.5 py-2 text-center font-medium text-ink transition-colors hover:bg-surface-muted">
-                {content.nav.signIn}
-              </Link>
-              <Link href="/register" onclick={() => (mobileNavOpen = false)} class="rounded-md bg-ink px-2.5 py-2 text-center font-semibold text-page transition-opacity hover:opacity-90">
-                {content.nav.getStarted}
-              </Link>
-            </div>
-          {/if}
-        </div>
-      </nav>
-    {/if}
-  </header>
+  <Header bind:lang {isAuthenticated} activePath="/" />
 
   <!-- Hero -->
   <section class="relative pt-12 sm:pt-20 lg:pt-24" aria-labelledby="hero-heading">
@@ -761,6 +637,14 @@
                 {content.cta.secondaryCta}
               </Link>
             {/if}
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted">
+            <Link href="/downloads" class="transition-colors hover:text-ink">{content.nav.downloads}</Link>
+            <span aria-hidden="true" class="text-line-strong">&middot;</span>
+            <Link href="/docs" class="transition-colors hover:text-ink">{content.nav.documentation}</Link>
+            <span aria-hidden="true" class="text-line-strong">&middot;</span>
+            <Link href="/changelog" class="transition-colors hover:text-ink">{content.nav.changelog}</Link>
           </div>
         </div>
       </div>
