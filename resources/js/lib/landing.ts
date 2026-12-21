@@ -7,14 +7,7 @@ export const links = {
   docs: "/docs",
   changelog: "/changelog",
   website: "https://novaardiansyah.id",
-  downloads: {
-    windows: "https://files.novaardiansyah.id/release/nova-backups/v1.2.0/nova-backups-agent-windows-amd64.exe",
-    linuxAmd64: "https://files.novaardiansyah.id/release/nova-backups/v1.2.0/nova-backups-agent-linux-amd64",
-    linuxArm64: "https://files.novaardiansyah.id/release/nova-backups/v1.2.0/nova-backups-agent-linux-arm64",
-  },
 } as const;
-
-export type DownloadPlatform = keyof typeof links.downloads;
 
 export interface LandingFaqItem {
   uid: string;
@@ -115,13 +108,6 @@ export interface LandingContent {
     description: string;
     version: string;
     releaseNotes: string;
-    packagesTitle: string;
-    platforms: {
-      id: DownloadPlatform;
-      name: string;
-      detail: string;
-      format: string;
-    }[];
     quickInstallTitle: string;
     quickInstallDescription: string;
     windowsStepLabel: string;
@@ -131,7 +117,6 @@ export interface LandingContent {
     copyCommand: string;
     copiedCommand: string;
     prerequisitesNote: string;
-    releasesLabel: string;
     documentationCta: string;
   };
   footer: {
@@ -381,44 +366,22 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
     },
     download: {
       eyebrow: "Nova Backups Agent",
-      title: "Download the native backup agent.",
+      title: "Install the native backup agent.",
       description:
-        "Pre-built standalone binaries for Windows and Linux. No Go toolchain or Docker required — download once, supply your API key, and install as a background service.",
+        "One-line installer for Windows and Linux. No Go toolchain, Docker, or manual binary downloads required — run the command, enter your API key when prompted, and install as a background service.",
       version: "Agent v1.2.0",
       releaseNotes: "Release notes",
-      packagesTitle: "Available binaries",
-      platforms: [
-        {
-          id: "windows",
-          name: "Windows (x64)",
-          detail: "Windows 10 / 11 / Server · Runs as Windows Service",
-          format: ".EXE",
-        },
-        {
-          id: "linuxAmd64",
-          name: "Linux (x86_64)",
-          detail: "Ubuntu, Debian, RHEL, Alpine · Runs via systemd",
-          format: "ELF amd64",
-        },
-        {
-          id: "linuxArm64",
-          name: "Linux (ARM64)",
-          detail: "ARM64 servers & VPS · Runs via systemd",
-          format: "ELF arm64",
-        },
-      ],
       quickInstallTitle: "Quick service setup",
       quickInstallDescription:
-        "Create an agent in Infrastructure -> Agents inside the panel, reveal your API key, then run the installer command and enter your API key when prompted.",
-      windowsStepLabel: "Windows (Git Bash as Administrator)",
-      windowsCommand: "curl -fsSL https://nova-backups.novaardiansyah.id/install-windows.sh | sh",
+        "Create an agent in Infrastructure -> Agents inside the panel, reveal your API key, then run the installer command and enter your valid API key when prompted.",
+      windowsStepLabel: "Windows (cmd or PowerShell as Administrator)",
+      windowsCommand: 'powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://nova-backups.novaardiansyah.id/install-windows.ps1 | iex"',
       linuxStepLabel: "Linux (One-line installer)",
       linuxCommand: "curl -fsSL https://nova-backups.novaardiansyah.id/install-linux.sh | sh",
       copyCommand: "Copy",
       copiedCommand: "Copied",
       prerequisitesNote:
         "Requires WinRAR (Windows) or the rar CLI package (Linux) installed on the target host for encrypted RAR archive creation.",
-      releasesLabel: "View GitHub Releases",
       documentationCta: "Read Setup Docs",
     },
     footer: {
@@ -667,44 +630,22 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
     },
     download: {
       eyebrow: "Nova Backups Agent",
-      title: "Unduh backup agent native.",
+      title: "Pasang backup agent native.",
       description:
-        "Binary siap pakai untuk Windows dan Linux. Tanpa perlu Go atau Docker — unduh sekali, masukkan API key Anda, lalu pasang sebagai layanan latar belakang.",
+        "Installer satu baris untuk Windows dan Linux. Tanpa perlu Go, Docker, atau unduh binary manual — jalankan perintah, masukkan API key saat diminta, lalu layanan latar belakang langsung terpasang.",
       version: "Agent v1.2.0",
       releaseNotes: "Catatan rilis",
-      packagesTitle: "Binary yang tersedia",
-      platforms: [
-        {
-          id: "windows",
-          name: "Windows (x64)",
-          detail: "Windows 10 / 11 / Server · Berjalan sebagai Windows Service",
-          format: ".EXE",
-        },
-        {
-          id: "linuxAmd64",
-          name: "Linux (x86_64)",
-          detail: "Ubuntu, Debian, RHEL, Alpine · Berjalan melalui systemd",
-          format: "ELF amd64",
-        },
-        {
-          id: "linuxArm64",
-          name: "Linux (ARM64)",
-          detail: "Server & VPS ARM64 · Berjalan melalui systemd",
-          format: "ELF arm64",
-        },
-      ],
       quickInstallTitle: "Instalasi layanan cepat",
       quickInstallDescription:
-        "Buat agent di menu Infrastructure -> Agents pada panel, salin API key Anda, lalu jalankan perintah instalasi dan masukkan API key saat diminta.",
-      windowsStepLabel: "Windows (Git Bash sebagai Administrator)",
-      windowsCommand: "curl -fsSL https://nova-backups.novaardiansyah.id/install-windows.sh | sh",
+        "Buat agent di menu Infrastructure -> Agents pada panel, salin API key Anda, lalu jalankan perintah instalasi dan masukkan API key yang valid saat diminta.",
+      windowsStepLabel: "Windows (cmd atau PowerShell sebagai Administrator)",
+      windowsCommand: 'powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://nova-backups.novaardiansyah.id/install-windows.ps1 | iex"',
       linuxStepLabel: "Linux (Installer satu baris)",
       linuxCommand: "curl -fsSL https://nova-backups.novaardiansyah.id/install-linux.sh | sh",
       copyCommand: "Salin",
       copiedCommand: "Tersalin",
       prerequisitesNote:
         "Membutuhkan WinRAR (Windows) atau paket CLI rar (Linux) pada host target untuk pembuatan arsip RAR terenkripsi.",
-      releasesLabel: "Lihat GitHub Releases",
       documentationCta: "Baca Dokumentasi",
     },
     footer: {

@@ -157,7 +157,7 @@ export const docsContent: Record<LocalePreference, DocsCopy> = {
         title: "Install Agent",
         paragraphs: [
           "Open Infrastructure -> Agents in Nova Backups Panel, create a new agent, and copy your API key from the Manage API Key dialog.",
-          "Run the downloaded binary once with --api-key. It automatically copies the executable to the system service folder, writes .env, and registers the background service.",
+          "Run the one-line installer for your OS and enter your API key when prompted. The installer validates your API key against the panel before installing the service.",
         ],
         items: [
           "Windows path: C:\\Nova Backups\\Runner\\nova-backups.exe (added to PATH)",
@@ -167,16 +167,12 @@ export const docsContent: Record<LocalePreference, DocsCopy> = {
         ],
         codes: [
           {
-            label: "Windows (Git Bash as Administrator)",
-            code: "curl -fsSL https://nova-backups.novaardiansyah.id/install-windows.sh | sh",
+            label: "Windows (cmd or PowerShell as Administrator)",
+            code: 'powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://nova-backups.novaardiansyah.id/install-windows.ps1 | iex"',
           },
           {
             label: "Linux (One-line installer)",
             code: "curl -fsSL https://nova-backups.novaardiansyah.id/install-linux.sh | sh",
-          },
-          {
-            label: "Windows (Manual .exe)",
-            code: ".\\nova-backups-agent-windows-amd64.exe --api-key=YOUR_API_KEY",
           },
         ],
         images: [
@@ -383,7 +379,7 @@ export const docsContent: Record<LocalePreference, DocsCopy> = {
         title: "Pasang Agent",
         paragraphs: [
           "Buka Infrastructure -> Agents di Nova Backups Panel, buat agent baru, lalu salin API key Anda dari dialog Manage API Key.",
-          "Jalankan binary yang telah diunduh satu kali dengan flag --api-key. Binary akan menyalin dirinya ke folder layanan sistem, menulis .env, dan mendaftarkan layanan latar belakang.",
+          "Jalankan installer satu baris untuk OS Anda dan masukkan API key saat diminta. Installer akan memvalidasi API key ke panel sebelum memasang layanan latar belakang.",
         ],
         items: [
           "Path Windows: C:\\Nova Backups\\Runner\\nova-backups.exe (otomatis masuk PATH)",
@@ -393,16 +389,12 @@ export const docsContent: Record<LocalePreference, DocsCopy> = {
         ],
         codes: [
           {
-            label: "Windows (Git Bash sebagai Administrator)",
-            code: "curl -fsSL https://nova-backups.novaardiansyah.id/install-windows.sh | sh",
+            label: "Windows (cmd atau PowerShell sebagai Administrator)",
+            code: 'powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://nova-backups.novaardiansyah.id/install-windows.ps1 | iex"',
           },
           {
             label: "Linux (Installer satu baris)",
             code: "curl -fsSL https://nova-backups.novaardiansyah.id/install-linux.sh | sh",
-          },
-          {
-            label: "Windows (Manual .exe)",
-            code: ".\\nova-backups-agent-windows-amd64.exe --api-key=YOUR_API_KEY",
           },
         ],
         images: [

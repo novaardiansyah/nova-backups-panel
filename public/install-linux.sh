@@ -4,13 +4,11 @@ set -eu
 # Nova Backups Agent installer for Linux (amd64 / arm64)
 # Usage:
 #   curl -fsSL https://nova-backups.novaardiansyah.id/install-linux.sh | sh
-#   curl -fsSL https://nova-backups.novaardiansyah.id/install-linux.sh | sh -s -- --api-key=YOUR_API_KEY
 
 VERSION="${NOVA_BACKUPS_VERSION:-1.2.0}"
 BASE_URL="${NOVA_BACKUPS_BASE_URL:-https://files.novaardiansyah.id/release/nova-backups}"
-INSTALL_PATH="/usr/local/bin/nova-backups"
+PANEL_URL="${NOVA_BACKUPS_PANEL_URL:-https://nova-backups.novaardiansyah.id}"
 API_KEY="${NOVA_BACKUPS_API_KEY:-}"
-PANEL_URL="${NOVA_BACKUPS_PANEL_URL:-}"
 
 usage() {
   cat <<'EOF'
@@ -24,6 +22,17 @@ Options:
   --panel-url=URL    Override panel URL (default: https://nova-backups.novaardiansyah.id)
   --version=VER      Agent version to install (default: 1.2.0)
   -h, --help         Show this help message
+EOF
+}
+
+show_api_key_instructions() {
+  cat >&2 <<EOF
+
+How to get a valid Agent API Key:
+  1. Sign in to Nova Backups Panel (${PANEL_URL})
+  2. Open Infrastructure -> Agents and create or select an agent
+  3. Open "Manage API Key", reveal, and copy the active API Key
+  4. Re-run this installer and enter the valid API Key when prompted.
 EOF
 }
 
@@ -68,6 +77,8 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
+PANEL_URL="${PANEL_URL%/}"
+
 OS="$(uname -s)"
 case "$OS" in
   Linux)
@@ -77,8 +88,8 @@ case "$OS" in
     exit 1
     ;;
   MINGW*|MSYS*|CYGWIN*)
-    echo "Error: Windows detected. Please use install-windows.sh instead:" >&2
-    echo "  curl -fsSL https://nova-backups.novaardiansyah.id/install-windows.sh | sh" >&2
+    echo "Error: Windows detected. Please run the Windows installer in cmd or PowerShell as Administrator:" >&2
+    echo '  powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://nova-backups.novaardiansyah.id/install-windows.ps1 | iex"' >&2
     exit 1
     ;;
   *)
@@ -111,15 +122,49 @@ if [ "$(id -u)" -ne 0 ]; then
   fi
 fi
 
-DOWNLOADER=""
-if command -v curl >/dev/null 2>&1; then
-  DOWNLOADER="curl"
-elif command -v wget >/dev/null 2>&1; then
-  DOWNLOADER="wget"
-else
-  echo "Error: curl or wget is required to download Nova Backups Agent." >&2
+if ! command -v curl >/dev/null 2>&1; then
+  echo "Error: curl is required to download and validate Nova Backups Agent." >&2
   exit 1
 fi
+
+if [ -z "$API_KEY" ] && [ -r /dev/tty ]; then
+  printf "Enter your Agent API Key: " >/dev/tty
+  read -r API_KEY </dev/tty || true
+fi
+
+API_KEY="$(printf '%s' "$API_KEY" | tr -d '[:space:]')"
+if [ -z "$API_KEY" ]; then
+  echo "Error: Agent API Key is required. Installation aborted." >&2
+  show_api_key_instructions
+  exit 1
+fi
+
+echo "Validating Agent API Key against ${PANEL_URL}..."
+HOSTNAME_VAL="$(hostname 2>/dev/null || printf 'linux-host')"
+VERIFY_URL="${PANEL_URL}/api/v1/agent/heartbeat"
+HTTP_CODE="$(curl -sS -o /dev/null -w '%{http_code}' \
+  -X POST "$VERIFY_URL" \
+  -H "Authorization: Bearer ${API_KEY}" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  --max-time 15 \
+  -d "{\"hostname\":\"${HOSTNAME_VAL}\",\"status\":\"online\"}" || printf '000')"
+
+case "$HTTP_CODE" in
+  200)
+    echo "API Key verified."
+    ;;
+  401|403)
+    echo "Error: Invalid or revoked Agent API Key (HTTP ${HTTP_CODE}). Installation aborted." >&2
+    show_api_key_instructions
+    exit 1
+    ;;
+  *)
+    echo "Error: Failed to validate API Key against ${PANEL_URL} (HTTP ${HTTP_CODE}). Installation aborted." >&2
+    echo "Please verify your internet connection and that ${PANEL_URL} is reachable, then re-run this installer." >&2
+    exit 1
+    ;;
+esac
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
@@ -127,11 +172,7 @@ TMP_BIN="$TMP_DIR/nova-backups-agent"
 DOWNLOAD_URL="${BASE_URL%/}/v${VERSION}/nova-backups-agent-linux-${ARCH}"
 
 echo "Downloading Nova Backups Agent v${VERSION} (linux/${ARCH})..."
-if [ "$DOWNLOADER" = "curl" ]; then
-  curl -fsSL "$DOWNLOAD_URL" -o "$TMP_BIN"
-else
-  wget -qO "$TMP_BIN" "$DOWNLOAD_URL"
-fi
+curl -fsSL "$DOWNLOAD_URL" -o "$TMP_BIN"
 chmod 0755 "$TMP_BIN"
 
 if ! command -v rar >/dev/null 2>&1; then
@@ -145,25 +186,8 @@ if ! command -v rar >/dev/null 2>&1; then
   fi
 fi
 
-if [ -z "$API_KEY" ] && [ -r /dev/tty ]; then
-  printf "Enter your Agent API Key (leave blank to install binary only): " >/dev/tty
-  read -r API_KEY </dev/tty || true
-fi
+$SUDO "$TMP_BIN" install --api-key="$API_KEY" --panel-url="$PANEL_URL"
 
-if [ -n "$API_KEY" ]; then
-  if [ -n "$PANEL_URL" ]; then
-    $SUDO "$TMP_BIN" install --api-key="$API_KEY" --panel-url="$PANEL_URL"
-  else
-    $SUDO "$TMP_BIN" install --api-key="$API_KEY"
-  fi
-  echo ""
-  echo "Nova Backups Agent v${VERSION} installed and service started."
-  echo "Manage the service with: sudo nova-backups status | logs | restart | uninstall"
-else
-  $SUDO mkdir -p /usr/local/bin
-  $SUDO install -m 0755 "$TMP_BIN" "$INSTALL_PATH"
-  echo ""
-  echo "Nova Backups Agent v${VERSION} installed to ${INSTALL_PATH}."
-  echo "To connect your agent and start the background service, run:"
-  echo "  sudo nova-backups install --api-key=YOUR_API_KEY"
-fi
+echo ""
+echo "Nova Backups Agent v${VERSION} installed and service started."
+echo "Manage the service with: sudo nova-backups status | logs | restart | uninstall"

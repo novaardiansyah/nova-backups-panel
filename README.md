@@ -45,31 +45,19 @@ Run the downloaded binary once with `install` and `--api-key`. This automaticall
 - Saves `API_KEY` into `.env` in the service folder (`C:\Nova Backups\Runner\.env` on Windows, `/etc/nova-backups/.env` on Linux).
 - Registers and starts the background service (**Windows Service** / **Linux `systemd`**).
 
-**Windows (One-Line Installer via Git Bash as Administrator):**
-
-```bash
-curl -fsSL https://nova-backups.novaardiansyah.id/install-windows.sh | sh
-```
-
-Or run the downloaded `.exe` manually in PowerShell as Administrator:
+**Windows (`cmd` or `PowerShell` as Administrator):**
 
 ```powershell
-.\nova-backups-agent-windows-amd64.exe --api-key=YOUR_API_KEY
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://nova-backups.novaardiansyah.id/install-windows.ps1 | iex"
 ```
 
-**Linux (One-Line Installer — Recommended):**
+**Linux:**
 
 ```bash
 curl -fsSL https://nova-backups.novaardiansyah.id/install-linux.sh | sh
 ```
 
-The installer will prompt for your `API_KEY` interactively (or you can pass `--api-key=YOUR_API_KEY` via `sh -s --`).
-
-**Linux (Manual Binary):**
-
-```bash
-sudo ./nova-backups-agent-linux-amd64 --api-key=YOUR_API_KEY
-```
+The installer requires a valid `API_KEY`, validates it against the panel before installing, and automatically registers and starts the background service.
 
 > **Optional Flags:**
 > - `--panel-url=URL` — Override the panel URL (defaults to `https://nova-backups.novaardiansyah.id`).

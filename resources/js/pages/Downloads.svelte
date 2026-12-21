@@ -4,7 +4,7 @@
   import Footer from "@/components/Footer.svelte";
   import Header from "@/components/Header.svelte";
   import SeoHead from "@/components/SeoHead.svelte";
-  import { landingContent, links, type DownloadPlatform } from "@/lib/landing.js";
+  import { landingContent, links } from "@/lib/landing.js";
   import { applyTheme, type LocalePreference, type ThemePreference } from "@/lib/theme.js";
 
   interface Props {
@@ -49,11 +49,7 @@
     }
   });
 
-  function isWindows(id: DownloadPlatform): boolean {
-    return id === "windows";
-  }
-
-  const pageTitle = $derived(`Download Agent - Nova Backups`);
+  const pageTitle = $derived(`Install Agent - Nova Backups`);
   const structuredData = $derived([
     {
       "@context": "https://schema.org",
@@ -119,57 +115,7 @@
 
     <section class="py-12 sm:py-20">
       <div class="mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
-        <h2 class="text-lg font-semibold tracking-tight text-ink sm:text-xl">
-          {content.download.packagesTitle}
-        </h2>
-
-        <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {#each content.download.platforms as platform}
-            <a
-              href={links.downloads[platform.id]}
-              target="_blank"
-              rel="noreferrer"
-              class="group flex items-center gap-4 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-line-strong hover:bg-surface-muted sm:p-5"
-            >
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-page text-accent">
-                {#if isWindows(platform.id)}
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
-                    <rect width="20" height="14" x="2" y="3" rx="2"/>
-                    <line x1="8" x2="16" y1="21" y2="21"/>
-                    <line x1="12" x2="12" y1="17" y2="21"/>
-                  </svg>
-                {:else}
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
-                    <polyline points="4 17 10 11 4 5"/>
-                    <line x1="12" x2="20" y1="19" y2="19"/>
-                  </svg>
-                {/if}
-              </span>
-              <span class="min-w-0 flex-1">
-                <span class="block text-sm font-semibold leading-5 text-ink">
-                  {platform.name}
-                </span>
-                <span class="mt-1 block text-xs leading-5 text-muted">
-                  {platform.detail}
-                </span>
-              </span>
-              <span class="flex shrink-0 flex-col items-end gap-1 text-right">
-                <span class="font-mono text-[10px] uppercase tracking-[0.08em] text-faint">
-                  {platform.format}
-                </span>
-                <span class="inline-flex items-center gap-1 text-xs font-medium text-accent">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 transition-transform group-hover:translate-y-0.5" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="7 10 12 15 17 10"/>
-                    <line x1="12" x2="12" y1="15" y2="3"/>
-                  </svg>
-                </span>
-              </span>
-            </a>
-          {/each}
-        </div>
-
-        <div class="mt-8 rounded-xl border border-line bg-surface p-5 sm:p-6">
+        <div class="rounded-xl border border-line bg-surface p-5 sm:p-6">
           <h2 class="text-base font-semibold tracking-tight text-ink sm:text-lg">
             {content.download.quickInstallTitle}
           </h2>
@@ -231,16 +177,6 @@
           <div class="mt-6 flex flex-col gap-4 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
             <div class="space-y-1.5 text-xs leading-5 text-faint">
               <p>{content.download.prerequisitesNote}</p>
-              <p>
-                <a
-                  href={links.releases}
-                  target="_blank"
-                  rel="noreferrer"
-                  class="inline-flex items-center gap-1 font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent"
-                >
-                  {content.download.releasesLabel}
-                </a>
-              </p>
             </div>
 
             <Link
