@@ -50,7 +50,7 @@ class AgentApiController extends Controller
 			'ok' => true,
 			'agent_uid' => $agent->uid,
 			'server_time' => now()->toIso8601String(),
-			'latest_version' => (string) config('app.agent_version', '1.2.1'),
+			'latest_version' => (string) config('app.agent_version', '1.2.2'),
 			'download_base_url' => rtrim((string) config('app.agent_download_base_url', 'https://files.novaardiansyah.id/release/nova-backups'), '/'),
 		]);
 	}

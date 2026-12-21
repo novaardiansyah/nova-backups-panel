@@ -32,7 +32,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Every release of Nova Backups Panel and Nova Backups Agent, including platform support, security updates, and workflow improvements.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Download v1.2.1",
+    downloadsCta: "Download v1.2.2",
     latest: "Latest",
     highlights: "Highlights",
     releaseLink: "View release on GitHub",
@@ -44,7 +44,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Setiap rilis Nova Backups Panel dan Nova Backups Agent, termasuk dukungan platform, pembaruan keamanan, dan peningkatan alur kerja.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Unduh v1.2.1",
+    downloadsCta: "Unduh v1.2.2",
     latest: "Terbaru",
     highlights: "Sorotan Rilis",
     releaseLink: "Lihat rilis di GitHub",
@@ -54,6 +54,25 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
 
 export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
   en: [
+    {
+      version: "v1.2.2",
+      publishedAt: "2026-12-22",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.2",
+      summary:
+        "Adds pre-filled Windows and Linux install/update commands inside the Manage API Key modal and introduces heartbeat-driven automatic agent updates.",
+      highlights: [
+        {
+          title: "One-Click Install & Update Commands in Manage API Key",
+          description:
+            "Generated copyable Windows PowerShell and Linux shell commands pre-filled with the active API key directly inside the Agents Resource Manage API Key modal.",
+        },
+        {
+          title: "Heartbeat-Driven Agent Auto-Update",
+          description:
+            "Panel heartbeats now advertise `latest_version` and `download_base_url`, allowing idle agents to automatically download updates and restart cleanly on Linux and Windows.",
+        },
+      ],
+    },
     {
       version: "v1.2.1",
       publishedAt: "2026-12-22",
@@ -138,6 +157,25 @@ export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
     },
   ],
   id: [
+    {
+      version: "v1.2.2",
+      publishedAt: "2026-12-22",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.2",
+      summary:
+        "Menambahkan perintah instalasi/update Windows dan Linux yang sudah terisi API key di modal Manage API Key serta mekanisme auto-update agent melalui heartbeat.",
+      highlights: [
+        {
+          title: "Perintah Instalasi & Update Siap Salin di Manage API Key",
+          description:
+            "Menampilkan perintah PowerShell Windows dan shell Linux yang otomatis terisi API key aktif di modal Manage API Key pada Agents Resource.",
+        },
+        {
+          title: "Auto-Update Agent Berbasis Heartbeat",
+          description:
+            "Respon heartbeat panel kini menyertakan `latest_version` dan `download_base_url` sehingga agent yang sedang idle dapat mengunduh pembaruan dan restart otomatis di Linux maupun Windows.",
+        },
+      ],
+    },
     {
       version: "v1.2.1",
       publishedAt: "2026-12-22",
