@@ -33,7 +33,11 @@
   }
 
   Write-Host "Validating Agent API Key against $PanelUrl..."
-  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+  try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072 -bor 12288
+  } catch {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072
+  }
   $VerifyUrl = "$PanelUrl/api/v1/agent/heartbeat"
   $Headers = @{
     "Authorization" = "Bearer $ApiKey"
@@ -69,7 +73,15 @@
 
   try {
     Write-Host "Downloading Nova Backups Agent v$Version (windows/amd64)..."
-    Invoke-WebRequest -Uri $DownloadUrl -OutFile $TmpExe -UseBasicParsing
+    $CurlExe = Get-Command curl.exe -ErrorAction SilentlyContinue
+    if ($CurlExe) {
+      & $CurlExe.Source -fsSL $DownloadUrl -o $TmpExe
+      if ($LASTEXITCODE -ne 0) {
+        throw "curl.exe failed with exit code $LASTEXITCODE"
+      }
+    } else {
+      Invoke-WebRequest -Uri $DownloadUrl -OutFile $TmpExe -UseBasicParsing
+    }
 
     Write-Host "Installing Windows Service..."
     & $TmpExe install --api-key="$ApiKey" --panel-url="$PanelUrl"
