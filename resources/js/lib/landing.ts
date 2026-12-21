@@ -8,9 +8,9 @@ export const links = {
   changelog: "/changelog",
   website: "https://novaardiansyah.id",
   downloads: {
-    windows: "https://files.novaardiansyah.id/release/nova-backups/v1.0.0/nova-backups-agent-windows-amd64.exe",
-    linuxAmd64: "https://files.novaardiansyah.id/release/nova-backups/v1.0.0/nova-backups-agent-linux-amd64",
-    linuxArm64: "https://files.novaardiansyah.id/release/nova-backups/v1.0.0/nova-backups-agent-linux-arm64",
+    windows: "https://files.novaardiansyah.id/release/nova-backups/v1.2.0/nova-backups-agent-windows-amd64.exe",
+    linuxAmd64: "https://files.novaardiansyah.id/release/nova-backups/v1.2.0/nova-backups-agent-linux-amd64",
+    linuxArm64: "https://files.novaardiansyah.id/release/nova-backups/v1.2.0/nova-backups-agent-linux-arm64",
   },
 } as const;
 
@@ -384,7 +384,7 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       title: "Download the native backup agent.",
       description:
         "Pre-built standalone binaries for Windows and Linux. No Go toolchain or Docker required — download once, supply your API key, and install as a background service.",
-      version: "Agent v1.0.0",
+      version: "Agent v1.2.0",
       releaseNotes: "Release notes",
       packagesTitle: "Available binaries",
       platforms: [
@@ -670,7 +670,7 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       title: "Unduh backup agent native.",
       description:
         "Binary siap pakai untuk Windows dan Linux. Tanpa perlu Go atau Docker — unduh sekali, masukkan API key Anda, lalu pasang sebagai layanan latar belakang.",
-      version: "Agent v1.0.0",
+      version: "Agent v1.2.0",
       releaseNotes: "Catatan rilis",
       packagesTitle: "Binary yang tersedia",
       platforms: [

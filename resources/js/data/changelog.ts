@@ -32,7 +32,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Every release of Nova Backups Panel and Nova Backups Agent, including platform support, security updates, and workflow improvements.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Download v1.0.0",
+    downloadsCta: "Download v1.2.0",
     latest: "Latest",
     highlights: "Highlights",
     releaseLink: "View release on GitHub",
@@ -44,7 +44,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Setiap rilis Nova Backups Panel dan Nova Backups Agent, termasuk dukungan platform, pembaruan keamanan, dan peningkatan alur kerja.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Unduh v1.0.0",
+    downloadsCta: "Unduh v1.2.0",
     latest: "Terbaru",
     highlights: "Sorotan Rilis",
     releaseLink: "Lihat rilis di GitHub",
@@ -54,6 +54,30 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
 
 export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
   en: [
+    {
+      version: "v1.2.0",
+      publishedAt: "2026-12-21",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.0",
+      summary:
+        "Adds in-place agent API key rotation and service restart commands, cross-platform service management refinements, and dedicated Downloads, Documentation, and Changelog pages.",
+      highlights: [
+        {
+          title: "In-Place API Key Rotation & Service Restart",
+          description:
+            "Added `nova-backups set-api-key` (`change-api-key`) and `nova-backups restart` commands so rotated API keys take effect without uninstalling or reinstalling the agent service.",
+        },
+        {
+          title: "Cross-Platform Service & CLI Refinements",
+          description:
+            "Improved Windows Service and Linux systemd lifecycle handling, live log streaming, and streamlined no-Docker setup instructions.",
+        },
+        {
+          title: "Downloads, Documentation & Changelog Pages",
+          description:
+            "Added dedicated responsive pages for agent binary downloads, CLI/service documentation, and release history across Light, Dark, and System themes.",
+        },
+      ],
+    },
     {
       version: "v1.0.0",
       publishedAt: "2026-12-20",
@@ -90,6 +114,30 @@ export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
     },
   ],
   id: [
+    {
+      version: "v1.2.0",
+      publishedAt: "2026-12-21",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.0",
+      summary:
+        "Menambahkan rotasi API key agent di tempat serta perintah restart layanan, penyempurnaan manajemen layanan lintas platform, dan halaman Downloads, Documentation, serta Changelog.",
+      highlights: [
+        {
+          title: "Rotasi API Key & Restart Layanan di Tempat",
+          description:
+            "Menambahkan perintah `nova-backups set-api-key` (`change-api-key`) dan `nova-backups restart` agar API key baru langsung aktif tanpa uninstall atau instal ulang agent.",
+        },
+        {
+          title: "Penyempurnaan Layanan & CLI Lintas Platform",
+          description:
+            "Peningkatan pengelolaan siklus hidup Windows Service dan systemd Linux, pemantauan log langsung, serta panduan setup tanpa Docker.",
+        },
+        {
+          title: "Halaman Downloads, Documentation & Changelog",
+          description:
+            "Menambahkan halaman responsif khusus untuk unduhan binary agent, dokumentasi CLI/layanan, dan riwayat rilis dengan dukungan tema Light, Dark, dan System.",
+        },
+      ],
+    },
     {
       version: "v1.0.0",
       publishedAt: "2026-12-20",
