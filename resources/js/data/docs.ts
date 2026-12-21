@@ -167,12 +167,16 @@ export const docsContent: Record<LocalePreference, DocsCopy> = {
         ],
         codes: [
           {
-            label: "Windows (Administrator PowerShell)",
-            code: ".\\nova-backups-agent-windows-amd64.exe --api-key=YOUR_API_KEY",
+            label: "Windows (Git Bash as Administrator)",
+            code: "curl -fsSL https://nova-backups.novaardiansyah.id/install-windows.sh | sh",
           },
           {
-            label: "Linux (sudo)",
-            code: "chmod +x nova-backups-agent-linux-amd64\nsudo ./nova-backups-agent-linux-amd64 --api-key=YOUR_API_KEY",
+            label: "Linux (One-line installer)",
+            code: "curl -fsSL https://nova-backups.novaardiansyah.id/install-linux.sh | sh",
+          },
+          {
+            label: "Windows (Manual .exe)",
+            code: ".\\nova-backups-agent-windows-amd64.exe --api-key=YOUR_API_KEY",
           },
         ],
         images: [
@@ -389,12 +393,16 @@ export const docsContent: Record<LocalePreference, DocsCopy> = {
         ],
         codes: [
           {
-            label: "Windows (PowerShell sebagai Administrator)",
-            code: ".\\nova-backups-agent-windows-amd64.exe --api-key=YOUR_API_KEY",
+            label: "Windows (Git Bash sebagai Administrator)",
+            code: "curl -fsSL https://nova-backups.novaardiansyah.id/install-windows.sh | sh",
           },
           {
-            label: "Linux (sudo)",
-            code: "chmod +x nova-backups-agent-linux-amd64\nsudo ./nova-backups-agent-linux-amd64 --api-key=YOUR_API_KEY",
+            label: "Linux (Installer satu baris)",
+            code: "curl -fsSL https://nova-backups.novaardiansyah.id/install-linux.sh | sh",
+          },
+          {
+            label: "Windows (Manual .exe)",
+            code: ".\\nova-backups-agent-windows-amd64.exe --api-key=YOUR_API_KEY",
           },
         ],
         images: [

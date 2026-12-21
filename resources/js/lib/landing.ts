@@ -409,11 +409,11 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       ],
       quickInstallTitle: "Quick service setup",
       quickInstallDescription:
-        "Create an agent in Infrastructure -> Agents inside the panel, reveal your API key, and run the binary once to register and start the background service.",
-      windowsStepLabel: "Windows (PowerShell as Administrator)",
-      windowsCommand: ".\\nova-backups-agent-windows-amd64.exe --api-key=YOUR_API_KEY",
-      linuxStepLabel: "Linux (sudo)",
-      linuxCommand: "chmod +x nova-backups-agent-linux-amd64 && sudo ./nova-backups-agent-linux-amd64 --api-key=YOUR_API_KEY",
+        "Create an agent in Infrastructure -> Agents inside the panel, reveal your API key, then run the installer command and enter your API key when prompted.",
+      windowsStepLabel: "Windows (Git Bash as Administrator)",
+      windowsCommand: "curl -fsSL https://nova-backups.novaardiansyah.id/install-windows.sh | sh",
+      linuxStepLabel: "Linux (One-line installer)",
+      linuxCommand: "curl -fsSL https://nova-backups.novaardiansyah.id/install-linux.sh | sh",
       copyCommand: "Copy",
       copiedCommand: "Copied",
       prerequisitesNote:
@@ -695,11 +695,11 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       ],
       quickInstallTitle: "Instalasi layanan cepat",
       quickInstallDescription:
-        "Buat agent di menu Infrastructure -> Agents pada panel, salin API key Anda, lalu jalankan binary satu kali untuk mendaftarkan dan memulai layanan latar belakang.",
-      windowsStepLabel: "Windows (PowerShell sebagai Administrator)",
-      windowsCommand: ".\\nova-backups-agent-windows-amd64.exe --api-key=YOUR_API_KEY",
-      linuxStepLabel: "Linux (sudo)",
-      linuxCommand: "chmod +x nova-backups-agent-linux-amd64 && sudo ./nova-backups-agent-linux-amd64 --api-key=YOUR_API_KEY",
+        "Buat agent di menu Infrastructure -> Agents pada panel, salin API key Anda, lalu jalankan perintah instalasi dan masukkan API key saat diminta.",
+      windowsStepLabel: "Windows (Git Bash sebagai Administrator)",
+      windowsCommand: "curl -fsSL https://nova-backups.novaardiansyah.id/install-windows.sh | sh",
+      linuxStepLabel: "Linux (Installer satu baris)",
+      linuxCommand: "curl -fsSL https://nova-backups.novaardiansyah.id/install-linux.sh | sh",
       copyCommand: "Salin",
       copiedCommand: "Tersalin",
       prerequisitesNote:
