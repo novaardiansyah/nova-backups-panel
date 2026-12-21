@@ -8,10 +8,15 @@ use App\Services\BackupRunOrchestrator;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
+use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\Width;
@@ -21,6 +26,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Number;
 
@@ -121,17 +127,15 @@ class BackupSchedulesTable
             ->slideOver()
             ->modalWidth(Width::FourExtraLarge),
           Action::make('runNow')
-            ->label(__('Run Now'))
+            ->label(__('Backup Now'))
             ->icon(Heroicon::OutlinedPlay)
             ->color('success')
+            ->visible(fn (BackupSchedule $record): bool => ! $record->trashed())
             ->requiresConfirmation()
             ->action(function (BackupSchedule $record): void {
               Gate::authorize('update', $record);
 
-              $userId = auth()->id();
-              $run = app(BackupRunOrchestrator::class)->dispatch($record, 'manual', is_numeric($userId) ? (int) $userId : null, request()->ip());
-
-              if ($run === null) {
+              if (! self::dispatchBackupNow($record)) {
                 Notification::make()
                   ->title(__('Backup run skipped for :name', ['name' => $record->name]))
                   ->body(__('This schedule already has 2 pending backup runs.'))
@@ -146,6 +150,38 @@ class BackupSchedulesTable
                 ->success()
                 ->send();
             }),
+          Action::make('deactivate')
+            ->label(__('Non-Active'))
+            ->icon(Heroicon::OutlinedPauseCircle)
+            ->color('warning')
+            ->visible(fn (BackupSchedule $record): bool => ! $record->trashed() && $record->is_active)
+            ->requiresConfirmation()
+            ->action(function (BackupSchedule $record): void {
+              Gate::authorize('update', $record);
+
+              $record->update(['is_active' => false]);
+
+              Notification::make()
+                ->title(__(':name has been deactivated', ['name' => $record->name]))
+                ->warning()
+                ->send();
+            }),
+          Action::make('activate')
+            ->label(__('Activate'))
+            ->icon(Heroicon::OutlinedCheckCircle)
+            ->color('success')
+            ->visible(fn (BackupSchedule $record): bool => ! $record->trashed() && ! $record->is_active)
+            ->requiresConfirmation()
+            ->action(function (BackupSchedule $record): void {
+              Gate::authorize('update', $record);
+
+              $record->update(['is_active' => true]);
+
+              Notification::make()
+                ->title(__(':name has been activated', ['name' => $record->name]))
+                ->success()
+                ->send();
+            }),
           EditAction::make(),
           DeleteAction::make(),
           RestoreAction::make(),
@@ -153,8 +189,8 @@ class BackupSchedulesTable
             ->before(function (ForceDeleteAction $action, BackupSchedule $record): void {
               if ($record->runs()->withTrashed()->exists()) {
                 Notification::make()
-                  ->title('Backup schedule cannot be deleted')
-                  ->body("{$record->name} has run history and cannot be permanently deleted.")
+                  ->title(__('Backup schedule cannot be deleted'))
+                  ->body(__(':name has run history and cannot be permanently deleted.', ['name' => $record->name]))
                   ->warning()
                   ->send();
 
@@ -162,6 +198,155 @@ class BackupSchedulesTable
               }
             }),
         ]),
+      ])
+      ->toolbarActions([
+        BulkActionGroup::make([
+          BulkAction::make('backupNow')
+            ->label(__('Backup Now'))
+            ->icon(Heroicon::OutlinedPlay)
+            ->color('success')
+            ->requiresConfirmation()
+            ->deselectRecordsAfterCompletion()
+            ->action(function (Collection $records): void {
+              $queued = 0;
+              $skipped = 0;
+
+              /** @var BackupSchedule $record */
+              foreach ($records as $record) {
+                Gate::authorize('update', $record);
+
+                if ($record->trashed()) {
+                  continue;
+                }
+
+                if (self::dispatchBackupNow($record)) {
+                  $queued++;
+                } else {
+                  $skipped++;
+                }
+              }
+
+              if ($queued === 0 && $skipped === 0) {
+                Notification::make()
+                  ->title(__('No active schedules selected'))
+                  ->info()
+                  ->send();
+
+                return;
+              }
+
+              if ($queued > 0) {
+                Notification::make()
+                  ->title(__(':count backup run(s) queued', ['count' => $queued]))
+                  ->body($skipped > 0 ? (string) __(':count schedule(s) skipped due to pending run limit.', ['count' => $skipped]) : null)
+                  ->success()
+                  ->send();
+
+                return;
+              }
+
+              Notification::make()
+                ->title(__('All selected schedules skipped'))
+                ->body(__('Selected schedules already have 2 pending backup runs.'))
+                ->warning()
+                ->send();
+            }),
+          BulkAction::make('deactivate')
+            ->label(__('Non-Active'))
+            ->icon(Heroicon::OutlinedPauseCircle)
+            ->color('warning')
+            ->requiresConfirmation()
+            ->deselectRecordsAfterCompletion()
+            ->action(function (Collection $records): void {
+              $updated = 0;
+
+              /** @var BackupSchedule $record */
+              foreach ($records as $record) {
+                Gate::authorize('update', $record);
+
+                if ($record->trashed() || ! $record->is_active) {
+                  continue;
+                }
+
+                $record->update(['is_active' => false]);
+                $updated++;
+              }
+
+              if ($updated === 0) {
+                Notification::make()
+                  ->title(__('No active schedules selected'))
+                  ->info()
+                  ->send();
+
+                return;
+              }
+
+              Notification::make()
+                ->title(__(':count schedule(s) deactivated', ['count' => $updated]))
+                ->warning()
+                ->send();
+            }),
+          BulkAction::make('activate')
+            ->label(__('Activate'))
+            ->icon(Heroicon::OutlinedCheckCircle)
+            ->color('success')
+            ->requiresConfirmation()
+            ->deselectRecordsAfterCompletion()
+            ->action(function (Collection $records): void {
+              $updated = 0;
+
+              /** @var BackupSchedule $record */
+              foreach ($records as $record) {
+                Gate::authorize('update', $record);
+
+                if ($record->trashed() || $record->is_active) {
+                  continue;
+                }
+
+                $record->update(['is_active' => true]);
+                $updated++;
+              }
+
+              if ($updated === 0) {
+                Notification::make()
+                  ->title(__('No inactive schedules selected'))
+                  ->info()
+                  ->send();
+
+                return;
+              }
+
+              Notification::make()
+                ->title(__(':count schedule(s) activated', ['count' => $updated]))
+                ->success()
+                ->send();
+            }),
+          DeleteBulkAction::make(),
+          RestoreBulkAction::make(),
+          ForceDeleteBulkAction::make()
+            ->before(function (ForceDeleteBulkAction $action, Collection $records): void {
+              /** @var BackupSchedule $record */
+              foreach ($records as $record) {
+                if ($record->runs()->withTrashed()->exists()) {
+                  Notification::make()
+                    ->title(__('Backup schedule cannot be deleted'))
+                    ->body(__(':name has run history and cannot be permanently deleted.', ['name' => $record->name]))
+                    ->warning()
+                    ->send();
+
+                  $action->halt();
+                }
+              }
+            }),
+        ]),
       ]);
+  }
+
+  private static function dispatchBackupNow(BackupSchedule $record): bool
+  {
+    $userId = auth()->id();
+    $run = app(BackupRunOrchestrator::class)->dispatch($record, 'manual', is_numeric($userId) ? (int) $userId : null, request()->ip());
+
+    return $run !== null;
   }
 }

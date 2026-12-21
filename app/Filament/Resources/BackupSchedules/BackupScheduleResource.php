@@ -52,6 +52,16 @@ class BackupScheduleResource extends Resource
       ]);
   }
 
+  /** @return Builder<Model> */
+  public static function getRecordRouteBindingEloquentQuery(): Builder
+  {
+    return parent::getRecordRouteBindingEloquentQuery()
+      ->where('user_id', auth()->id())
+      ->withoutGlobalScopes([
+        SoftDeletingScope::class,
+      ]);
+  }
+
   public static function form(Schema $schema): Schema
   {
     return BackupScheduleForm::configure($schema);

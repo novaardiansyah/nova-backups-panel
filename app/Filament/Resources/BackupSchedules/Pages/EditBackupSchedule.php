@@ -7,6 +7,10 @@ use App\Models\BackupSchedule;
 use App\Models\BackupScheduleRule;
 use App\Models\BackupScheduleVersion;
 use App\Services\BackupScheduleSyncService;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\RestoreAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +18,26 @@ use Illuminate\Support\Facades\DB;
 class EditBackupSchedule extends EditRecord
 {
   protected static string $resource = BackupScheduleResource::class;
+
+  protected function getHeaderActions(): array
+  {
+    return [
+      DeleteAction::make(),
+      ForceDeleteAction::make()
+        ->before(function (ForceDeleteAction $action, BackupSchedule $record): void {
+          if ($record->runs()->withTrashed()->exists()) {
+            Notification::make()
+              ->title(__('Backup schedule cannot be deleted'))
+              ->body(__(':name has run history and cannot be permanently deleted.', ['name' => $record->name]))
+              ->warning()
+              ->send();
+
+            $action->halt();
+          }
+        }),
+      RestoreAction::make(),
+    ];
+  }
 
   /**
    * @param array<string, mixed> $data
