@@ -109,12 +109,23 @@ class AgentsTable
               return [
                 'api_key' => $credential?->token_ciphertext,
                 'expires_at' => $expiresAt !== null ? Carbon::parse($expiresAt)->toDateTimeString() : null,
+                ...self::installCommands($credential?->token_ciphertext),
               ];
             })
             ->schema([
               TextInput::make('api_key')
                 ->label(__('API Key'))
                 ->copyable(copyMessage: __('API Key copied to clipboard'))
+                ->readOnly()
+                ->placeholder('-'),
+              TextInput::make('windows_command')
+                ->label(__('Windows Install / Update Command'))
+                ->copyable(copyMessage: __('Windows command copied to clipboard'))
+                ->readOnly()
+                ->placeholder('-'),
+              TextInput::make('linux_command')
+                ->label(__('Linux Install / Update Command'))
+                ->copyable(copyMessage: __('Linux command copied to clipboard'))
                 ->readOnly()
                 ->placeholder('-'),
               DateTimePicker::make('expires_at')
@@ -139,6 +150,7 @@ class AgentsTable
               $action->fillData([
                 'api_key' => $apiKey,
                 'expires_at' => $savedExpiresAt !== null ? Carbon::parse($savedExpiresAt)->toDateTimeString() : null,
+                ...self::installCommands($apiKey),
               ]);
 
               Notification::make()
@@ -177,5 +189,30 @@ class AgentsTable
             }),
         ]),
       ]);
+  }
+
+  /**
+   * @return array{windows_command: string|null, linux_command: string|null}
+   */
+  private static function installCommands(?string $apiKey): array
+  {
+    if ($apiKey === null || $apiKey === '') {
+      return [
+        'windows_command' => null,
+        'linux_command' => null,
+      ];
+    }
+
+    $panelUrl = rtrim((string) config('app.url'), '/');
+    $defaultPanelUrl = 'https://nova-backups.novaardiansyah.id';
+    $isCustomPanel = $panelUrl !== '' && $panelUrl !== $defaultPanelUrl;
+
+    $windowsPanelPrefix = $isCustomPanel ? "\$env:NOVA_BACKUPS_PANEL_URL='{$panelUrl}'; " : '';
+    $linuxPanelFlag = $isCustomPanel ? " --panel-url={$panelUrl}" : '';
+
+    return [
+      'windows_command' => "powershell -NoProfile -ExecutionPolicy Bypass -Command \"\$env:NOVA_BACKUPS_API_KEY='{$apiKey}'; {$windowsPanelPrefix}irm {$panelUrl}/install-windows.ps1 | iex\"",
+      'linux_command' => "curl -fsSL {$panelUrl}/install-linux.sh | sh -s -- --api-key={$apiKey}{$linuxPanelFlag}",
+    ];
   }
 }
