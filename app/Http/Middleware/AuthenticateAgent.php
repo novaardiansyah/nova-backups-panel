@@ -3,8 +3,10 @@
 namespace App\Http\Middleware;
 
 use App\Models\AgentCredential;
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class AuthenticateAgent
@@ -24,7 +26,7 @@ class AuthenticateAgent
       ->where(function ($query): void {
         $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
       })
-      ->with('agent')
+      ->with('agent.user')
       ->first();
 
     if ($credential === null || $credential->agent === null) {
@@ -32,6 +34,12 @@ class AuthenticateAgent
     }
 
     $request->attributes->set('agent', $credential->agent);
+
+    $user = $credential->agent->user;
+    if ($user instanceof User) {
+      Auth::setUser($user);
+      $request->setUserResolver(fn (): User => $user);
+    }
 
     return $next($request);
   }
