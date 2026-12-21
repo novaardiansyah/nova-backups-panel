@@ -55,7 +55,7 @@
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       name: "Nova Backups Agent",
-      softwareVersion: "1.2.0",
+      softwareVersion: "1.2.1",
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "Windows, Linux",
       description: content.download.description,

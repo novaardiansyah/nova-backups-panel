@@ -5,7 +5,7 @@ set -eu
 # Usage:
 #   curl -fsSL https://nova-backups.novaardiansyah.id/install-linux.sh | sh
 
-VERSION="${NOVA_BACKUPS_VERSION:-1.2.0}"
+VERSION="${NOVA_BACKUPS_VERSION:-1.2.1}"
 BASE_URL="${NOVA_BACKUPS_BASE_URL:-https://files.novaardiansyah.id/release/nova-backups}"
 PANEL_URL="${NOVA_BACKUPS_PANEL_URL:-https://nova-backups.novaardiansyah.id}"
 API_KEY="${NOVA_BACKUPS_API_KEY:-}"
@@ -20,7 +20,7 @@ Usage:
 Options:
   --api-key=KEY      Agent API key from Nova Backups Panel (skips prompt)
   --panel-url=URL    Override panel URL (default: https://nova-backups.novaardiansyah.id)
-  --version=VER      Agent version to install (default: 1.2.0)
+  --version=VER      Agent version to install (default: 1.2.1)
   -h, --help         Show this help message
 EOF
 }

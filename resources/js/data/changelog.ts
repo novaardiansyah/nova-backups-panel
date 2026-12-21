@@ -32,7 +32,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Every release of Nova Backups Panel and Nova Backups Agent, including platform support, security updates, and workflow improvements.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Download v1.2.0",
+    downloadsCta: "Download v1.2.1",
     latest: "Latest",
     highlights: "Highlights",
     releaseLink: "View release on GitHub",
@@ -44,7 +44,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Setiap rilis Nova Backups Panel dan Nova Backups Agent, termasuk dukungan platform, pembaruan keamanan, dan peningkatan alur kerja.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Unduh v1.2.0",
+    downloadsCta: "Unduh v1.2.1",
     latest: "Terbaru",
     highlights: "Sorotan Rilis",
     releaseLink: "Lihat rilis di GitHub",
@@ -54,6 +54,30 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
 
 export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
   en: [
+    {
+      version: "v1.2.1",
+      publishedAt: "2026-12-22",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.1",
+      summary:
+        "Fixes nested folder preservation in RAR archives, attributes agent heartbeat activity logs to the owning user, and adds Backup Schedule pause, Backup Now, and Soft Delete bulk actions.",
+      highlights: [
+        {
+          title: "Preserved Folder Structure in RAR Archives",
+          description:
+            "Updated `nova-backups-agent` to archive relative paths per source base directory without `-ep1`, preserving nested subdirectories and multi-source directory trees.",
+        },
+        {
+          title: "Activity Log User Attribution for Heartbeats",
+          description:
+            "Resolved the owning user from the agent API key in `AuthenticateAgent` so heartbeat and agent activity logs record `causer_type`, `causer_id`, and user name instead of `System`.",
+        },
+        {
+          title: "Backup Schedule Actions & Soft Delete Bulk Actions",
+          description:
+            "Added `Non-Active` and `Activate` record and bulk actions, renamed `Run Now` to `Backup Now` with a bulk action, and completed Filament Soft Delete bulk/header actions.",
+        },
+      ],
+    },
     {
       version: "v1.2.0",
       publishedAt: "2026-12-21",
@@ -114,6 +138,30 @@ export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
     },
   ],
   id: [
+    {
+      version: "v1.2.1",
+      publishedAt: "2026-12-22",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.1",
+      summary:
+        "Memperbaiki struktur folder bersarang pada arsip RAR, mencatat user pemilik pada activity log heartbeat agent, serta menambahkan aksi massal Non-Active, Backup Now, dan Soft Delete pada Backup Schedules.",
+      highlights: [
+        {
+          title: "Struktur Folder Bersarang pada Arsip RAR",
+          description:
+            "Memperbarui `nova-backups-agent` agar mengarsipkan path relatif per direktori sumber tanpa flag `-ep1` sehingga subfolder tetap terjaga.",
+        },
+        {
+          title: "Atribusi User pada Activity Log Heartbeat",
+          description:
+            "Mendeteksi user pemilik dari API key agent di `AuthenticateAgent` sehingga log heartbeat mencatat `causer_type`, `causer_id`, dan nama user alih-alih `System`.",
+        },
+        {
+          title: "Aksi Jadwal Backup & Bulk Action Soft Delete",
+          description:
+            "Menambahkan aksi `Non-Active`/`Activate`, mengganti `Run Now` menjadi `Backup Now` beserta aksi massalnya, serta melengkapi dukungan Soft Delete di `BackupScheduleResource`.",
+        },
+      ],
+    },
     {
       version: "v1.2.0",
       publishedAt: "2026-12-21",
