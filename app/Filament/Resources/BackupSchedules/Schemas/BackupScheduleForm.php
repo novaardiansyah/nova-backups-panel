@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\BackupSchedules\Schemas;
 
 use App\Models\Agent;
+use App\Models\BackupSchedule;
 use App\Models\StorageAccount;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -21,163 +22,170 @@ use Illuminate\Support\Number;
 
 class BackupScheduleForm
 {
-  public static function configure(Schema $schema): Schema
-  {
-    return $schema
-      ->components([
-        Tabs::make('BackupScheduleTabs')
-          ->columnSpanFull()
-          ->persistTabInQueryString()
-          ->tabs([
-            Tab::make(__('General'))
-              ->icon(Heroicon::OutlinedCog6Tooth)
-              ->schema([
-                Section::make(__('Schedule Details'))
-                  ->columns(2)
-                  ->schema([
-                    TextInput::make('name')
-                      ->label(__('Name'))
-                      ->required()
-                      ->maxLength(150),
-                    Select::make('agent_id')
-                      ->label(__('Agent'))
-                      ->options(fn (): array => Agent::query()->where('user_id', auth()->id())->orderBy('name')->pluck('name', 'id')->all())
-                      ->required()
-                      ->searchable(),
-                    Textarea::make('description')
-                      ->label(__('Description'))
-                      ->columnSpanFull()
-                      ->rows(2),
-                    Toggle::make('is_active')
-                      ->label(__('Active'))
-                      ->default(true),
-                    Toggle::make('keep_local_default')
-                      ->label(__('Keep Local Archive'))
-                      ->live()
-                      ->default(false),
-                  ]),
-              ]),
-            Tab::make(__('Schedules'))
-              ->icon(Heroicon::OutlinedCalendarDays)
-              ->badge(fn (Get $get): int => is_array($get('schedules')) ? count($get('schedules')) : 0)
-              ->schema([
-                Repeater::make('schedules')
-                  ->hiddenLabel()
-                  ->minItems(1)
-                  ->defaultItems(1)
-                  ->columns(3)
-                  ->schema([
-                    Select::make('schedule_type')
-                      ->label(__('Schedule Type'))
-                      ->options([
-                        'minutes' => __('Minutes'),
-                        'hourly' => __('Hourly'),
-                        'daily' => __('Daily'),
-                        'weekly' => __('Weekly'),
-                        'monthly' => __('Monthly'),
-                      ])
-                      ->native(false)
-                      ->live()
-                      ->default('daily')
-                      ->required(),
-                    TextInput::make('schedule_interval_minutes')
-                      ->label(__('Every (Minutes)'))
-                      ->numeric()
-                      ->integer()
-                      ->minValue(5)
-                      ->maxValue(59)
-                      ->default(5)
-                      ->suffix(__('minutes'))
-                      ->visible(fn (Get $get): bool => $get('schedule_type') === 'minutes')
-                      ->required(fn (Get $get): bool => $get('schedule_type') === 'minutes'),
-                    TextInput::make('schedule_interval_hours')
-                      ->label(__('Every (Hours)'))
-                      ->numeric()
-                      ->integer()
-                      ->minValue(1)
-                      ->maxValue(23)
-                      ->default(1)
-                      ->suffix(__('hours'))
-                      ->visible(fn (Get $get): bool => $get('schedule_type') === 'hourly')
-                      ->required(fn (Get $get): bool => $get('schedule_type') === 'hourly'),
-                    Select::make('schedule_day_of_week')
-                      ->label(__('Day of Week'))
-                      ->options([
-                        '1' => __('Monday'),
-                        '2' => __('Tuesday'),
-                        '3' => __('Wednesday'),
-                        '4' => __('Thursday'),
-                        '5' => __('Friday'),
-                        '6' => __('Saturday'),
-                        '0' => __('Sunday'),
-                      ])
-                      ->native(false)
-                      ->default('1')
-                      ->visible(fn (Get $get): bool => $get('schedule_type') === 'weekly')
-                      ->required(fn (Get $get): bool => $get('schedule_type') === 'weekly'),
-                    Select::make('schedule_day_of_month')
-                      ->label(__('Day of Month'))
-                      ->options(collect(range(1, 31))->mapWithKeys(fn (int $day): array => [(string) $day => (string) Number::ordinal($day)])->all())
-                      ->native(false)
-                      ->default('1')
-                      ->visible(fn (Get $get): bool => $get('schedule_type') === 'monthly')
-                      ->required(fn (Get $get): bool => $get('schedule_type') === 'monthly'),
-                    TimePicker::make('schedule_time')
-                      ->label(__('Time'))
-                      ->seconds(false)
-                      ->format('H:i')
-                      ->default('09:00')
-                      ->visible(fn (Get $get): bool => in_array($get('schedule_type'), ['daily', 'weekly', 'monthly'], true))
-                      ->required(fn (Get $get): bool => in_array($get('schedule_type'), ['daily', 'weekly', 'monthly'], true)),
-                  ]),
-              ]),
-            Tab::make(__('Backup Sources'))
-              ->icon(Heroicon::OutlinedFolderOpen)
-              ->badge(fn (Get $get): int => is_array($get('sources')) ? count($get('sources')) : 0)
-              ->schema([
-                Repeater::make('sources')
-                  ->hiddenLabel()
-                  ->minItems(1)
-                  ->defaultItems(1)
-                  ->schema([
-                    TextInput::make('path')
-                      ->label(__('Path'))
-                      ->required()
-                      ->maxLength(1000)
-                      ->placeholder('/var/www/app'),
-                    TagsInput::make('exclusions')
-                      ->label(__('Exclude Items'))
-                      ->placeholder('Add glob pattern (e.g. *.log, node_modules)'),
-                  ]),
-              ]),
-            Tab::make(__('Destinations'))
-              ->icon(Heroicon::OutlinedCloudArrowUp)
-              ->badge(fn (Get $get): int => is_array($get('destinations')) ? count($get('destinations')) : 0)
-              ->schema([
-                Repeater::make('destinations')
-                  ->hiddenLabel()
-                  ->minItems(fn (Get $get): int => ! (bool) $get('keep_local_default') ? 1 : 0)
-                  ->required(fn (Get $get): bool => ! (bool) $get('keep_local_default'))
-                  ->defaultItems(1)
-                  ->columns(3)
-                  ->schema([
-                    Select::make('storage_account_id')
-                      ->label(__('Storage Account'))
-                      ->options(fn (): array => StorageAccount::query()->where('user_id', auth()->id())->orderBy('name')->pluck('name', 'id')->all())
-                      ->required()
-                      ->searchable(),
-                    TextInput::make('remote_folder_id')
-                      ->label(__('Google Drive Path'))
-                      ->placeholder('/Backups')
-                      ->maxLength(255),
-                    TextInput::make('filename')
-                      ->label(__('Filename'))
-                      ->placeholder('my-backup')
-                      ->helperText(__('Format: {filename}-Ymd-His.rar'))
-                      ->maxLength(150),
-                  ]),
-              ]),
-          ]),
-      ]);
-  }
+	public static function configure(Schema $schema): Schema
+	{
+		return $schema
+			->components([
+				Tabs::make('BackupScheduleTabs')
+					->columnSpanFull()
+					->persistTabInQueryString()
+					->tabs([
+						Tab::make(__('General'))
+							->icon(Heroicon::OutlinedCog6Tooth)
+							->schema([
+								Section::make(__('Schedule Details'))
+									->columns(2)
+									->schema([
+										TextInput::make('name')
+											->label(__('Name'))
+											->required()
+											->maxLength(150),
+										Select::make('agent_id')
+											->label(__('Agent'))
+											->options(fn(): array => Agent::query()->where('user_id', auth()->id())->orderBy('name')->pluck('name', 'id')->all())
+											->required()
+											->searchable(),
+										Textarea::make('description')
+											->label(__('Description'))
+											->columnSpanFull()
+											->rows(2),
+										Toggle::make('is_active')
+											->label(__('Active'))
+											->default(true),
+										Toggle::make('keep_local_default')
+											->label(__('Keep Local Archive'))
+											->live()
+											->default(false),
+									]),
+							]),
+						Tab::make(__('Schedules'))
+							->icon(Heroicon::OutlinedCalendarDays)
+							->badge(fn(Get $get): int => is_array($get('schedules')) ? count($get('schedules')) : 0)
+							->schema([
+								Repeater::make('schedules')
+									->hiddenLabel()
+									->minItems(1)
+									->defaultItems(1)
+									->columns(3)
+									->schema([
+										Select::make('schedule_type')
+											->label(__('Schedule Type'))
+											->options([
+												'minutes' => __('Minutes'),
+												'hourly' => __('Hourly'),
+												'daily' => __('Daily'),
+												'weekly' => __('Weekly'),
+												'monthly' => __('Monthly'),
+											])
+											->native(false)
+											->live()
+											->default('daily')
+											->required(),
+										TextInput::make('schedule_interval_minutes')
+											->label(__('Every (Minutes)'))
+											->numeric()
+											->integer()
+											->minValue(5)
+											->maxValue(59)
+											->default(5)
+											->suffix(__('minutes'))
+											->visible(fn(Get $get): bool => $get('schedule_type') === 'minutes')
+											->required(fn(Get $get): bool => $get('schedule_type') === 'minutes'),
+										TextInput::make('schedule_interval_hours')
+											->label(__('Every (Hours)'))
+											->numeric()
+											->integer()
+											->minValue(1)
+											->maxValue(23)
+											->default(1)
+											->suffix(__('hours'))
+											->visible(fn(Get $get): bool => $get('schedule_type') === 'hourly')
+											->required(fn(Get $get): bool => $get('schedule_type') === 'hourly'),
+										Select::make('schedule_day_of_week')
+											->label(__('Day of Week'))
+											->options([
+												'1' => __('Monday'),
+												'2' => __('Tuesday'),
+												'3' => __('Wednesday'),
+												'4' => __('Thursday'),
+												'5' => __('Friday'),
+												'6' => __('Saturday'),
+												'0' => __('Sunday'),
+											])
+											->native(false)
+											->default('1')
+											->visible(fn(Get $get): bool => $get('schedule_type') === 'weekly')
+											->required(fn(Get $get): bool => $get('schedule_type') === 'weekly'),
+										Select::make('schedule_day_of_month')
+											->label(__('Day of Month'))
+											->options(collect(range(1, 31))->mapWithKeys(fn(int $day): array => [(string) $day => (string) Number::ordinal($day)])->all())
+											->native(false)
+											->default('1')
+											->visible(fn(Get $get): bool => $get('schedule_type') === 'monthly')
+											->required(fn(Get $get): bool => $get('schedule_type') === 'monthly'),
+										TimePicker::make('schedule_time')
+											->label(__('Time'))
+											->seconds(false)
+											->format('H:i')
+											->default('09:00')
+											->visible(fn(Get $get): bool => in_array($get('schedule_type'), ['daily', 'weekly', 'monthly'], true))
+											->required(fn(Get $get): bool => in_array($get('schedule_type'), ['daily', 'weekly', 'monthly'], true)),
+									]),
+							]),
+						Tab::make(__('Backup Sources'))
+							->icon(Heroicon::OutlinedFolderOpen)
+							->badge(fn(Get $get): int => is_array($get('sources')) ? count($get('sources')) : 0)
+							->schema([
+								Repeater::make('sources')
+									->hiddenLabel()
+									->minItems(1)
+									->defaultItems(1)
+									->schema([
+										TextInput::make('path')
+											->label(__('Path'))
+											->required()
+											->maxLength(1000)
+											->placeholder('/var/www/app'),
+										TagsInput::make('exclusions')
+											->label(__('Exclude Items'))
+											->placeholder('Add glob pattern (e.g. *.log, node_modules)'),
+									]),
+							]),
+						Tab::make(__('Destinations'))
+							->icon(Heroicon::OutlinedCloudArrowUp)
+							->badge(fn(Get $get): int => is_array($get('destinations')) ? count($get('destinations')) : 0)
+							->schema([
+								Repeater::make('destinations')
+									->hiddenLabel()
+									->minItems(fn(Get $get): int => ! (bool) $get('keep_local_default') ? 1 : 0)
+									->required(fn(Get $get): bool => ! (bool) $get('keep_local_default'))
+									->defaultItems(1)
+									->columns(1)
+									->schema([
+										Select::make('storage_account_id')
+											->label(__('Storage Account'))
+											->options(fn(): array => StorageAccount::query()->where('user_id', auth()->id())->orderBy('name')->pluck('name', 'id')->all())
+											->required()
+											->searchable(),
+										TextInput::make('remote_folder_id')
+											->label(__('Google Drive Path'))
+											->placeholder('/backups/{Y-m-d}')
+											->datalist(['/backups', '/backups/{Y-m-d}', '/backups/projects', '/backups/others'])
+											->autocomplete(false)
+											->maxLength(255)
+											->live(onBlur: true)
+											->hint(fn(?string $state): ?string => BackupSchedule::generateDestinationPath($state)),
+										TextInput::make('filename')
+											->label(__('Filename'))
+											->placeholder('my-backup')
+											->helperText(__('Tokens: {YmdHis}. Default: -Ymd-His.rar'))
+											->autocomplete(false)
+											->maxLength(150)
+											->live(onBlur: true)
+											->hint(fn(?string $state): string => BackupSchedule::generateFilename($state)),
+									]),
+							]),
+					]),
+			]);
+	}
 }

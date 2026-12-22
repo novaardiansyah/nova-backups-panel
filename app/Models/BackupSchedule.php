@@ -112,4 +112,66 @@ class BackupSchedule extends Model
 
     return $nearest;
   }
+
+  public static function parsePattern(?string $pattern): ?string
+  {
+    if ($pattern === null || $pattern === '') {
+      return $pattern;
+    }
+
+    $now = now();
+    $tokens = [
+      'Y' => $now->format('Y'),
+      'm' => $now->format('m'),
+      'd' => $now->format('d'),
+      'H' => $now->format('H'),
+      'i' => $now->format('i'),
+      's' => $now->format('s'),
+    ];
+
+    return preg_replace_callback('/\{([^}]+)\}/', function (array $matches) use ($tokens): string {
+      if (! preg_match('/[YmdHis]/', $matches[1])) {
+        return $matches[0];
+      }
+
+      return strtr($matches[1], $tokens);
+    }, $pattern);
+  }
+
+  public static function hasDatePattern(?string $pattern): bool
+  {
+    if ($pattern === null || $pattern === '') {
+      return false;
+    }
+
+    return (bool) preg_match('/\{[^}]*[YmdHis][^}]*\}/', $pattern);
+  }
+
+  public static function generateFilename(?string $pattern, string $extension = '.rar'): string
+  {
+    $trimmed = trim((string) $pattern);
+    if ($trimmed === '') {
+      return '-';
+    }
+
+    $base = (string) preg_replace('/\.(rar|zip)$/i', '', $trimmed);
+    if ($base === '') {
+      return '-';
+    }
+
+    if (static::hasDatePattern($base)) {
+      return (static::parsePattern($base) ?? $base) . $extension;
+    }
+
+    return $base . '-' . now()->format('Ymd-His') . $extension;
+  }
+
+  public static function generateDestinationPath(?string $path): ?string
+  {
+    if ($path === null || trim($path) === '') {
+      return $path;
+    }
+
+    return static::parsePattern($path);
+  }
 }
