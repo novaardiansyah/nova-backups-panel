@@ -54,9 +54,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
-    'agent_version' => env('AGENT_VERSION', '1.2.3'),
+    'agent_version' => env('AGENT_VERSION'),
 
-    'agent_download_base_url' => env('AGENT_DOWNLOAD_BASE_URL', 'https://files.novaardiansyah.id/release/nova-backups'),
+    'agent_download_base_url' => env('AGENT_DOWNLOAD_BASE_URL'),
 
     /*
     |--------------------------------------------------------------------------
