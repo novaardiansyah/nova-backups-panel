@@ -32,7 +32,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Every release of Nova Backups Panel and Nova Backups Agent, including platform support, security updates, and workflow improvements.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Download v1.2.2",
+    downloadsCta: "Download v1.2.3",
     latest: "Latest",
     highlights: "Highlights",
     releaseLink: "View release on GitHub",
@@ -44,7 +44,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Setiap rilis Nova Backups Panel dan Nova Backups Agent, termasuk dukungan platform, pembaruan keamanan, dan peningkatan alur kerja.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Unduh v1.2.2",
+    downloadsCta: "Unduh v1.2.3",
     latest: "Terbaru",
     highlights: "Sorotan Rilis",
     releaseLink: "Lihat rilis di GitHub",
@@ -54,6 +54,25 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
 
 export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
   en: [
+    {
+      version: "v1.2.3",
+      publishedAt: "2026-12-22",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.3",
+      summary:
+        "Adds {YmdHis} date pattern preview and runtime expansion for Google Drive paths and filenames, and prevents duplicate Google Drive folders on upload.",
+      highlights: [
+        {
+          title: "Date Pattern Preview & Expansion ({YmdHis})",
+          description:
+            "Backup Schedule destinations now support `{YmdHis}` placeholders (e.g. `/backups/{Y-m-d}`) with live previews in the panel and automatic expansion by the agent, appending `-Ymd-His` to filenames only when no date pattern is provided.",
+        },
+        {
+          title: "Duplicate-Free Google Drive Folder Resolution",
+          description:
+            "Updated Google Drive OAuth to request the `drive` scope so pre-existing folders are visible before upload, and ordered folder lookups by `createdTime` to deterministically reuse the oldest matching folder.",
+        },
+      ],
+    },
     {
       version: "v1.2.2",
       publishedAt: "2026-12-22",
@@ -157,6 +176,25 @@ export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
     },
   ],
   id: [
+    {
+      version: "v1.2.3",
+      publishedAt: "2026-12-22",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.3",
+      summary:
+        "Menambahkan preview serta pemrosesan pola tanggal `{YmdHis}` untuk Google Drive Path dan Filename, serta mencegah pembuatan folder Google Drive ganda saat upload.",
+      highlights: [
+        {
+          title: "Preview & Pemrosesan Pola Tanggal ({YmdHis})",
+          description:
+            "Konfigurasi tujuan Backup Schedule kini mendukung token `{YmdHis}` (misalnya `/backups/{Y-m-d}`) dengan preview langsung di panel dan ekspansi otomatis di agent, serta menambahkan `-Ymd-His` ke filename hanya jika tidak ada pola tanggal.",
+        },
+        {
+          title: "Resolusi Folder Google Drive Tanpa Duplikat",
+          description:
+            "Memperbarui OAuth Google Drive ke scope `drive` agar folder yang sudah ada terbaca sebelum upload, dan mengurutkan pencarian folder berdasarkan `createdTime` untuk menggunakan folder tertua secara konsisten.",
+        },
+      ],
+    },
     {
       version: "v1.2.2",
       publishedAt: "2026-12-22",
