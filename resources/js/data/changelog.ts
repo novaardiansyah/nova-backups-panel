@@ -32,7 +32,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Every release of Nova Backups Panel and Nova Backups Agent, including platform support, security updates, and workflow improvements.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Download v1.2.3",
+    downloadsCta: "Download v1.2.4",
     latest: "Latest",
     highlights: "Highlights",
     releaseLink: "View release on GitHub",
@@ -44,7 +44,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Setiap rilis Nova Backups Panel dan Nova Backups Agent, termasuk dukungan platform, pembaruan keamanan, dan peningkatan alur kerja.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Unduh v1.2.3",
+    downloadsCta: "Unduh v1.2.4",
     latest: "Terbaru",
     highlights: "Sorotan Rilis",
     releaseLink: "Lihat rilis di GitHub",
@@ -54,6 +54,25 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
 
 export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
   en: [
+    {
+      version: "v1.2.4",
+      publishedAt: "2026-12-22",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.4",
+      summary:
+        "Improves Google Drive folder lookup reliability with paginated case-insensitive matching and adds a one-click Reconnect action in Storage Accounts.",
+      highlights: [
+        {
+          title: "Case-Insensitive Paginated Google Drive Folder Lookup",
+          description:
+            "Updated the agent folder search to paginate all non-trashed subfolders in the target parent and match case-insensitively (preferring exact case) so folders like `/Backups` and `/backups` are never duplicated.",
+        },
+        {
+          title: "One-Click Google Drive Reconnect",
+          description:
+            "Added a `Reconnect` row action in Storage Accounts so previously connected Google Drive accounts can easily re-authorize with the full `drive` scope.",
+        },
+      ],
+    },
     {
       version: "v1.2.3",
       publishedAt: "2026-12-22",
@@ -176,6 +195,25 @@ export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
     },
   ],
   id: [
+    {
+      version: "v1.2.4",
+      publishedAt: "2026-12-22",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.4",
+      summary:
+        "Meningkatkan keandalan pencarian folder Google Drive dengan pencocokan case-insensitive berpaginasi dan menambahkan aksi Reconnect satu klik di Storage Accounts.",
+      highlights: [
+        {
+          title: "Pencarian Folder Google Drive Case-Insensitive & Berpaginasi",
+          description:
+            "Memperbarui pencarian folder agent untuk memaginasi seluruh subfolder non-trashed di parent tujuan dan mencocokkan nama secara case-insensitive (dengan prioritas exact-case) agar folder seperti `/Backups` dan `/backups` tidak terduplikasi.",
+        },
+        {
+          title: "Aksi Reconnect Google Drive Satu Klik",
+          description:
+            "Menambahkan aksi `Reconnect` pada daftar Storage Accounts agar akun Google Drive yang terhubung sebelumnya dapat melakukan otorisasi ulang dengan scope `drive` penuh.",
+        },
+      ],
+    },
     {
       version: "v1.2.3",
       publishedAt: "2026-12-22",

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\StorageAccounts\Tables;
 
 use App\Models\StorageAccount;
+use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -12,6 +13,7 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
@@ -69,6 +71,11 @@ class StorageAccountsTable
           ViewAction::make()
             ->slideOver()
             ->modalWidth(Width::ThreeExtraLarge),
+          Action::make('reconnect')
+            ->label(__('Reconnect'))
+            ->icon(Heroicon::OutlinedArrowPath)
+            ->visible(fn (StorageAccount $record): bool => $record->provider === 'google_drive')
+            ->url(route('client.storage-accounts.google.redirect')),
           EditAction::make()
             ->modalWidth(Width::Medium)
             ->schema([
