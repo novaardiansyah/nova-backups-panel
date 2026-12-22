@@ -2,7 +2,13 @@
 
 namespace App\Filament\Resources\BackupSchedules\Tables;
 
+use App\Filament\Resources\BackupSchedules\BackupScheduleResource;
+use App\Models\BackupExclusion;
 use App\Models\BackupSchedule;
+use App\Models\BackupScheduleDestination;
+use App\Models\BackupScheduleRule;
+use App\Models\BackupScheduleVersion;
+use App\Models\BackupSource;
 use App\Models\BackupUpload;
 use App\Services\BackupRunOrchestrator;
 use Carbon\Carbon;
@@ -15,6 +21,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\ReplicateAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
@@ -27,6 +34,7 @@ use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Number;
 
@@ -183,6 +191,71 @@ class BackupSchedulesTable
                 ->send();
             }),
           EditAction::make(),
+          ReplicateAction::make()
+			->color('warning')
+			->icon(Heroicon::OutlinedDocumentDuplicate)
+            ->visible(fn (BackupSchedule $record): bool => ! $record->trashed())
+            ->authorize(fn (BackupSchedule $record): bool => Gate::allows('create', BackupSchedule::class) && Gate::allows('view', $record))
+			->requiresConfirmation()
+            ->excludeAttributes(['uid', 'uploaded_backups_count', 'uploaded_backups_size', 'sources_count', 'destinations_count'])
+            ->beforeReplicaSaved(function (BackupSchedule $replica): void {
+              $replica->name = "{$replica->name} (Copy)";
+              $replica->is_active = false;
+            })
+            ->after(function (BackupSchedule $record, BackupSchedule $replica): void {
+              DB::transaction(function () use ($record, $replica): void {
+                $record->loadMissing(['versions', 'sources.exclusions', 'destinations', 'rules']);
+
+                /** @var BackupScheduleVersion|null $latestVersion */
+                $latestVersion = $record->versions->sortByDesc('version')->first();
+                BackupScheduleVersion::create([
+                  'backup_schedule_id' => $replica->id,
+                  'version' => 1,
+                  'archive_format' => $latestVersion->archive_format ?? 'rar',
+                  'compression_level' => $latestVersion->compression_level ?? 3,
+                  'keep_local_default' => $latestVersion->keep_local_default ?? false,
+                  'configuration' => $latestVersion->configuration ?? ['sources' => [], 'destinations' => []],
+                ]);
+
+                foreach ($record->sources as $source) {
+                  $newSource = BackupSource::create([
+                    'backup_schedule_id' => $replica->id,
+                    'path' => $source->path,
+                    'is_active' => $source->is_active,
+                  ]);
+
+                  foreach ($source->exclusions as $exclusion) {
+                    BackupExclusion::create([
+                      'backup_source_id' => $newSource->id,
+                      'pattern' => $exclusion->pattern,
+                      'pattern_type' => $exclusion->pattern_type,
+                    ]);
+                  }
+                }
+
+                foreach ($record->destinations as $destination) {
+                  BackupScheduleDestination::create([
+                    'backup_schedule_id' => $replica->id,
+                    'storage_account_id' => $destination->storage_account_id,
+                    'remote_folder_id' => $destination->remote_folder_id,
+                    'filename' => $destination->filename,
+                    'is_required' => $destination->is_required,
+                  ]);
+                }
+
+                foreach ($record->rules as $rule) {
+                  BackupScheduleRule::create([
+                    'backup_schedule_id' => $replica->id,
+                    'schedule_type' => $rule->schedule_type,
+                    'cron_expression' => $rule->cron_expression,
+                    'timezone' => $rule->timezone,
+                    'next_run_at' => $rule->next_run_at,
+                    'is_enabled' => $rule->is_enabled,
+                  ]);
+                }
+              });
+            })
+            ->successRedirectUrl(fn (BackupSchedule $replica): string => BackupScheduleResource::getUrl('edit', ['record' => $replica])),
           DeleteAction::make(),
           RestoreAction::make(),
           ForceDeleteAction::make()
