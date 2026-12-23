@@ -32,7 +32,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Every release of Nova Backups Panel and Nova Backups Agent, including platform support, security updates, and workflow improvements.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Download v1.2.4",
+    downloadsCta: "Download v1.2.5",
     latest: "Latest",
     highlights: "Highlights",
     releaseLink: "View release on GitHub",
@@ -44,7 +44,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Setiap rilis Nova Backups Panel dan Nova Backups Agent, termasuk dukungan platform, pembaruan keamanan, dan peningkatan alur kerja.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Unduh v1.2.4",
+    downloadsCta: "Unduh v1.2.5",
     latest: "Terbaru",
     highlights: "Sorotan Rilis",
     releaseLink: "Lihat rilis di GitHub",
@@ -54,6 +54,35 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
 
 export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
   en: [
+    {
+      version: "v1.2.5",
+      publishedAt: "2026-12-23",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.5",
+      summary:
+        "Improves archive resilience for UTF-8 filenames and unreadable files, enforces installer prerequisites, persists panel login sessions for 30 days, and streamlines Backup Runs and Backup Schedules workflows.",
+      highlights: [
+        {
+          title: "UTF-8 Filename & Unreadable File Resilience in Archive",
+          description:
+            "Updated `nova-backups-agent` to pass `-scfl` for UTF-8 `@listfile` parsing, skip unreadable or invalid child files during directory scanning and pre-archive checks, and treat RAR exit code `1` as non-fatal when an archive is produced.",
+        },
+        {
+          title: "Prerequisite Enforcement in Installers",
+          description:
+            "Updated `install-linux.sh` and `install-windows.ps1` to validate `root`/`sudo` (or Administrator), `systemd`, and `rar`/`WinRAR`, auto-installing missing dependencies when possible and aborting with clear manual instructions otherwise.",
+        },
+        {
+          title: "Unified Backup Runs, Filters & Schedule Shortcuts",
+          description:
+            "Merged `Backup Files` into `Backup Runs` with toggleable hidden-by-default file columns, added Trigger/Status/Agent filters, added an `Edit` shortcut to the linked schedule, and added `Replicate` on Backup Schedules.",
+        },
+        {
+          title: "30-Day Persistent Panel Login Sessions",
+          description:
+            "Configured panel sessions to persist for 30 days (`43200` minutes) across browser restarts using `http-only` cookies.",
+        },
+      ],
+    },
     {
       version: "v1.2.4",
       publishedAt: "2026-12-22",
@@ -195,6 +224,35 @@ export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
     },
   ],
   id: [
+    {
+      version: "v1.2.5",
+      publishedAt: "2026-12-23",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.5",
+      summary:
+        "Meningkatkan ketahanan arsip untuk nama file UTF-8 dan file tidak terbaca, memastikan prasyarat installer terpenuhi, memperpanjang sesi login panel menjadi 30 hari, serta menyederhanakan alur Backup Runs dan Backup Schedules.",
+      highlights: [
+        {
+          title: "Dukungan Nama File UTF-8 & Abaikan File Tidak Terbaca",
+          description:
+            "Memperbarui `nova-backups-agent` untuk mengirim `-scfl` agar `@listfile` dibaca sebagai UTF-8, melewati file/direktori anak yang tidak terbaca saat scan dan pra-arsip, serta menangani exit code RAR `1` secara non-fatal bila arsip berhasil dibuat.",
+        },
+        {
+          title: "Validasi & Instalasi Otomatis Prasyarat Installer",
+          description:
+            "Memperbarui `install-linux.sh` dan `install-windows.ps1` untuk memvalidasi `root`/`sudo` (atau Administrator), `systemd`, dan `rar`/`WinRAR`, menginstall otomatis jika memungkinkan, atau membatalkan instalasi dengan panduan manual.",
+        },
+        {
+          title: "Penyatuan Backup Files ke Backup Runs, Filter & Pintasan",
+          description:
+            "Menggabungkan `Backup Files` ke `Backup Runs` dengan kolom file tersembunyi yang dapat di-toggle, menambahkan filter Trigger/Status/Agent, pintasan `Edit` ke jadwal terkait, serta aksi `Replicate` pada Backup Schedules.",
+        },
+        {
+          title: "Sesi Login Panel Persisten 30 Hari",
+          description:
+            "Mengonfigurasi sesi login panel agar berlaku selama 30 hari (`43200` menit) saat browser di-restart menggunakan cookie `http-only`.",
+        },
+      ],
+    },
     {
       version: "v1.2.4",
       publishedAt: "2026-12-22",

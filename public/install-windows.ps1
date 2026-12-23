@@ -1,7 +1,7 @@
 & {
   $ErrorActionPreference = "Stop"
 
-  $Version = if ($env:NOVA_BACKUPS_VERSION) { $env:NOVA_BACKUPS_VERSION } else { "1.2.4" }
+  $Version = if ($env:NOVA_BACKUPS_VERSION) { $env:NOVA_BACKUPS_VERSION } else { "1.2.5" }
   $BaseUrl = if ($env:NOVA_BACKUPS_BASE_URL) { $env:NOVA_BACKUPS_BASE_URL.TrimEnd("/") } else { "https://files.novaardiansyah.id/release/nova-backups" }
   $PanelUrl = if ($env:NOVA_BACKUPS_PANEL_URL) { $env:NOVA_BACKUPS_PANEL_URL.TrimEnd("/") } else { "https://nova-backups.novaardiansyah.id" }
   $ApiKey = if ($env:NOVA_BACKUPS_API_KEY) { $env:NOVA_BACKUPS_API_KEY.Trim() } else { "" }
