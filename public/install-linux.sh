@@ -114,16 +114,71 @@ esac
 
 SUDO=""
 if [ "$(id -u)" -ne 0 ]; then
-  if command -v sudo >/dev/null 2>&1; then
-    SUDO="sudo"
-  else
+  if ! command -v sudo >/dev/null 2>&1; then
     echo "Error: Root privileges or sudo are required to install Nova Backups Agent." >&2
+    echo "Please run this installer as root or install sudo first." >&2
     exit 1
   fi
+
+  if ! sudo -n true 2>/dev/null; then
+    if [ -r /dev/tty ]; then
+      echo "Root privileges are required. Please enter your sudo password:"
+      if ! sudo -v </dev/tty; then
+        echo "Error: sudo authentication failed. Installation aborted." >&2
+        exit 1
+      fi
+    else
+      echo "Error: Root privileges (or passwordless sudo / interactive terminal) are required. Installation aborted." >&2
+      echo "Please run with sudo or as root." >&2
+      exit 1
+    fi
+  fi
+
+  SUDO="sudo"
 fi
 
 if ! command -v curl >/dev/null 2>&1; then
-  echo "Error: curl is required to download and validate Nova Backups Agent." >&2
+  echo "Error: 'curl' is required to download and validate Nova Backups Agent." >&2
+  echo "Please install curl manually and re-run this installer." >&2
+  exit 1
+fi
+
+if ! command -v systemctl >/dev/null 2>&1 || [ ! -d /run/systemd/system ]; then
+  echo "Error: systemd is required to run Nova Backups Agent as a background service." >&2
+  echo "If you are using WSL2, enable systemd in /etc/wsl.conf ([boot] systemd=true), run 'wsl --shutdown', and re-run this installer." >&2
+  exit 1
+fi
+
+has_rar() {
+  command -v rar >/dev/null 2>&1 || [ -x /usr/local/bin/rar ] || [ -x /usr/bin/rar ]
+}
+
+install_rar() {
+  if has_rar; then
+    return 0
+  fi
+
+  echo "Installing required dependency 'rar'..."
+  if command -v apt-get >/dev/null 2>&1; then
+    if DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -qq rar >/dev/null 2>&1; then
+      return 0
+    fi
+    DEBIAN_FRONTEND=noninteractive $SUDO apt-get update -qq >/dev/null 2>&1 || true
+    DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -qq rar >/dev/null 2>&1 || true
+  elif command -v dnf >/dev/null 2>&1; then
+    $SUDO dnf install -y -q rar >/dev/null 2>&1 || true
+  elif command -v yum >/dev/null 2>&1; then
+    $SUDO yum install -y -q rar >/dev/null 2>&1 || true
+  elif command -v pacman >/dev/null 2>&1; then
+    $SUDO pacman -Sy --noconfirm --needed rar >/dev/null 2>&1 || true
+  fi
+
+  has_rar
+}
+
+if ! install_rar; then
+  echo "Error: Required dependency 'rar' is not installed and could not be installed automatically." >&2
+  echo "Please install 'rar' manually (e.g. 'sudo apt update && sudo apt install -y rar') and re-run this installer." >&2
   exit 1
 fi
 
@@ -174,17 +229,6 @@ DOWNLOAD_URL="${BASE_URL%/}/v${VERSION}/nova-backups-agent-linux-${ARCH}"
 echo "Downloading Nova Backups Agent v${VERSION} (linux/${ARCH})..."
 curl -fsSL "$DOWNLOAD_URL" -o "$TMP_BIN"
 chmod 0755 "$TMP_BIN"
-
-if ! command -v rar >/dev/null 2>&1; then
-  if command -v apt-get >/dev/null 2>&1; then
-    echo "Installing 'rar' prerequisite..."
-    if ! DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -qq rar >/dev/null 2>&1; then
-      echo "Warning: Could not auto-install 'rar'. Install it manually (e.g. sudo apt update && sudo apt install -y rar) before running backups." >&2
-    fi
-  else
-    echo "Warning: 'rar' CLI not found in PATH. Please install 'rar' before running backups." >&2
-  fi
-fi
 
 $SUDO "$TMP_BIN" install --api-key="$API_KEY" --panel-url="$PANEL_URL"
 

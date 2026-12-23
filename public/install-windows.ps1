@@ -15,10 +15,74 @@
     Write-Host "  4. Re-run this installer and enter the valid API Key when prompted."
   }
 
+  function Find-RarExecutable {
+    $cmd = Get-Command rar -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+
+    $cmdExe = Get-Command Rar.exe -ErrorAction SilentlyContinue
+    if ($cmdExe) { return $cmdExe.Source }
+
+    $candidates = @(
+      "C:\Program Files\WinRAR\Rar.exe",
+      "C:\Program Files (x86)\WinRAR\Rar.exe",
+      "C:\Nova Backups\Runner\Rar.exe"
+    )
+    foreach ($path in $candidates) {
+      if (Test-Path $path) { return $path }
+    }
+    return $null
+  }
+
+  function Ensure-RarInstalled {
+    if (Find-RarExecutable) {
+      return $true
+    }
+
+    Write-Host "Required dependency 'WinRAR (Rar.exe)' not found. Attempting automatic installation..." -ForegroundColor Yellow
+
+    $winget = Get-Command winget -ErrorAction SilentlyContinue
+    if ($winget) {
+      try {
+        & $winget.Source install --id RARLab.WinRAR --exact --silent --accept-package-agreements --accept-source-agreements
+        if (Find-RarExecutable) { return $true }
+      } catch {
+        # Fall through to other package managers or manual error
+      }
+    }
+
+    $choco = Get-Command choco -ErrorAction SilentlyContinue
+    if ($choco) {
+      try {
+        & $choco.Source install winrar -y
+        if (Find-RarExecutable) { return $true }
+      } catch {
+        # Fall through to other package managers or manual error
+      }
+    }
+
+    $scoop = Get-Command scoop -ErrorAction SilentlyContinue
+    if ($scoop) {
+      try {
+        & $scoop.Source install winrar
+        if (Find-RarExecutable) { return $true }
+      } catch {
+        # Fall through to manual error
+      }
+    }
+
+    return [bool](Find-RarExecutable)
+  }
+
   $isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
   if (-not $isAdmin) {
     Write-Host "Error: Administrator privileges are required. Installation aborted." -ForegroundColor Red
     Write-Host "Please open Command Prompt (cmd) or PowerShell as Administrator and re-run this command."
+    return
+  }
+
+  if (-not (Ensure-RarInstalled)) {
+    Write-Host "Error: Required dependency 'WinRAR (Rar.exe)' is not installed and could not be installed automatically." -ForegroundColor Red
+    Write-Host "Please install WinRAR manually from https://www.win-rar.com/download.html (or run 'winget install RARLab.WinRAR'), then re-run this installer."
     return
   }
 
