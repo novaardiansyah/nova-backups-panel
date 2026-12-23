@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\BackupRuns\Schemas;
 
+use App\Models\BackupRun;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -18,9 +19,26 @@ class BackupRunInfolist
           ->columns(2)
           ->schema([
             TextEntry::make('backupSchedule.name')
-              ->label(__('Backup Schedule')),
+              ->label(__('Backup Schedule'))
+              ->placeholder('-'),
             TextEntry::make('agent.name')
-              ->label(__('Agent')),
+              ->label(__('Agent'))
+              ->placeholder('-'),
+            TextEntry::make('total_size')
+              ->label(__('Size'))
+              ->state(fn (BackupRun $record): string => Number::fileSize((int) $record->artifacts->sum('file_size'), precision: 2)),
+            TextEntry::make('storage_targets')
+              ->label(__('Destinations'))
+              ->state(function (BackupRun $record): string {
+                $names = $record->artifacts
+                  ->flatMap(fn ($artifact) => $artifact->uploads->map(fn ($upload) => $upload->storageAccount?->name))
+                  ->filter()
+                  ->unique()
+                  ->values()
+                  ->all();
+
+                return $names !== [] ? implode(', ', $names) : '-';
+              }),
           ]),
         Section::make(__('Status'))
           ->columns(2)

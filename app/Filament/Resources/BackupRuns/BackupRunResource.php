@@ -42,6 +42,7 @@ class BackupRunResource extends Resource
   {
     return parent::getEloquentQuery()
       ->whereHas('backupSchedule', fn (Builder $query): Builder => $query->where('user_id', auth()->id()))
+      ->with(['backupSchedule:id,name', 'agent:id,name', 'artifacts.uploads.storageAccount'])
       ->withoutGlobalScopes([
         SoftDeletingScope::class,
       ]);

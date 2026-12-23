@@ -18,11 +18,14 @@ use Filament\Notifications\Notification;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Number;
 
 class BackupRunsTable
 {
@@ -38,6 +41,15 @@ class BackupRunsTable
           ->searchable()
           ->sortable()
           ->toggleable(),
+        TextColumn::make('file_name')
+          ->label(__('File Name'))
+          ->state(fn (BackupRun $record): string => $record->artifacts->first()->filename ?? '-')
+          ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('artifacts', fn (Builder $q): Builder => $q->where('filename', 'like', "%{$search}%")))
+          ->toggleable(isToggledHiddenByDefault: true),
+        TextColumn::make('file_size')
+          ->label(__('Size'))
+          ->state(fn (BackupRun $record): string => Number::fileSize((int) $record->artifacts->sum('file_size'), precision: 2))
+          ->toggleable(isToggledHiddenByDefault: true),
         TextColumn::make('agent.name')
           ->label(__('Agent'))
           ->searchable()
@@ -83,6 +95,32 @@ class BackupRunsTable
           ->toggleable(isToggledHiddenByDefault: true),
       ])
       ->filters([
+        SelectFilter::make('trigger_type')
+          ->label(__('Trigger'))
+          ->options([
+            'manual' => __('Manual'),
+            'scheduled' => __('Scheduled'),
+          ])
+          ->native(false),
+        SelectFilter::make('status')
+          ->label(__('Status'))
+          ->options([
+            'pending' => __('Pending'),
+            'running' => __('Running'),
+            'completed' => __('Completed'),
+            'failed' => __('Failed'),
+          ])
+          ->native(false),
+        SelectFilter::make('agent')
+          ->label(__('Agent'))
+          ->relationship(
+            name: 'agent',
+            titleAttribute: 'name',
+            modifyQueryUsing: fn (Builder $query): Builder => $query->where('user_id', auth()->id()),
+          )
+          ->searchable()
+          ->preload()
+          ->native(false),
         TrashedFilter::make()
           ->native(false),
       ])
