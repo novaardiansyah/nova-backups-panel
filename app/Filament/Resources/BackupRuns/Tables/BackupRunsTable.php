@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\BackupRuns\Tables;
 
+use App\Filament\Resources\BackupSchedules\BackupScheduleResource;
 use App\Models\AgentTask;
 use App\Models\BackupRun;
 use App\Models\BackupRunAttempt;
@@ -130,6 +131,12 @@ class BackupRunsTable
           ViewAction::make()
             ->slideOver()
             ->modalWidth(Width::FourExtraLarge),
+          Action::make('edit_schedule')
+            ->label(__('Edit'))
+            ->icon(Heroicon::OutlinedPencilSquare)
+			->color('primary')
+            ->url(fn (BackupRun $record): string => BackupScheduleResource::getUrl('edit', ['record' => $record->backup_schedule_id]))
+            ->visible(fn (BackupRun $record): bool => $record->backupSchedule !== null && ! $record->backupSchedule->trashed()),
           Action::make('retry')
             ->label(__('Retry'))
             ->icon(Heroicon::OutlinedArrowPath)
