@@ -33,7 +33,7 @@ export const privacyDocument: LegalDocument = {
   effectiveLabel: "Effective date",
   updatedLabel: "Last updated",
   effectiveDate: "11 November 2026",
-  updatedDate: "21 November 2026",
+  updatedDate: "24 December 2026",
   tocLabel: "On this page",
   notice:
     "This document reflects the operation of Nova Backups as of the date above and is provided for transparency. Statutory rights that cannot be waived under applicable law continue to apply.",
@@ -91,6 +91,33 @@ export const privacyDocument: LegalDocument = {
       ],
     },
     {
+      id: "google-api-services",
+      title: "Google API Services and Google Drive Data",
+      paragraphs: [
+        "When you sign in with Google or connect a Google Drive account as a backup destination, Nova Backups requests only the OAuth scopes required to operate those features:",
+      ],
+      items: [
+        "userinfo.email and userinfo.profile: used to identify your account and display your connected Google account email and profile name inside the panel.",
+        "https://www.googleapis.com/auth/drive: used exclusively when you connect a Google Drive storage destination so the Nova Backups Agent can look up existing target folders without creating duplicates, upload encrypted backup archives, verify upload integrity, and apply your configured retention cleanup rules to backup artifacts.",
+      ],
+      subsections: [
+        {
+          title: "Google API Limited Use compliance",
+          paragraphs: [
+            "Nova Backups' use and transfer to any other app of information received from Google APIs will adhere to the Google API Services User Data Policy (https://developers.google.com/terms/api-data-policy), including the Limited Use requirements.",
+            "We do not use Google Drive data or Google user data for serving advertisements, we do not sell or transfer Google user data to third parties or data brokers, and we do not use Google user data to train generalized artificial intelligence or machine learning models.",
+          ],
+        },
+        {
+          title: "Credential storage and access revocation",
+          paragraphs: [
+            "OAuth access and refresh tokens are encrypted at rest and transmitted over HTTPS/TLS solely to execute your authorized backup schedules and manual backup runs.",
+            "You may disconnect a Google Drive account at any time from the Storage Accounts section in the Nova Backups Panel, or revoke Nova Backups' access directly from your Google Account permissions page (https://myaccount.google.com/permissions).",
+          ],
+        },
+      ],
+    },
+    {
       id: "data-retention-and-security",
       title: "Data Retention and Security",
       paragraphs: [
@@ -116,7 +143,7 @@ export const termsDocument: LegalDocument = {
   effectiveLabel: "Effective date",
   updatedLabel: "Last updated",
   effectiveDate: "11 November 2026",
-  updatedDate: "21 November 2026",
+  updatedDate: "24 December 2026",
   tocLabel: "On this page",
   notice:
     "Please read these terms carefully before using Nova Backups. Continued use of the Service after updates constitutes acceptance of the revised terms.",
