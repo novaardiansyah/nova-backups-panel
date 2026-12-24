@@ -369,7 +369,7 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       title: "Install the native backup agent.",
       description:
         "One-line installer for Windows and Linux. No Go toolchain, Docker, or manual binary downloads required — run the command, enter your API key when prompted, and install as a background service.",
-      version: "Agent v1.2.5",
+      version: "Agent v1.2.6",
       releaseNotes: "Release notes",
       quickInstallTitle: "Quick service setup",
       quickInstallDescription:
@@ -633,7 +633,7 @@ export const landingContent: Record<LocalePreference, LandingContent> = {
       title: "Pasang backup agent native.",
       description:
         "Installer satu baris untuk Windows dan Linux. Tanpa perlu Go, Docker, atau unduh binary manual — jalankan perintah, masukkan API key saat diminta, lalu layanan latar belakang langsung terpasang.",
-      version: "Agent v1.2.5",
+      version: "Agent v1.2.6",
       releaseNotes: "Catatan rilis",
       quickInstallTitle: "Instalasi layanan cepat",
       quickInstallDescription:

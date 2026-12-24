@@ -32,7 +32,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Every release of Nova Backups Panel and Nova Backups Agent, including platform support, security updates, and workflow improvements.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Download v1.2.5",
+    downloadsCta: "Download v1.2.6",
     latest: "Latest",
     highlights: "Highlights",
     releaseLink: "View release on GitHub",
@@ -44,7 +44,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Setiap rilis Nova Backups Panel dan Nova Backups Agent, termasuk dukungan platform, pembaruan keamanan, dan peningkatan alur kerja.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Unduh v1.2.5",
+    downloadsCta: "Unduh v1.2.6",
     latest: "Terbaru",
     highlights: "Sorotan Rilis",
     releaseLink: "Lihat rilis di GitHub",
@@ -54,6 +54,25 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
 
 export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
   en: [
+    {
+      version: "v1.2.6",
+      publishedAt: "2026-12-24",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.6",
+      summary:
+        "Skips symbolic links during backup scanning and archiving in the agent, and adds schedule filters and status tabs in the panel.",
+      highlights: [
+        {
+          title: "Ignore Symbolic Links During Backup",
+          description:
+            "Updated `nova-backups-agent` directory scanning and pre-archive checks to skip symbolic links (`ModeSymlink`) so symlinks are never included in backup archives.",
+        },
+        {
+          title: "Backup Schedules Filters & Backup Runs Status Tabs",
+          description:
+            "Added `Agent` and `Active` filters to `Backup Schedules`, and added `All`, `Pending`, `Running`, `Completed`, and `Failed` status tabs with badge counts on `Backup Runs`.",
+        },
+      ],
+    },
     {
       version: "v1.2.5",
       publishedAt: "2026-12-23",
@@ -224,6 +243,25 @@ export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
     },
   ],
   id: [
+    {
+      version: "v1.2.6",
+      publishedAt: "2026-12-24",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.6",
+      summary:
+        "Mengabaikan symbolic link saat pemindaian dan pengarsipan backup di agent, serta menambahkan filter jadwal dan tab status pada panel.",
+      highlights: [
+        {
+          title: "Abaikan Symbolic Link Saat Backup",
+          description:
+            "Memperbarui pemindaian direktori dan pemeriksaan pra-arsip pada `nova-backups-agent` untuk melewati symbolic link (`ModeSymlink`) agar tidak pernah masuk ke dalam arsip backup.",
+        },
+        {
+          title: "Filter Backup Schedules & Tab Status Backup Runs",
+          description:
+            "Menambahkan filter `Agent` dan `Active` pada `Backup Schedules`, serta tab status `All`, `Pending`, `Running`, `Completed`, dan `Failed` dengan badge jumlah pada `Backup Runs`.",
+        },
+      ],
+    },
     {
       version: "v1.2.5",
       publishedAt: "2026-12-23",
