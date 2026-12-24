@@ -30,6 +30,7 @@ use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -123,6 +124,23 @@ class BackupSchedulesTable
           ->toggleable(isToggledHiddenByDefault: true),
       ])
       ->filters([
+        SelectFilter::make('is_active')
+          ->label(__('Active'))
+          ->options([
+            '1' => __('Active'),
+            '0' => __('Inactive'),
+          ])
+          ->native(false),
+        SelectFilter::make('agent')
+          ->label(__('Agent'))
+          ->relationship(
+            name: 'agent',
+            titleAttribute: 'name',
+            modifyQueryUsing: fn (Builder $query): Builder => $query->where('user_id', auth()->id()),
+          )
+          ->searchable()
+          ->preload()
+          ->native(false),
         TrashedFilter::make()
           ->native(false),
       ])
