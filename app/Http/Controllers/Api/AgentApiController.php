@@ -61,16 +61,64 @@ class AgentApiController extends Controller
 		$agent = $request->attributes->get('agent');
 
 		$task = DB::transaction(function () use ($agent): ?AgentTask {
+			$staleTasks = AgentTask::query()
+				->where('agent_id', $agent->id)
+				->where('status', 'leased')
+				->with('backupRun')
+				->lockForUpdate()
+				->get();
+
+			if ($staleTasks->isNotEmpty()) {
+				$reason = 'Backup run failed because the agent disconnected or restarted while the task was running.';
+
+				foreach ($staleTasks as $staleTask) {
+					$staleTask->forceFill([
+						'status' => 'failed',
+						'completed_at' => now(),
+						'last_error' => $reason,
+					])->save();
+
+					$staleRun = $staleTask->backupRun;
+					if ($staleRun !== null && in_array($staleRun->status, ['pending', 'running'], true)) {
+						$staleRun->forceFill([
+							'status' => 'failed',
+							'completed_at' => now(),
+							'error_message' => $reason,
+						])->save();
+
+						$staleRun->attempts()
+							->whereIn('status', ['pending', 'running'])
+							->update([
+								'status' => 'failed',
+								'completed_at' => now(),
+								'error_message' => $reason,
+							]);
+
+						OutboxMessage::create([
+							'event_type' => 'backup_run.failed',
+							'aggregate_type' => 'BackupRun',
+							'aggregate_id' => $staleRun->id,
+							'payload' => [
+								'backup_run_uid' => $staleRun->uid,
+								'error' => $reason,
+							],
+							'status' => 'pending',
+						]);
+					}
+
+					BackupJobEvent::create([
+						'agent_task_id' => $staleTask->id,
+						'event_type' => 'task_failed',
+						'message' => $reason,
+					]);
+				}
+			}
+
 			$candidate = AgentTask::query()
 				->where('agent_id', $agent->id)
+				->where('status', 'pending')
 				->whereColumn('attempts', '<', 'max_attempts')
 				->whereHas('backupRun', fn ($q) => $q->whereHas('backupSchedule'))
-				->where(function ($query): void {
-					$query->where('status', 'pending')
-						->orWhere(function ($q): void {
-							$q->where('status', 'leased')->where('lease_expires_at', '<', now());
-						});
-				})
 				->orderByDesc('priority')
 				->orderBy('id')
 				->lockForUpdate()
