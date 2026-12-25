@@ -32,7 +32,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Every release of Nova Backups Panel and Nova Backups Agent, including platform support, security updates, and workflow improvements.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Download v1.2.6",
+    downloadsCta: "Download v1.2.7",
     latest: "Latest",
     highlights: "Highlights",
     releaseLink: "View release on GitHub",
@@ -44,7 +44,7 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
     description:
       "Setiap rilis Nova Backups Panel dan Nova Backups Agent, termasuk dukungan platform, pembaruan keamanan, dan peningkatan alur kerja.",
     releasesLink: "GitHub Releases",
-    downloadsCta: "Unduh v1.2.6",
+    downloadsCta: "Unduh v1.2.7",
     latest: "Terbaru",
     highlights: "Sorotan Rilis",
     releaseLink: "Lihat rilis di GitHub",
@@ -54,6 +54,25 @@ export const changelogContent: Record<LocalePreference, ChangelogCopy> = {
 
 export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
   en: [
+    {
+      version: "v1.2.7",
+      publishedAt: "2026-12-25",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.7",
+      summary:
+        "Fails stale leased/running tasks when an agent reconnects so pending backups continue, and immediately cleans up local archives when Keep Local is disabled.",
+      highlights: [
+        {
+          title: "Unblock Pending Tasks After Interrupted Runs",
+          description:
+            "Updated `claimTask` in `nova-backups-panel` to mark stale `leased` agent tasks and their `running` backup runs as `failed` when an agent reconnects, allowing subsequent `pending` tasks to proceed immediately.",
+        },
+        {
+          title: "Clean Local Archive Cleanup",
+          description:
+            "Updated `nova-backups-agent` to immediately remove local archives and working run directories after upload when `Keep Local` is disabled, and to clean stale `Working` entries on startup.",
+        },
+      ],
+    },
     {
       version: "v1.2.6",
       publishedAt: "2026-12-24",
@@ -243,6 +262,25 @@ export const changelogReleases: Record<LocalePreference, ChangelogRelease[]> = {
     },
   ],
   id: [
+    {
+      version: "v1.2.7",
+      publishedAt: "2026-12-25",
+      url: "https://github.com/novaardiansyah/nova-backups-panel/releases/tag/v1.2.7",
+      summary:
+        "Menggagalkan task leased/running yang macet saat agent terhubung kembali agar antrean pending tetap berjalan, serta langsung menghapus arsip lokal saat Keep Local tidak aktif.",
+      highlights: [
+        {
+          title: "Lanjutkan Antrean Pending Setelah Run Terputus",
+          description:
+            "Memperbarui `claimTask` di `nova-backups-panel` untuk menandai task agent `leased` dan backup run `running` yang macet sebagai `failed` saat agent terhubung kembali, sehingga task `pending` berikutnya langsung diproses.",
+        },
+        {
+          title: "Pembersihan Arsip Lokal Otomatis",
+          description:
+            "Memperbarui `nova-backups-agent` untuk langsung menghapus file arsip lokal dan direktori kerja setelah upload selesai saat `Keep Local` tidak aktif, serta membersihkan sisa direktori `Working` saat startup.",
+        },
+      ],
+    },
     {
       version: "v1.2.6",
       publishedAt: "2026-12-24",
